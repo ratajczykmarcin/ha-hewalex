@@ -1,0 +1,12 @@
+# Tool configuration only - the integration itself is installed by HACS.
+# Tylko konfiguracja narzędzi - sama integracja jest instalowana przez HACS.
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,4 @@
+# Always LF line endings (Home Assistant / Linux convention)
+# Zawsze końce linii LF (konwencja Home Assistant / Linux)
+* text=auto eol=lf
+*.png binary

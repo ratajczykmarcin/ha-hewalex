@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Raw bus captures: contain the pump serial number, never commit
+# Surowe nagrania magistrali: zawierają numer seryjny pompy, nie commitować
+captures/
+
+# Existing private HA setup (reference only, contains private data)
+# Istniejąca prywatna instalacja HA (tylko do wglądu, zawiera prywatne dane)
+HA Istniejące/
+
+# OS / editor
+Thumbs.db
+.DS_Store

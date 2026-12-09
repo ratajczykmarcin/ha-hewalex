@@ -1,0 +1,4 @@
+# Development tools / narzędzia deweloperskie
+# Install / instalacja:  .venv\Scripts\python -m pip install -r requirements_dev.txt
+pytest
+ruff

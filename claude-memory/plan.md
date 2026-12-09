@@ -1,0 +1,107 @@
+# Plan: integracja HACS `hewalex` dla PCCO (odczyt, tylko nasłuch)
+
+Status: plan zaktualizowany 2026-12-09 (sesja 2) po decyzjach użytkownika.
+
+## KLUCZOWE OGRANICZENIE: tylko nasłuch, NIE wysyłamy ramek
+
+Konwerter Waveshare jest wpięty w magistralę RS485 między sterownik pompy (G-426) a modem
+**ekontrol**, który łączy się z serwerami Hewalex. Mastera na magistrali pełni ekontrol (adres fiz. 1,
+log. 1): to on odpytuje sterownik. Własne ramki mogłyby zakłócić komunikację ekontrol ↔ sterownik,
+więc integracja **wyłącznie słucha** i dekoduje odpowiedzi sterownika (0x50) na zapytania ekontrol.
+Trybu aktywnego (wysyłania) nie robimy. Zapis parametrów (etap 6) wymaga osobnej analizy.
+
+Konsekwencje:
+- Dostajemy tylko te rejestry, o które pyta ekontrol, i tak często, jak on pyta. Ustali to nagranie ruchu (0.3).
+- Dekodowanie ogólne po (adres początkowy, liczba bajtów) z odpowiedzi, a nie po sztywnej liście bloków.
+  Odporne na zmiany zapytań ekontrol (Hewalex już raz je zmienił: v1 na v2).
+- Integracja jest typu push (`iot_class: local_push`): listener UDP → parser → koordynator.
+- Uwaga: obecny flow Node-RED MA węzły wysyłające (zapytania F1–F14 jako fiz. 3 i zapisy 0x60).
+  W nagraniach odróżniamy ruch Node-RED (fiz. 3) od ruchu ekontrol (fiz. 1).
+
+## Decyzje (podjęte 2026-12-09)
+
+- D1 Domena `hewalex`, profil urządzenia PCCO (z myślą o innych urządzeniach Hewalex później).
+- D2 Repozytorium: https://github.com/ratajczykmarcin/ha-hewalex (publiczne). Na końcu README z instrukcją
+  i licencją MIT.
+- D3 Praca w VS Code. Python z HA wymaga 3.14 (domyślny od HA 2026.3); na komputerze jest tylko 3.9 (VS).
+  Rozszerzenia VS Code i Pythona przygotujemy na początku.
+- D4 Node-RED (dodatek w HA) powieli surowe ramki z `udp in` na komputer dev, UDP port 4196.
+- D5 HA OS, Node-RED jako dodatek. **Do produkcyjnego HA nic nie wgrywamy** aż do etapu 5.
+- D6 Kod po angielsku, **komentarze po polsku i angielsku**.
+- D7 (z rekomendacji) Encje: parytet z obecnymi ~60, reszta znanych parametrów wyłączona domyślnie.
+- (2026-12-09, sesja 3) **Aktualizacja encji natychmiast po odebraniu odpowiedzi** (bez throttlingu).
+  Gdy Node-RED nie odpytuje, ekontrol pyta co ok. 1 min. Użytkownik chciałby niektóre dane co ok. 20 s
+  (automatyka domu). Przy samym nasłuchu częstotliwość wyznacza ekontrol; 20 s wymagałoby własnych
+  zapytań (tryb aktywny dla wybranych bloków, tak jak robi to dziś Node-RED). To decyzja na później,
+  po analizie nagrań. Timeout niedostępności: domyślnie 5 min.
+- (sesja 3) Testy bez Dockera i bez drugiej instalacji HA. Jeśli HA będzie naprawdę potrzebny, to
+  testowy HA na zewnętrznym RPi. WSL2 i Docker Desktop użytkownik dopuszcza, ale **komputer dev to
+  maszyna wirtualna VirtualBox**, więc wymagałyby zagnieżdżonej wirtualizacji (ryzykowne). Preferuj
+  RPi albo testy bez HA (pytest na czystym Pythonie i replay).
+- (sesja 3) `HA Istniejące/` w `.gitignore`; `claude-memory/` **ma być w repozytorium**.
+
+## Jak testujemy (standard u twórców integracji HA)
+
+1. **Testy jednostkowe protokołu** (pytest, Python 3.14 na Windows w venv): na nagranych ramkach, bez HA.
+2. **Narzędzia dev:** `tools/capture.py` (nagrywanie ruchu UDP), później `tools/replay.py` (odtwarzanie
+   nagrania na UDP z oryginalnym taktowaniem), więc da się testować bez pompy.
+3. **Lokalna, jednorazowa instancja HA na komputerze dev** w VS Code Dev Container (Docker; tak pracują
+   deweloperzy HA i szablon integration_blueprint). F5 uruchamia HA na localhost:8123 z naszą integracją,
+   zasilaną ruchem z Node-RED albo z replay. Wymaga WSL2 i Docker Desktop (od etapu 3; teraz ich nie ma).
+4. **Testy integracji** z `pytest-homeassistant-custom-component` (config flow, encje), w kontenerze.
+5. **Produkcja:** dopiero stabilna wersja (najpierw pre-release), przez HACS jako custom repository.
+
+## Struktura repozytorium (docelowo)
+
+```
+custom_components/hewalex/
+  __init__.py  manifest.json  config_flow.py  const.py  coordinator.py  entity.py
+  sensor.py  binary_sensor.py  diagnostics.py  strings.json  icons.json  translations/{en,pl}.json
+  geco/  crc.py  frame.py (parser strumienia)  listener.py (UDP)  registers.py  pcco.py
+tests/   fixtures/ (nagrania, numer seryjny zanonimizowany)  test_*.py
+tools/   capture.py  replay.py
+.devcontainer/  .vscode/  hacs.json  README.md  LICENSE  pyproject.toml  .github/workflows/
+```
+
+## Etapy
+
+**Etap 0: przygotowanie**
+- 0.1 Decyzje: zrobione (poza drobnymi pytaniami w postep.md).
+- 0.2 Środowisko: Python 3.14 i venv, rekomendowane rozszerzenia VS Code (`.vscode/extensions.json`),
+  `.gitignore`, `pyproject.toml` (ruff, pytest).
+- 0.3 Nagranie ruchu: `tools/capture.py` (tylko biblioteka standardowa, działa też na Pythonie 3.9)
+  i Node-RED powielający ramki. Nagrać ≥ kilka pełnych cykli ekontrol **oraz równocześnie JSON
+  z MQTT `host/hewalex`** (wartości referencyjne). Ustalić: jakie bloki odpytuje ekontrol, jak często,
+  czy pojawia się blok 100 (numer seryjny p106 na unique_id).
+- Punkt kontrolny: nagrania i JSON referencyjny w `captures/` (poza gitem), statystyka bloków w pamięci.
+
+**Etap 1: biblioteka `geco` (bez HA)**
+- CRC8 i CRC16, parser strumienia (wiele ramek w datagramie, resync na 0x69, walidacja), mapa rejestrów
+  PCCO (czyste nazwy, typy, skale), dekodowanie dowolnego zakresu (start, n). Testy zgodności
+  z JSON z Node-RED; rozstrzygnąć rozbieżności skal.
+- Fixtures do repo z zanonimizowanym numerem seryjnym (repo publiczne), z przeliczonym CRC.
+
+**Etap 2: listener**
+- asyncio UDP (bind port, opcjonalny filtr IP źródła), statystyki, `tools/replay.py`, testy.
+
+**Etap 3: szkielet integracji** (wymaga Dev Container: WSL2 i Docker Desktop)
+- manifest (local_push), hacs.json, config flow (port, filtr IP, czekanie na pierwszą poprawną ramkę,
+  unique_id z p106 jeśli dostępny), options (throttle, timeout, T12 i T15), koordynator push, urządzenie,
+  diagnostics, tłumaczenia PL i EN, testy config flow.
+
+**Etap 4: encje odczytu**
+- sensory, enumy, stan algorytmu, alarmy, binary_sensory z bitów, łączność i czas ostatnich danych,
+  zegar sterownika. Parytet z MQTT (tabela stara encja → nowa encja). Porównanie z Node-RED na żywo.
+
+**Etap 5: jakość i publikacja**
+- GitHub Actions (hassfest, HACS action, pytest, ruff), README (PL i EN, konfiguracja Waveshare i
+  Node-RED niepotrzebny), licencja MIT, CHANGELOG, pre-release, instalacja z HACS na produkcji, migracja.
+
+**Etap 6 (później): zapis**: osobna analiza, bo ekontrol jest masterem na magistrali.
+
+## Ryzyka
+
+- ekontrol może nie pytać o wszystkie rejestry albo pytać rzadko: część encji będzie rzadko aktualna
+  albo w ogóle niedostępna. Ustalimy to w 0.3.
+- Firewall Windows musi przepuszczać UDP 4196 na komputerze dev.
+- Repo publiczne: nie publikować numeru seryjnego, zrzutów z prywatnymi danymi, adresów MAC.

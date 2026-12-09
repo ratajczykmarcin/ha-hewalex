@@ -1,0 +1,358 @@
+﻿p100|adr=100|b=2|r|form=|x1||min=|max=|ID sterownika|chart=|dt=
+p102|adr=102|b=2|r|form=|x1||min=|max=|Wersja oprogramowania|chart=|
+p104|adr=104|b=2|r|form=|x1||min=|max=|Wersja hardware|chart=|
+p106|adr=106|b=4|r|form=|x1||min=|max=|Numer seryjny|chart=|
+p110|adr=110|b=2|r|form=|x1||min=|max=|ID modulu|chart=|dt=
+p112|adr=112|b=2|r/w|form=|x1||min=|max=|Trigger Updateu|chart=|
+p114|adr=114|b=2|r/w|form=|x1||min=|max=|Rezultat&nbsp;updateu|chart=|
+p116|adr=116|b=2|r/w|form=|x1||min=|max=|Wersja hardwareowa modułu|chart=|
+p118|adr=118|b=2|r|form=|x1||min=|max=|Rezerwa|chart=|
+p120|adr=120|b=1|r/w|form=2|x1||min=|max=|Data|chart=|adradd=[122,121,120,123] typeOfAdr=4
+p121|adr=121|b=1|r/w|form=|x1||min=|max=|Zegar - miesiąc|chart=|
+p122|adr=122|b=1|r/w|form=5|x1||min=|max=|Data|chart=|format=3
+p123|adr=123|b=1|r/w|form=6|x1||min=|max=|Data - dzień tygodnia|chart=|form_array=["dzien_tygodnia_0","dzien_tygodnia_1","dzien_tygodnia_2","dzien_tygodnia_3","dzien_tygodnia_4","dzien_tygodnia_5","dzien_tygodnia_6"]
+p124|adr=124|b=1|r/w|form=2|x1||min=|max=|Godzina|chart=|format=4 adradd=[124,125,126] typeOfAdr=5
+p125|adr=125|b=1|r/w|form=|x1||min=|max=|Zegar - minuta|chart=|
+p126|adr=126|b=1|r/w|form=|x1||min=|max=|Zegar - sekunda|chart=|
+p127|adr=127|b=1|r|form=|x1||min=|max=|0x00|chart=|
+p128|adr=128|b=2|r|form=|x1||min=|max=|Stan_kontrolera|chart=Stan kontrolera PG-426|form_array=["nieznany","standby","normalna praca","praca ręczna"]
+p130|adr=130|b=2|r|form=|x10|°C|min=-50|max=120|temp. CWU - T1|chart=temp. CWU - T1|
+p132|adr=132|b=2|r|form=|x10|°C|min=-50|max=120|temp. bufor CO- T2|chart=temp. bufor CO- T2|
+p134|adr=134|b=2|r|form=|x10|°C|min=-50|max=120|temp. wody na wlocie do skraplacza - T3|chart=temp. wody na wlocie do&nbsp;skraplacza - T3|
+p136|adr=136|b=2|r|form=|x10|°C|min=-50|max=120|temp. czynnika za skraplaczem - T4|chart=temp. czynnika za skraplaczem - T4|
+p138|adr=138|b=2|r|form=|x10|°C|min=-50|max=120|temp. czynnika za skraplaczem - T5|chart=T15 - drugi skraplacz|
+p140|adr=140|b=2|r|form=|x10|°C|min=-50|max=120|temp. wody na wylocie ze skraplacza - T6|chart=temp. wody na wylocie ze skraplacza - T6|
+p142|adr=142|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T7_wlotu_wody_CWU_do_skraplacza|chart=temp. powrót z instalacji CO- T7|
+p144|adr=144|b=2|r|form=|x10|°C|min=-50|max=120|temp. wody na wylocie z pompy ciepła - T8|chart=temp. wody na wylocie z pompy ciepła - T8|
+p146|adr=146|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T9_powrotu_cyrkulacji|chart=temp. powrotu cyrkulacji - T9|
+p148|adr=148|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T10|chart=stats_Temperatura_T10|
+p150|adr=150|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T11_za_mieszaczem_obiegu_CO1|chart=temp. za mieszaczem CO - T11|
+p152|adr=152|b=2|r|form=|x10|°C|min=-50|max=120|temp. pokojowa obiegu CO1 - T12|chart=temp. pokojowa obiegu CO1 - T12|
+p154|adr=154|b=2|r|form=|x10|°C|min=-50|max=120|temp. pokojowa obiegu CO2 - T13|chart=temp. pokojowa obiegu CO2 - T13|
+p156|adr=156|b=2|r|form=|x10|°C|min=-50|max=120|temp. zewnętrzna - T14|chart=temp. zewnętrzna - T14|
+p158|adr=158|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T15_wylotu_wody_za_skraplaczem_CWU|chart=S15 - czujnik przepływu|
+p160|adr=160|b=2|r|form=|x10|°C|min=-50|max=120|Temperatura_T16|chart=stats_Temperatura_T16|
+p162|adr=162|b=2|r|form=|x1||min=|max=|Status_temperatury_T1_w_zasobniku_CWU|chart=stats_Status_temperatury_T1_w_zasobniku_CWU|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p164|adr=164|b=2|r|form=|x1||min=|max=|Status_temperatury_T2_w_buforze_CO|chart=stats_Status_temperatury_T2_w_buforze_CO|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p166|adr=166|b=2|r|form=|x1||min=|max=|Status_temperatury_T3_wlotu_do_skraplaczy|chart=stats_Status_temperatury_T3_wlotu_do_skraplaczy|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p168|adr=168|b=2|r|form=|x1||min=|max=|Status_temperatury_T4_pierwszego_skraplacza|chart=stats_Status_temperatury_T4_pierwszego_skraplacza|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p170|adr=170|b=2|r|form=|x1||min=|max=|Status_temperatury_T5_drugiego_skraplacza|chart=stats_Status_temperatury_T5_drugiego_skraplacza|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p172|adr=172|b=2|r|form=|x1||min=|max=|Status_temperatury_T6_wylotu_wody_za_skraplaczem|chart=stats_Status_temperatury_T6_wylotu_wody_za_skraplaczem|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p174|adr=174|b=2|r|form=|x1||min=|max=|Status_temperatury_T7_wlotu_wody_CWU_do_skraplacza|chart=Temperature T7 of DHW water inlet to condenser|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p176|adr=176|b=2|r|form=|x1||min=|max=|Status_temperatury_T8_skraplacza_CWU|chart=stats_Status_temperatury_T8_skraplacza_CWU|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p178|adr=178|b=2|r|form=|x1||min=|max=|Status_temperatury_T9_powrotu_cyrkulacji|chart=stats_Status_temperatury_T9_powrotu_cyrkulacji|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p180|adr=180|b=2|r|form=|x1||min=|max=|Status temperatury T10|chart=stats_Status_temperatury T10|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p182|adr=182|b=2|r|form=|x1||min=|max=|Status_temperatury_T11_za_mieszaczem_obiegu_CO1|chart=stats_Status_temperatury_T11_za_mieszaczem_obiegu_CO1|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p184|adr=184|b=2|r|form=|x1||min=|max=|Status_temperatury_T12_w_pokoju|chart=stats_Status_temperatury_T12_w_pokoju|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p186|adr=186|b=2|r|form=|x1||min=|max=|Status_temperatury_T13_obiegu_CO2|chart=stats_Status_temperatury_T13_obiegu_CO2|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p188|adr=188|b=2|r|form=|x1||min=|max=|Status_temperatury_T14_na_zewnatrz|chart=stats_Status_temperatury_T14_na_zewnatrz|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p190|adr=190|b=2|r|form=|x1||min=|max=|Status_temperatury_T15_wylotu_wody_za_skraplaczem_CWU|chart=stats_Status_temperatury_T15_wylotu_wody_za_skraplaczem_CWU|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p192|adr=192|b=2|r|form=|x1||min=|max=|Status temperatury T16|chart=stats_Status_temperatury T16|form_array=["pomiar_niepewny","pomiar_poprawny","awaria_zawysoka_temperatura_lub_zwarcie","awaria_za_niska_temperatura_lub_rozwarcie"]
+p194|adr=194|b=2|r|form=|x1||min=|max=|Stan_wejsc_cyfrowych_modulu_MG426|chart=|array_bits_text=["","","","","","","","","","","","","","","","",""]
+p196|adr=196|b=4|r|form=|x1||min=|max=|Stan_algorytmu|chart=menu_Czas_pracy_urzadzen|array_bits_text=["grzanie CO","grzanie CWU","Niska temp. dla CO","Niska temp. dla CWU","pompa ciepła wyłączona","\u003cspan\u003e[C01] Ochrona skraplacza przed zamarznięciem w trybie chłodzenia - poziom 1\u003c/span\u003e","[C01] Ochrona skraplacza przed zamarznięciem w trybie chłodzenia - poziom 2","[C02] Blokada chłodzenia","za_wysoka_temperatura_na_wyjsciu","za_niska_temperatura_na_wyjsciu","Brak przepływu","Ochrona PC - zbyt niska temperatura wody","Wysoka taryfa"]
+p200|adr=200|b=1|r|form=|x1|%|min=0|max=100|stopień wysterowania sprężarki|chart=Pk - bieg sprężarki|
+p201|adr=201|b=1|r|form=|x1|%|min=0|max=10|Heat pump no 2 rotation speed level|chart=Pk2 - poziom wysterowania sprężarki|
+p202|adr=202|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_3|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_3|
+p203|adr=203|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_4|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_4|
+p204|adr=204|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_5|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_5|
+p205|adr=205|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_6|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_6|
+p206|adr=206|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_7|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_7|
+p207|adr=207|b=1|r|form=|x1||min=0|max=10|Stopien_wysterowania_pompy_ciepla_nr_8|chart=stats_Stopien_wysterowania_pompy_ciepla_nr_8|
+p208|adr=208|b=4|r|form=|x1||min=|max=|Stan_wyjsc_w_module_MG426|chart=|array_bits_text=["P1 - pompa skraplacza  (RL01)","pompa_obiegowa_P2_skraplacza_RL02","P3 - pompa skraplacza (RL03)","Zaw\u0026oacute;r ZT2: \u003cstrong\u003eCWU\u003c/strong\u003e","pompa cyrkulacyjna CWU","pompa obiegu CO1","zaw\u0026oacute;r mieszający - otwieranie\u0026nbsp;(RL07)","zaw\u0026oacute;r mieszający - zamykanie\u0026nbsp;(RL08)","pompa obiegu CO2","\u003cspan\u003eZaw\u0026oacute;r ZT2:\u0026nbsp;\u003c/span\u003e\u003cstrong\u003echłodzenie\u003c/strong\u003e","pompa obiegu CO3","włączenie grzałki dla CWU","włączenie grzałki dla CO"]
+p212|adr=212|b=2|r|form=3|x1||min=0|max=20|bieg pompy skraplacza|chart=bieg pompy skraplacza|
+p214|adr=214|b=2|r|form=3|x1||min=0|max=20|Stopien_wysterowania_pompy_obiegowej_P2_skraplacza|chart=P2 - stopień wysterowania drugiej pompy skraplacza|
+p216|adr=216|b=84|r|form=|x1||min=|max=|Rezerwa|chart=|
+p300|adr=300|b=2|r|form=|x10|°C|min=|max=|temp. powietrza na wlocie do pomy ciepła - Ta|chart=temp. powietrza na wlocie do pomy ciepła - Ta|
+p302|adr=302|b=2|r|form=|x10|°C|min=|max=|temp. czynnika w parowniku - Tp|chart=temp. czynnika w parowniku - Tp|
+p304|adr=304|b=2|r|form=|x10|°C|min=|max=|temp. czynnika za sprężarką - Td|chart=Td - za sprężarką|
+p306|adr=306|b=2|r|form=|x10|°C|min=|max=|temp. czynnika przed sprężarką - Ts|chart=Ts - przed sprężarką|
+p308|adr=308|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_ambient_temperature_status|chart=stats_Pompa_ciepla_nr_1_ambient_temperature_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p310|adr=310|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_evaporator_coil_temperature_status|chart=stats_Pompa_ciepla_nr_name_chart1_evaporator_coil_temperature_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p312|adr=312|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_gas_discharge_temperature_status|chart=stats_Pompa_ciepla_nr_1_gas_discharge_temperature_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p314|adr=314|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_gas_return_temperature_status|chart=stats_Pompa_ciepla_nr_1_gas_return_temperature_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p316|adr=316|b=2|r|form=|x1||min=|max=|stopień otwarcia zaworu rozprężnego|chart=<span>stopień otwarcia zaworu rozprężnego&nbsp;</span><strong>EV1</strong>|
+p318|adr=318|b=2|r|form=|x10|A|min=|max=|natężenie prądu|chart=natężenie prądu|
+p320|adr=320|b=2|r|form=|x1|V|min=|max=|napięcie zasilania|chart=napięcie zasilania|
+p322|adr=322|b=2|r|form=|x1|Hz|min=|max=|częstotliwość pracy sprężarki|chart=częstotliwość pracy sprężarki|
+p324|adr=324|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_evaporator_pressure_status|chart=stats_Pompa_ciepla_nr_1_evaporator_pressure_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p326|adr=326|b=2|r|form=|x10|Bar|min=|max=|ciśnienie czynnika w parowniku - LP|chart=Pe - ciśnienie w parowniku|
+p328|adr=328|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_condenser_pressure_status|chart=stats_Pompa_ciepla_nr_1_condenser_pressure_status|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p330|adr=330|b=2|r|form=|x10|Bar|min=|max=|ciśnienie czynnika w skraplaczu - HP|chart=Ps - ciśnienie w skraplaczu|form_array={"0":"niepoprawna","1":"ok","4":"awaria"}
+p332|adr=332|b=2|r|form=|x1||min=|max=|rozmrażanie|chart=stan rozmrażania|form_array=["niaktywne","aktywne"]
+p334|adr=334|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_relay_control_feedback|chart=|array_bits_text=["HP switch (switch feedback) /stary protok\u0026oacute;ł komunikacyjny/ [PC1]","LP switch (switch feedback) /stary protok\u0026oacute;ł komunikacyjny/ [PC1]","Grzałka tacy kondensatu [PC1]","Grzałka karteru sprężarki (nowy protok\u0026oacute;ł komunikacyjny) [PC1]","Grzałka karteru sprężarki (stary protok\u0026oacute;ł)/ Zaw\u0026oacute;r 4-drogowy (nowy protok\u0026oacute;ł) [PC1]","AC_fan_low_speed","W2 - wysoki bieg wentylatora","4-way_valve"]
+p336|adr=336|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_Failure_protection_1|chart=|array_bits_text=["[P01] Zabezpieczenie gł\u0026oacute;wnego zasilania - PC1","\u003cspan\u003e[P02] Zabezpieczenie zasilania sprężarki\u003c/span\u003e","[P03] Zabezpieczenie modułu IPM - PC1","[P04] Zabezpieczenie przed tworzeniem kork\u0026oacute;w oleju - PC1","\u003cspan\u003e[P05] Zabezpieczenie niewłaściwego ciśnienia w układzie chłodniczym - PC1\u003c/span\u003e","[P06] Zabezpieczenie sprężarki przed zbyt wysokim ciśnieniem tłoczenia - PC1","[P07] Wstępne podgrzanie oleju w sprężarce - PC1","[P08] Zbyt wysoka temperatura tłoczenia - PC1","[P09] Zabezpieczenie temperatury parownika","[P10] Napięcie AC poza dopuszczalnym zakresem","[P11] Temperatura zewnętrzna poza skalą dopuszczalną do pracy urządzenia - PC1","[P12] Zabezpieczenie prędkości pracy sprężarki w zależności od zbyt wysokiej/niskiej temperatury zewnętrznej - PC1","[P13]\u0026nbsp;Rozwarty styk CN - PC1"]
+p338|adr=338|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_Failure_protection_2|chart=|array_bits_text=["\u003cspan\u003e[F01] Błąd czujnika temperatury wlotu powietrza Ta - PC1\u003c/span\u003e","[F02] Błąd czujnika temperatury parownika Tp - PC1","\u003cspan\u003e[P08]\u0026nbsp;\u003c/span\u003e\u003cspan\u003eZbyt wysoka temperatura tłoczenia\u003c/span\u003e","[F04] Błąd czujnika temperatury na ssaniu Ts","[F05] Błąd czujnika ciśnienia parowania - PC1","\u003cspan\u003e[F06] Błąd czujnika ciśnienia skraplania\u003c/span\u003e","[F07] Rozwarcie presostatu wysokiego ciśnienia - PC1","[F07] Rozwarcie presostatu\u0026nbsp;niskiego ciśenienia - PC1","[F08] Błąd zasilania wentylatora A - PC1","[F09] Błąd zasilania wentylatora B - PC1","[F10] Błąd ciśnienia parowania","[F11]\u0026nbsp;Błąd ciśnienia skraplania - PC1"]
+p340|adr=340|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_Failure_protection_3|chart=|array_bits_text=["[E01] Błąd komunikacji pomiędzy jednostkami pompy ciepła - PC2","\u003cspan\u003e[E02]\u0026nbsp;Błąd komunikacji w jednostce zewnętrznej - PC1\u003c/span\u003e","[E03] Błąd zasilania sprężarki (zwarcie/przerwany obw\u0026oacute;d)","[E04] Błąd zasilania sprężarki (przeciążenie)","\u003cspan\u003e[E05] Błąd modułu IPM/ sterownika sprężarki - PC1\u003c/span\u003e","\u003cspan\u003e[E06]\u0026nbsp;Napięcie prądu DC poza zakresem pracy - PC1\u003c/span\u003e","[E07] Błąd natężenia prądu AC - PC1","[E08] Błąd pamięci EEPROM"]
+p342|adr=342|b=8|r|form=|x1||min=|max=|Pompa_ciepla_nr_1_rezerwa|chart=|
+p350|adr=350|b=2|r|form=|x10|°C|min=|max=|temp. powietrza na wlocie do pomy ciepła - Ta|chart=temp. powietrza na wlocie do pomy ciepła - Ta|
+p352|adr=352|b=2|r|form=|x10|°C|min=|max=|Tp - temp. czynnika w parowniku|chart=temp. czynnika na wlocie do parownika - Tp|
+p354|adr=354|b=2|r|form=|x10|°C|min=|max=|Heat pump no 2 gas discharge temperature Td&nbsp;|chart=Td2 - za sprężarką|
+p356|adr=356|b=2|r|form=|x10|°C|min=|max=|temp. czynnika przed sprężarką - Ts|chart=Ts2 - przed sprężarką|
+p358|adr=358|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_ambient_temperature_status|chart=stats_Pompa_ciepla_nr_2_ambient_temperature_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p360|adr=360|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_evaporator_coil_temperature_status|chart=stats_Pompa_ciepla_nr_2_evaporator_coil_temperature_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p362|adr=362|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_gas_discharge_temperature_status|chart=stats_Pompa_ciepla_nr_2_gas_discharge_temperature_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p364|adr=364|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_gas_return_temperature_status|chart=stats_Pompa_ciepla_nr_2_gas_return_temperature_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p366|adr=366|b=2|r|form=|x1||min=|max=|Heat pump no 2 &nbsp;Electric expansion valve steps|chart=stopień otwarcia zaworu rozprężnego <strong>EV2</strong>|
+p368|adr=368|b=2|r|form=|x10|A|min=|max=|natężenie prądu|chart=natężenie prądu|
+p370|adr=370|b=2|r|form=|x1|V|min=|max=|napięcie zasilania|chart=napięcie zasilania|
+p372|adr=372|b=2|r|form=|x1|Hz|min=|max=|częstotliwość pracy sprężarki|chart=częstotliwość pracy sprężarki|
+p374|adr=374|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_evaporator_pressure_status|chart=stats_Pompa_ciepla_nr_2_evaporator_pressure_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p376|adr=376|b=2|r|form=|x10|Bar|min=|max=|ciśnienie czynnika w parowniku - LP|chart=Pe2 - ciśnienie w parowaczu|
+p378|adr=378|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_condenser_pressure_status|chart=stats_Pompa_ciepla_nr_2_condenser_pressure_status|form_array={"0":"niepewna","1":"ok","4":"awaria"}
+p380|adr=380|b=2|r|form=|x10|Bar|min=|max=|ciśnienie czynnika w skraplaczu -&nbsp;LP|chart=Ps2 - ciśnienie w skraplaczu|
+p382|adr=382|b=2|r|form=|x1||min=|max=|rozmrażanie|chart=|form_array=["nieaktywne","aktywne"]
+p384|adr=384|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_relay_control_feedback|chart=|array_bits_text=["HP switch (switch feedback) /stary protok\u0026oacute;ł komunikacyjny/ [PC2]","LP switch (switch feedback)","Grzałka tacy kondensatu [PC2]","Compressor pre-heat","Grzałka karteru sprężarki [PC2]","AC fan low speed","AC fan high speed","4-way valve"]
+p386|adr=386|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_Failure_protection_1|chart=|array_bits_text=["[P01] Zabezpieczenie gł\u0026oacute;wnego zasilania - PC2","[P02] Zabezpieczenie zasilania sprężarki - PC2","[P03] Zabezpieczenie modułu IPM - PC2","\u003cspan\u003e[P04] Zabezpieczenie przed tworzeniem kork\u0026oacute;w oleju - PC2\u003c/span\u003e","[P05] Zabezpieczenie niewłaściwego ciśnienia w układzie chłodniczym - PC2","[P06]\u0026nbsp;Zabezpieczenie sprężarki przed zbyt wysokim ciśnieniem tłoczenia - PC2","1st start pre-heat protection","[P08] Zbyt wysoka temperatura tłoczenia - PC2","Outdoor evaporator coil temp. sensor protection","AC over high/low voltage protection"]
+p388|adr=388|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_Failure_protection_2|chart=|array_bits_text=["[F01] Błąd czujnika temperatury wlotu powietrza Ta - PC2","Outdoor evaporator coil temp. sensor failure","[F03] Błąd czujnika temperatury na\u0026nbsp;tłoczeniu Td","[F04] Błąd czujnika temperatury na ssaniu Ts","[F05] Błąd czujnika ciśnienia parowania - PC2","\u003cspan\u003e[F06] Błąd czujnika ciśnienia skraplania\u003c/span\u003e","[F07] Rozwarcie presostatu wysokiego ciśnienia","Low pressure side pressure failure","[F08] Błąd zasilania wentylatora A - PC2","DC fan B failure"]
+p390|adr=390|b=2|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_Failure_protection_3|chart=|array_bits_text=["Master and slave communication failure","[E02]\u0026nbsp;Błąd komunikacji w jednostce zewnętrznej","Compressor phase current failure (open/short circuit)","Compressor phase current overload (over current)","Compressor driver failure","[E06]\u0026nbsp;Napięcie prądu DC poza zakresem pracy - PC2","[E07] Błąd natężenia prądu AC - PC2","\u003cspan\u003e[E08] Błąd pamięci EEPROM\u003c/span\u003e"]
+p392|adr=392|b=7|r|form=|x1||min=|max=|Pompa_ciepla_nr_2_rezerwa|chart=|
+p399|adr=399|b=1|r|form=|x10||min=2|max=10|Delta Regulacji Kompresora|chart=|
+p400|adr=400|b=1|r/w|form=|x1||min=1|max=20|ustawiony bieg pompy skraplacza dla CO - auto|chart=ustawiony bieg pompy skraplacza dla CO - auto|
+p401|adr=401|b=1|r/w|form=|x1||min=1|max=20|ustawiony bieg pompy skraplacza dla CWU - auto|chart=ustawiony bieg pompy skraplacza dla CWU - auto|
+p402|adr=402|b=1|r|form=|x1||min=1|max=20|ustawiony zakres ochrona parownika - auto [°C]|chart=ustawiony zakres ochrona parownika - auto [°C]|
+p403|adr=403|b=1|r|form=|x1||min=1|max=20|ustawiony zakres regulacji sprężarki dla CO - auto [°C]|chart=ustawiony zakres regulacji sprężarki dla CO - auto [°C]|
+p404|adr=404|b=2|r|form=|x1||min=|max=|Flaga blokady auto CO|chart=<span id="param_name_serviceStats_p404"><span class="crowdin_phrase crowdin_jipt_translated">Blokada Auto CO</span></span>|
+p406|adr=406|b=2|r|form=|x1||min=|max=|Srednia auto CO|chart=<span id="param_name_serviceStats_p406"><span class="crowdin_phrase crowdin_jipt_translated">Średnia temp. Auto CO<span>&nbsp;[&deg;C]</span><br /></span></span>|
+p408|adr=408|b=2|r|form=|x10|°C|min=|max=|temp. ustawiona dla CWU|chart=temp. ustawiona dla CWU|
+p410|adr=410|b=2|r|form=|x10|°C|min=|max=|temp. wody grzewczej ustawiona dla CO1|chart=temp. wody grzewczej ustawiona dla CO1|
+p412|adr=412|b=2|r|form=|x10|°C|min=|max=|temp. wody grzewczej ustawiona dla CO2|chart=temp. wody grzewczej ustawiona dla CO2|
+p414|adr=414|b=4|r|form=|x1||min=|max=|Alarmy_MG426_1|chart=|array_bits_text=["[G01] Błąd komunikacji elektroniki jednostki wewnętrznej pompy ciepła","Blad Wersji G923","\u003cspan\u003e[G03] Błąd komunikacji pomiędzy jednostkami pompy ciepła - PC1\u003c/span\u003e","\u003cspan\u003e[G04] Błąd komunikacji pomiędzy jednostkami pompy ciepła - PC2\u003c/span\u003e","HP3 blad komunikacji","HP4 blad komunikacji","HP5 blad komunikacji","HP6 blad komunikacji","HP7 blad komunikacji","HP8 blad komunikacji","zgłoszony bląd od pomy HP1","zgłoszony bląd od pomy HP2","zgłoszony bląd od pomy HP3","zgłoszony bląd od pomy HP4","zgłoszony bląd od pomy HP5","zgłoszony bląd od pomy HP6","zgłoszony bląd od pomy HP7","zgłoszony bląd od pomy HP8"]
+p418|adr=418|b=4|r|form=|x1||min=|max=|Alarmy_MG426_2|chart=|array_bits_text=["\u003cspan\u003e[S01] Błąd czujnika temperatury CWU (T1)\u003c/span\u003e","\u003cspan\u003e[S02] Błąd czujnika temperatury bufora CO (T2)\u003c/span\u003e","[S03] Błąd czujnika temperatury wody na wlocie do skraplacza (T3)","[S04] Błąd czujnika temperatury czynnika w skraplaczu PC1 (T4)","[S05] Błąd czujnika temperatury czynnika w skraplaczu PC2 (T5)","\u003cspan\u003e[S06] Błąd czujnika temperatury wody na wylocie ze skraplacza (T6)\u003c/span\u003e","\u003cspan\u003e[S07] Błąd czujnika temperatury powrotu obiegu CO1 (T7)\u003c/span\u003e","\u003cspan\u003e[S09] Błąd czujnika temperatury powrotu cyrkulacji (T9)\u003c/span\u003e","\u003cspan\u003e[S11] Błąd czujnika temperatury za mieszaczem CO (T11)\u003c/span\u003e","bootloader","[S11] Błąd czujnika temperatury za mieszaczem CO (T11)","\u003cspan\u003e[S12] Błąd czujnika temperatury pokojowej obiegu CO1 (T12)\u003c/span\u003e","[S13] Błąd czujnika temperatury pokojowej obiegu CO2 (T13)","Błąd czujnika temperatury zewnętrznej (T14)","Brak przepływu","T16Failure"]
+p422|adr=422|b=4|r|form=|x1||min=|max=|Alarmy_MG426_3|chart=|array_bits_text=["\u003cspan\u003e[C01] Ochrona skraplacza przed zamarznięciem w trybie chłodzenia - poziom 2\u003c/span\u003e","[C02]\u0026nbsp;Blokada chłodzenia","OutletOverheating","[S15] Brak przepływu","NiskaTempWodyT3"]
+p426|adr=426|b=4|r|form=|x1||min=|max=|Alarmy_MG426_4|chart=|
+p430|adr=430|b=1|r|form=|x1||min=|max=|g426p02_rejestr_430|chart=|
+p431|adr=431|b=1|r|form=|x1||min=|max=|Antylegionella|chart=|
+p432|adr=432|b=1|r|form=|x1||min=|max=|<span>Status wsp&oacute;łpracy z PV</span>|chart=|
+p433|adr=433|b=1|r|form=|x1||min=|max=|Magazyn ciepła|chart=|
+p434|adr=434|b=1|r|form=|x1||min=|max=|Rozmrażanie|chart=|
+p435|adr=435|b=1|r|form=|x1||min=|max=|g426p02_rejestr_435|chart=|
+p436|adr=436|b=1|r|form=|x1||min=|max=|Rozmrażanie - stan algorytmu (bitowo)|chart=|
+p437|adr=437|b=1|r|form=|x1||min=|max=|g426p02_rejestr_437|chart=|
+p438|adr=438|b=1|r|form=|x1||min=|max=|g426p02_rejestr_438|chart=|
+p439|adr=439|b=1|r|form=|x1||min=|max=|g426p02_rejestr_439|chart=|
+p440|adr=440|b=1|r|form=|x1||min=|max=|g426p02_rejestr_440|chart=|
+p441|adr=441|b=1|r|form=|x1||min=|max=|g426p02_rejestr_441|chart=|
+p442|adr=442|b=1|r|form=|x1||min=|max=|g426p02_rejestr_442|chart=|
+p443|adr=443|b=1|r|form=|x1||min=|max=|g426p02_rejestr_443|chart=|
+p444|adr=444|b=1|r|form=|x1||min=|max=|g426p02_rejestr_444|chart=|
+p445|adr=445|b=1|r|form=|x1||min=|max=|g426p02_rejestr_445|chart=|
+p446|adr=446|b=1|r|form=|x1||min=|max=|g426p02_rejestr_446|chart=|
+p447|adr=447|b=1|r|form=|x1||min=|max=|g426p02_rejestr_447|chart=|
+p448|adr=448|b=1|r|form=|x1||min=|max=|g426p02_rejestr_448|chart=|
+p449|adr=449|b=1|r|form=|x1||min=|max=|g426p02_rejestr_449|chart=|
+p450|adr=450|b=2|r|form=|x1||min=|max=|T6-T3 aktualne|chart=|
+p452|adr=452|b=2|r|form=|x1||min=|max=|T6-T3 max aktualnego cyklu|chart=|
+p454|adr=454|b=2|r|form=|x1||min=|max=|g426p02_rejestr_454|chart=|
+p456|adr=456|b=2|r|form=|x1||min=|max=|SG Ready|chart=|
+p458|adr=458|b=2|r|form=|x1||min=|max=|żądanie grzania CWU|chart=|
+p460|adr=460|b=2|r|form=|x1||min=|max=|wyliczony bieg kompresora|chart=|
+p462|adr=462|b=2|r|form=|x1||min=|max=|rozmrażanie - manualne włączenie|chart=|
+p464|adr=464|b=2|r|form=|x1||min=|max=|Tryb goście|chart=|
+p466|adr=466|b=2|r|form=|x1||min=|max=|temp. wody grzewczej - żądanie dla sprężarki|chart=|
+p468|adr=468|b=2|r|form=|x1|°C|min=|max=|temp. wody grzewczej ustawiona dla CO3|chart=|
+p470|adr=470|b=2|r|form=|x1||min=|max=|Tryb cichy|chart=|
+p472|adr=472|b=2|r|form=|x1||min=|max=|zapis trybu pracy PC zapis rej.4000: 0-st. 1-chł. 2-grz. 4-rozm. 0xFFFF|chart=|
+p474|adr=474|b=2|r|form=|x1||min=|max=|g426p02_rejestr_474|chart=|
+p476|adr=476|b=2|r|form=|x1||min=|max=|odczyt trybu pracy PC zapis rej.2100: 0-st. 1-chł. 2-grz. 4-rozm. 0xFFFF|chart=|
+p478|adr=478|b=2|r|form=|x1||min=|max=|g426p02_rejestr_478|chart=|
+p480|adr=480|b=2|r|form=|x1||min=|max=|<span>g426p02_rejestr_480</span>|chart=|
+p482|adr=482|b=2|r|form=|x1||min=|max=|Wersja oprogramowania [dzień, miesiąc]|chart=|
+p484|adr=484|b=2|r|form=|x1||min=|max=|Wersja oprogramowania jednostki zewnętrznej [PC1]|chart=|
+p486|adr=486|b=2|r|form=|x1||min=|max=|<span>Wersja oprogramowania jednostki zewnętrznej [PC2]</span>|chart=|
+p488|adr=488|b=2|r|form=|x1||min=|max=|Warunek uruchomienia defrostu|chart=|
+p490|adr=490|b=508|r|form=|x1||min=|max=|Rrezerwa|chart=|
+p998|adr=998|b=2|r|form=|x1||min=|max=|Status zapisu|chart=|form_array=["zapis daty i czasu w toku","błąd zapisu daty i czasu","zapis parametrów w toku","błąd zapisu parametrów"]
+p1000|adr=1000|b=2|r/w|form=2|x1||min=0|max=1|Włączenie pompy ciepła|chart=|form_array=["nie","tak"]
+p1002|adr=1002|b=2|r/w|form=2|x1||min=0|max=10|<span>Konfiguracja pompy ciepła z instalacją</span>|chart=|form_array=["konfiguracja 1","konfiguracja 2","konfiguracja 3","konfiguracja 4","konfiguracja 5","konfiguracja 6","konfiguracja 7","konfiguracja 8","konfiguracja 9"]
+p1004|adr=1004|b=2|r/w|form=2|x1||min=0|max=2|Tryb pracy pompy ciepła (do 2r)|chart=|form_array=["CWU","CO","CWU_CO"]
+p1006|adr=1006|b=2|r/w|form=3|x1|s|min=1|max=180|<span>Sprężarka - zwłoka do obniżenia biegu dla CO</span>|chart=|
+p1008|adr=1008|b=2|r/w|form=3|x1|min|min=1|max=60|Op&oacute;źnienie dołączenia drugiej sprężarki (PCCO 20)|chart=|
+p1010|adr=1010|b=2|r/w|form=3|x1|min|min=1|max=1200|Ochrona par. - zwłoka do podniesienia delty z rej. 1336 o 0,1st.C|chart=|
+p1012|adr=1012|b=2|r/w|form=3|x10|°C|min=2|max=15|Histereza załączenia CWU|chart=|
+p1014|adr=1014|b=2|r/w|form=3|x10|°C|min=1|max=15|<span>Sprężarka - delta regulacji bieg&oacute;w dla CWU</span>|chart=|
+p1016|adr=1016|b=2|r/w|form=3|x1|1|min=0|max=60|<span>Rozmrażanie - tr czas r&oacute;żnicy (T14-Tp )&gt; Trt (warunek 7)</span>|chart=|
+p1018|adr=1018|b=2|r/w|form=3|x10|°C|min=18|max=30|R<span>ozmrażanie -Tr r&oacute;żnica (T14 &ndash; Tp) dla T14 = 10˚C (warunek 6)</span>|chart=|
+p1020|adr=1020|b=2|r/w|form=3|x10|°C|min=-25|max=25|<span>Temperatura zewnętrzna wyłączenia grzania CWU</span>|chart=|
+p1022|adr=1022|b=2|r/w|form=3|x10|°C|min=1|max=15|Histereza załączenia CO|chart=|
+p1024|adr=1024|b=2|r/w|form=3|x1|%|min=10|max=50|<span>Rozmrażanie - spadek COP (warunek 5)</span>|chart=|
+p1026|adr=1026|b=2|r/w|form=3|x10|°C|min=0|max=15|<span>Sprężarka - dodatek temp. powyżej żądania dla regulacji bieg&oacute;w dla CO</span>|chart=|
+p1028|adr=1028|b=2|r/w|form=3|x10|°C|min=-5|max=5|Korekta&nbsp;<span>czujnika temp. zew. T14&nbsp;</span>|chart=|
+p1030|adr=1030|b=2|r/w|form=2|x1||min=0|max=1|Tryb pracy instalacji CO|chart=|form_array=["grzanie","chlodzenie"]
+p1032|adr=1032|b=2|r/w|form=3|x10||min=-25|max=25|<span>Temperatura zewnętrzna wyłączenia grzania CO</span>|chart=|
+p1034|adr=1034|b=2|r/w|form=3|x10|°C|min=1|max=10|Pompa skraplacza - delta podniesienia biegu dla CO|chart=|
+p1036|adr=1036|b=2|r/w|form=3|x1|rpm|min=1200|max=3500|Pompa skraplacza - minimalne obroty|chart=|
+p1038|adr=1038|b=2|r/w|form=3|x1|rpm|min=2200|max=4500|Pompa skraplacza - maksymalne obroty|chart=|
+p1040|adr=1040|b=2|r/w|form=3|x10|°C|min=1|max=10|<span>Pompa skraplacza - delta podniesienia biegu dla CWU</span>|chart=|
+p1042|adr=1042|b=2|r/w|form=3|x1|S|min=1|max=600|<span>Pompa skraplacza - op&oacute;źnienie podniesienia biegu</span>|chart=|
+p1044|adr=1044|b=2|r/w|form=3|x1||min=1|max=99|Typ pompy ciepła|chart=|
+p1046|adr=1046|b=2|r/w|form=2|x1||min=0|max=1|<span>Rozmrażanie - manualne włączenie</span>|chart=|form_array=["AC","DC"]
+p1048|adr=1048|b=2|r/w|form=|x10|°C|min=0|max=20|<span>Rozmrażanie - Trt r&oacute;żnica (T14-Tp) (warunek 7)</span>|chart=|
+p1050|adr=1050|b=2|r/w|form=2|x1||min=0|max=2|Typ pompy ciepła (do 2r)|chart=|form_array=["10kW","13kW","GEO"]
+p1052|adr=1052|b=2|r/w|form=2|x1||min=0|max=2|Konfiguracja grzałek CO i CWU|chart=|form_array=["nie","tak"]
+p1054|adr=1054|b=2|r/w|form=3|x1|s|min=1|max=600|<span>Sprężarka - zwłoka do podniesienia biegu dla CO</span>|chart=|
+p1056|adr=1056|b=2|r/w|form=|x1||min=-1|max=11|<span>Sprężarka - ustawienie biegu</span>|chart=|
+p1058|adr=1058|b=2|r/w|form=2|x1||min=0|max=1|Rozmrażanie – algorytm z sterownika G426|chart=Rozmrażanie &ndash;&nbsp;<span>włączanie ze sterownika jedn. wew.</span>|form_array=["nie","tak"]
+p1060|adr=1060|b=2|r/w|form=3|x10|°C|min=2|max=15|histereza_zalaczenia_hp_dla_chlodzenia|chart=<span>CO - histereza wody chłodzącej</span>|
+p1062|adr=1062|b=2|r/w|form=3|x10|°C|min=2|max=15|<span>Pompa skraplacza - temperatura załączenia - ochrona monoblok</span>|chart=<span>Pompa skraplacza - temperatura załączenia - ochrona monoblok</span>|
+p1064|adr=1064|b=2|r/w|form=3|x1||min=1|max=1200|Czas blokady po zmniejszeniu prędkości kompresora dla Cwu|chart=S<span>prężarka - zwłoka do obniżenia biegu dla CWU</span>|
+p1066|adr=1066|b=2|r/w|form=3|x1||min=1|max=1200|Czas blokady po zwiększeniu prędkości kompresora dla Cwu|chart=S<span>prężarka - zwłoka do podniesienia biegu dla CWU&nbsp;</span>|
+p1068|adr=1068|b=2|r/w|form=|x1||min=1|max=20|Minimalny bieg pompy skraplacza P1|chart=stats Minimalny bieg pompy skraplacza P1|
+p1070|adr=1070|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_CWU_tryb_komfort|chart=|
+p1072|adr=1072|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_CWU_tryb_ekonomiczny|chart=|
+p1074|adr=1074|b=2|r/w|form=2|x1||min=0|max=1|<span>Włączenie pompy cyrkulacyjnej</span>|chart=|form_array=["nie","tak"]
+p1076|adr=1076|b=2|r/w|form=3|x10|°C|min=20|max=60|Minimalna_temperatura_uruchomienia_pompy_cyrkulacyjnej|chart=|
+p1078|adr=1078|b=2|r/w|form=2|x1||min=0|max=2|Tryb_pracy_pompy_cyrkulacyjnej|chart=|form_array=["ciagly","Przerywany","komfort"]
+p1080|adr=1080|b=2|r/w|form=3|x1|min|min=1|max=60|Czas_pracy_pompy_cyrkulacyjnej_w_trybie_przerywanym|chart=|
+p1082|adr=1082|b=2|r/w|form=3|x1|min|min=1|max=60|Czas_postoju_pompy_cyrkulacyjnej_w_trybie_przerywanym|chart=|
+p1084|adr=1084|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_wlacz_wylacz_Pn-Pt|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] adradd=[{"value":[1084,1096],"Count":2},{"value":[1088,1100],"Count":2},{"value":[1092,1104],"Count":2}] typeOfAdr=1
+p1088|adr=1088|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_wlacz_wylacz_So|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1092|adr=1092|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_wlacz_wylacz_Nd|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1096|adr=1096|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_ekonomiczny_komfort_Pn_Pt|chart=|
+p1100|adr=1100|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_ekonomiczny_komfort_So|chart=|
+p1104|adr=1104|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CWU_ekonomiczny_komfort_Nd|chart=|
+p1108|adr=1108|b=2|r/w|form=2|x1||min=0|max=1|Antylegionella_termin_1_status|chart=|form_array=["nie","tak"]
+p1110|adr=1110|b=2|r/w|form=3|x1||min=0|max=6|Antylegionella_termin_1_dzien_rozpoczecia|chart=|
+p1112|adr=1112|b=2|r/w|form=3|x1||min=0|max=23|Antylegionella_termin_1_godzina_rozpoczecia|chart=|
+p1114|adr=1114|b=2|r/w|form=2|x1||min=0|max=1|Antylegionella_termin_2_status|chart=|form_array=["nie","tak"]
+p1116|adr=1116|b=2|r/w|form=3|x1||min=0|max=6|Antylegionella_termin_2_dzien_rozpoczecia|chart=|
+p1118|adr=1118|b=2|r/w|form=3|x1||min=0|max=23|Antylegionella_termin_2_godzina_rozpoczecia|chart=|
+p1120|adr=1120|b=2|r/w|form=2|x1||min=0|max=1|<span>wyłączenie pomp CO w czasie</span><span>&nbsp;grzania<span>&nbsp;</span></span><span>CWU</span>|chart=|form_array=["nie","tak"]
+p1122|adr=1122|b=2|r/w|form=2|x1||min=0|max=4|pomiar temperatury pokojowej CO2|chart=|form_array=["czujnik temp. (NTC5K)","termostat – roz. grzanie, zw.chło.","termostat – zw. grzanie, roz.chło.","termostat roz. grzanie/chłodzenie","termostat zw. grzanie/chłodzenie"]
+p1124|adr=1124|b=2|r/w|form=2|x1||min=0|max=4|pomiar temperatury pokojowej CO3|chart=|form_array=["czujnik temp. (NTC5K)","termostat – roz. grzanie, zw.chło.","termostat – zw. grzanie, roz.chło.","termostat roz. grzanie/chłodzenie","termostat zw. grzanie/chłodzenie"]
+p1126|adr=1126|b=2|r/w|form=3|x10|°C|min=-5|max=5|kalibracja czujnika temperatury zewnętrznej T8|chart=|
+p1128|adr=1128|b=2|r/w|form=3|x10|°C|min=-5|max=5|kalibracja czujnika temperatury zewnętrznej T12|chart=|
+p1130|adr=1130|b=2|r/w|form=3|x10|°C|min=-5|max=5|kalibracja czujnika temperatury zewnętrznej T13|chart=|
+p1132|adr=1132|b=2|r/w|form=2|x1||min=0|max=1|Wybór czujnika temp zewnetrznej|chart=|form_array=["czujnik T14","czujnik Ta"]
+p1134|adr=1134|b=2|r/w|form=3|x1||min=-32768|max=32767|Tryb cichy (Program czasowy)|chart=|
+p1136|adr=1136|b=4|r/w|form=programGodzinowy|x1||min=|max=||chart=stats Tryb cichy (Program czasowy)|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1 adradd=1136 typeOfAdr=0
+p1140|adr=1140|b=2|r/w|form=3|x1||min=-32768|max=32767|Magazyn PV|chart=|
+p1142|adr=1142|b=2|r/w|form=3|x1||min=-32768|max=32767|Magazyn SG Ready|chart=|
+p1144|adr=1144|b=2|r/w|form=3|x1||min=-32768|max=32767|1144 - Szybkie przełączanie CO-CWU|chart=|
+p1146|adr=1146|b=2|r/w|form=3|x1||min=-32768|max=32767|Wolny_P1146|chart=|
+p1148|adr=1148|b=2|r/w|form=3|x1||min=-32768|max=32767|Wolny_P1148|chart=|
+p1150|adr=1150|b=2|r/w|form=|x1||min=1|max=10|Bieg startu kompresora dla CWU|chart=|
+p1152|adr=1152|b=2|r/w|form=|x1||min=1|max=10|Bieg startu kompresora dla CO|chart=|
+p1154|adr=1154|b=2|r/w|form=|x1|s|min=1|max=500|Czas trwania spadku COP poniżej _P1024 % aby uaktywnić warunek 5 odmrażania|chart=|
+p1156|adr=1156|b=2|r/w|form=|x1||min=0|max=1000|Włączenie<span>&nbsp;pracy obiegu CO3</span>|chart=|
+p1158|adr=1158|b=2|r/w|form=|x1||min=0|max=1|Bufor EKO|chart=|
+p1160|adr=1160|b=2|r/w|form=|x1||min=0|max=1|Status CWU|chart=|
+p1162|adr=1162|b=2|r/w|form=|x1||min=0|max=2|<span class="crowdin_phrase crowdin_jipt_translated">Zaw&oacute;r mieszający (konfiguracja)</span>|chart=|
+p1164|adr=1164|b=2|r/w|form=|x1||min=0|max=32|Wsp&oacute;łpraca z&nbsp;PV (konfiguracja)|chart=|
+p1166|adr=1166|b=2|r/w|form=|x10||min=-5|max=5|Korekta temperatury wody dla trybu komfortu 3|chart=|
+p1168|adr=1168|b=2|r/w|form=|x1||min=-1|max=21|Bieg_Pompy_Obiegowej_Skraplacza_1|chart=|
+p1170|adr=1170|b=2|r/w|form=2|x1||min=0|max=1|Sposob_sterowania_instalacja_CO|chart=|form_array=["manualne","według wybranej krzywej grzania"]
+p1172|adr=1172|b=2|r/w|form=2|x1||min=0|max=1|Włączenie pracy obiegu CO1|chart=|form_array=["nie","tak"]
+p1174|adr=1174|b=2|r/w|form=|x1||min=|max=|Rezerwa|chart=|
+p1176|adr=1176|b=2|r/w|form=3|x10|°C|min=10|max=30|Wymagana temperatura pokojowa CO1 - komfort|chart=|
+p1178|adr=1178|b=2|r/w|form=3|x10|°C|min=10|max=30|Wymagana temperatura pokojowa CO1 - eko|chart=|
+p1180|adr=1180|b=2|r/w|form=3|x10|°C|min=0|max=30|Wymagana_temperatura_pokojowa_dla_chlodzenia_CO1_w_trybie_komfort|chart=|
+p1182|adr=1182|b=2|r/w|form=3|x10|°C|min=10|max=30|Wymagana_temperatura_pokojowa_dla_chlodzenia_CO1_w_trybie_ekonomicznym|chart=|
+p1184|adr=1184|b=2|r/w|form=3|x10|°C|min=0.2|max=5|Histereza_dla_wymaganej_temperatury_pokojowej|chart=|
+p1186|adr=1186|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_obwodu_grzewczego_CO1_w_trybie_komfort|chart=|
+p1188|adr=1188|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_obwodu_grzewczego_CO1_w_trybie_ekonomicznym|chart=|
+p1190|adr=1190|b=2|r/w|form=3|x10|°C|min=0|max=20|Dodatek_dla_bufora_CO_do_temperatury_obwodu_grzewczego_CO1|chart=|
+p1192|adr=1192|b=2|r/w|form=3|x1||min=0|max=12|Numer_krzywej_grzania_dla_obwodu_grzewczego_CO1|chart=|
+p1194|adr=1194|b=2|r/w|form=3|x1|s|min=1|max=60|Czas_pracy_zaworu_mieszajacego|chart=|
+p1196|adr=1196|b=2|r/w|form=3|x1|s|min=1|max=60|Czas_postoju_zaworu_mieszającego|chart=|
+p1198|adr=1198|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_wlacz_wylacz_Pn_Pt|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] adradd=[{"value":[1198,1210],"Count":2},{"value":[1202,1214],"Count":2},{"value":[1206,1218],"Count":2}] typeOfAdr=1
+p1202|adr=1202|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_wlacz_wylacz_So|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1206|adr=1206|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_wlacz_wylacz_Nd|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1210|adr=1210|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_ekonomiczny_komfort_Pn_Pt|chart=|
+p1214|adr=1214|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_ekonomiczny_komfort_So|chart=|
+p1218|adr=1218|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO1_ekonomiczny_komfort_Nd|chart=|
+p1222|adr=1222|b=2|r/w|form=3|x10|˚C|min=-5|max=7|Korekta krzywej obwodu CO1|chart=|
+p1224|adr=1224|b=2|r/w|form=3|x1||min=0|max=3|Tryb<span>&nbsp;pracy pompy obiegowej CO1</span>|chart=|
+p1226|adr=1226|b=2|r/w|form=3|x1|min|min=1|max=60|Czas pracy w trybie komfortu 2 obwodu CO1|chart=|
+p1228|adr=1228|b=2|r/w|form=3|x1|min|min=1|max=60|Czas postoju w trybie komfortu 2 obwodu CO1|chart=|
+p1230|adr=1230|b=2|r/w|form=3|x10|°C|min=20|max=40|Min. Temp. powrotu w komforcie 3 obwodu CO1|chart=|
+p1232|adr=1232|b=2|r/w|form=3|x10|°C|min=21|max=50|Temperatura Zasilania w trybie komfortu 3|chart=|
+p1234|adr=1234|b=2|r/w|form=3|x10|°C|min=11|max=64|Min. Temp. zasilania od krzywej obwodu CO1|chart=|
+p1236|adr=1236|b=2|r/w|form=3|x10|°C|min=12|max=65|Max. Temp. zasilania od krzywej obwodu CO1|chart=|
+p1238|adr=1238|b=2|r/w|form=2|x1||min=0|max=1|Praca pompy P6 podczas chłodzenia|chart=|form_array=["nie","tak"]
+p1240|adr=1240|b=2|r/w|form=3|x10|°C|min=7|max=25|Temperatura_wody_lodowej_w_chlodzeniu|chart=stats_Temperatura_wody_lodowej_w_chlodzeniu|
+p1242|adr=1242|b=2|r/w|form=3|x1||min=600|max=1800|Czas dla zmiany delty regulacji sprężarki|chart=stats Czas dla zmiany delty regulacji sprężarki|
+p1244|adr=1244|b=2|r/w|form=3|x10|C|min=0|max=5|Naddatek temp. dla zmiany delty reg. sprężarki|chart=stats Naddatek temp. dla zmiany delty reg. sprężarki|
+p1246|adr=1246|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program czasowy dla obwodu CO1 – włącz/wyłącz Pn-Pt.|chart=<span>program czasowy magazyn. ciepła &ndash; włącz/wyłącz </span>Pn-Pt.|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1 adradd=[1246,1250,1254] typeOfAdr=0
+p1250|adr=1250|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program czasowy dla obwodu CO1 – włącz/wyłącz So.|chart=<span>program czasowy magazyn. ciepła &ndash; włącz/wyłącz So.</span>|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1
+p1254|adr=1254|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program czasowy dla obwodu CO1 – włącz/wyłącz Nd.|chart=<span>program czasowy magazyn. ciepła &ndash; włącz/wyłącz</span>&nbsp;Nd.|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1
+p1258|adr=1258|b=2|r/w|form=3|x10|°C|min=22|max=65|Żądana temperatura wody dla magazynu CO - bufor z T2|chart=stats Żądana temperatura wody dla magazynu CO – bufor z T2|
+p1260|adr=1260|b=2|r/w|form=3|x1|min|min=0|max=1440|Czas pracy grzałki podczas grzania magazynu wody – czas liczony od końca przedziału pracy.|chart=stats Czas pracy grzałki podczas grzania magazynu wody – czas liczony od końca przedziału pracy.|
+p1262|adr=1262|b=2|r/w|form=3|x1|min|min=0|max=3600|G426P02_r1262|chart=stats G426P02_r1262|
+p1264|adr=1264|b=2|r/w|form=3|x1|min|min=0|max=3600|G426P02_r1264|chart=stats G426P02_r1264|
+p1266|adr=1266|b=2|r/w|form=3|x10|min|min=0|max=30|G426P02_r1266|chart=Wymagana temperatura pokojowa CO2 - eko (chłodzenie)|
+p1268|adr=1268|b=2|r/w|form=3|x10|min|min=0|max=30|G426P02_r1268|chart=<span id="param_name_serviceStats_p1268">Wymagana temperatura pokojowa CO3 - eko (chłodzenie)</span>|
+p1270|adr=1270|b=2|r/w|form=2|x1||min=0|max=1|Włączenie pracy obiegu CO2|chart=|form_array=["nie","tak"]
+p1272|adr=1272|b=2|r/w|form=|x1||min=|max=|Rezerwa|chart=|
+p1274|adr=1274|b=2|r/w|form=3|x10|°C|min=10|max=30|Wymagana temperatura pokojowa CO2 - komfort|chart=|
+p1276|adr=1276|b=2|r/w|form=3|x10|°C|min=10|max=30|Wymagana temperatura pokojowa CO2 - eko|chart=|
+p1278|adr=1278|b=2|r/w|form=3|x10|°C|min=0.2|max=5|Histereza_dla_wymaganej_temperatury_obiektu|chart=|
+p1280|adr=1280|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_obwodu_grzewczego_CO2_w_trybie_komfort|chart=|
+p1282|adr=1282|b=2|r/w|form=3|x10|°C|min=10|max=65|Temperatura_zadana_dla_obwodu_grzewczego_CO2_w_trybie_ekonomicznym|chart=|
+p1284|adr=1284|b=2|r/w|form=3|x10|°C|min=0|max=20|Dodatek_dla_bufora_CO_do_temperatury_obwodu_grzewczego_CO2|chart=|
+p1286|adr=1286|b=2|r/w|form=3|x1||min=0|max=12|Numer_krzywej_grzania_dla_obwodu_grzewczego_CO2|chart=|
+p1288|adr=1288|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_wlacz_wylacz_Pn_Pt|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] adradd=[{"value":[1288,1300],"Count":2},{"value":[1292,1304],"Count":2},{"value":[1296,1308],"Count":2}] typeOfAdr=1
+p1292|adr=1292|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_wlacz_wylacz_So|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1296|adr=1296|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_wlacz_wylacz_Nd|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1300|adr=1300|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_ekonomiczny_komfort_Pn_Pt|chart=|
+p1304|adr=1304|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_ekonomiczny_komfort_So|chart=|
+p1308|adr=1308|b=4|r/w|form=programGodzinowy|x1||min=|max=|Program_czasowy_dla_obwodu_CO2_ekonomiczny_komfort_Nd|chart=|
+p1312|adr=1312|b=2|r/w|form=3|x10|°C|min=-5|max=5|Korekta krzywej obwodu CO2|chart=|
+p1314|adr=1314|b=2|r/w|form=3|x1||min=0|max=3|Try<span>b pracy pompy obiegowej CO2</span>|chart=|
+p1316|adr=1316|b=2|r/w|form=3|x1|min|min=1|max=60|Czas pracy w trybie komfortu 2 obwodu CO2|chart=|
+p1318|adr=1318|b=2|r/w|form=3|x1|min|min=1|max=60|Czas postoju w trybie komfortu 2 obwodu CO2|chart=|
+p1320|adr=1320|b=2|r/w|form=3|x10|°C|min=20|max=40|Min. Temp. powrotu w komforcie 3 obwodu CO2|chart=|
+p1322|adr=1322|b=2|r/w|form=3|x10|°C|min=11|max=64|Min. Temp. zasilania od krzywej obwodu CO1|chart=|
+p1324|adr=1324|b=2|r/w|form=3|x10|°C|min=12|max=65|Max. Temp. zasilania od krzywej obwodu CO1|chart=|
+p1326|adr=1326|b=2|r/w|form=3|x1||min=0|max=1|Obieg CO2 (konfiguracja)|chart=|
+p1328|adr=1328|b=2|r/w|form=3|x1||min=0|max=1|<span>Obieg CO3 (konfiguracja)</span>|chart=|
+p1330|adr=1330|b=2|r/w|form=2|x1||min=0|max=1|obieg CWU (konfiguracja)|chart=|form_array=["nie","tak"]
+p1332|adr=1332|b=2|r/w|form=3|x10|°C|min=0|max=30|<span>Wymagana temperatura pokojowa CO3 - komfort</span>|chart=|
+p1334|adr=1334|b=2|r/w|form=3|x10|°C|min=0|max=30|<span>Wymagana temperatura pokojowa CO3 -&nbsp;eko</span>|chart=|
+p1336|adr=1336|b=2|r/w|form=3|x10|°C|min=1|max=15|Zabezpieczenie parownika deltaTo|chart=|
+p1338|adr=1338|b=2|r/w|form=3|x10|°C|min=1|max=5|Zabezpieczenie parownika Ho|chart=|
+p1340|adr=1340|b=2|r/w|form=3|x1|s|min=60|max=3600|Zabezpieczenie parownika Timer|chart=|
+p1342|adr=1342|b=2|r/w|form=3|x1|s|min=60|max=1800|Zabezpieczenie parownika Zo|chart=|
+p1344|adr=1344|b=2|r/w|form=3|x10|°C|min=-15|max=0|Zabezpieczenie parownika Two|chart=|
+p1346|adr=1346|b=2|r/w|form=3|x10|°C|min=-10|max=0|Zabezpieczenie parownika TpZo|chart=|
+p1348|adr=1348|b=2|r/w|form=3|x10|°C|min=0|max=10|Zabezpieczenie parownika HpZo|chart=|
+p1350|adr=1350|b=12|r/w|form=|x1||min=|max=|Rezerwa|chart=|
+p1362|adr=1362|b=2|r/w|form=|x1||min=0|max=1|Wyłączenie pomp CO podczas pracy PC CWU|chart=|
+p1364|adr=1364|b=2|r/w|form=2|x1||min=0|max=1|Automatyczne włączenie/wyłączenie CO|chart=|form_array=["nie","tak"]
+p1366|adr=1366|b=2|r/w|form=3|x10|°C|min=4.9|max=25|Temperatura trybu auto CO|chart=|
+p1368|adr=1368|b=2|r/w|form=3|x10|°C|min=1|max=25.1|Połowa histerezy trybu auto CO|chart=|fixed=1
+p1370|adr=1370|b=2|r/w|form=2|x1||min=0|max=1|Włączenie grzałki CWU|chart=|form_array=["nie","tak"]
+p1372|adr=1372|b=2|r/w|form=3|x1||min=0|max=1|Tryb goście|chart=|form_array=["wyłączona","wyłączona"]
+p1374|adr=1374|b=2|r/w|form=3|x1||min=0|max=1|Blokada_kotla_CWU_w_trybie_ekonomicznym|chart=|form_array=["nie","tak"]
+p1376|adr=1376|b=2|r/w|form=3|x1|Min|min=1|max=60|Timer dla przyrostów temperatury KCWU|chart=|
+p1378|adr=1378|b=2|r/w|form=3|x10|°C|min=-25|max=50|Max. Temp. zewnętrzna uruchomienia KCWU|chart=|
+p1380|adr=1380|b=10|r/w|form=|x1||min=|max=|Rezerwa|chart=|
+p1390|adr=1390|b=4|r/w|form=programGodzinowy|x1||min=|max=|program czasowy HP – włącz/wyłącz Pn-Pt_low|chart=stats program czasowy HP – włącz/wyłącz Pn-Pt_low|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1 adradd=[1390,1394,1398] typeOfAdr=0
+p1394|adr=1394|b=4|r/w|form=programGodzinowy|x1||min=|max=|program czasowy HP – włącz/wyłącz So_low|chart=stats program czasowy HP – włącz/wyłącz So_low|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1
+p1398|adr=1398|b=4|r/w|form=programGodzinowy|x1||min=|max=|program czasowy HP – włącz/wyłącz Nd_low|chart=stats program czasowy HP – włącz/wyłącz Nd_low|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] multi=1
+p1402|adr=1402|b=2|r/w|form=3|x10|°C|min=-25|max=15|Temp.T14 poniżej której aktywny program czasowy HP|chart=|
+p1404|adr=1404|b=2|r/w|form=|x1||min=1|max=65535|Wolny|chart=|
+p1406|adr=1406|b=2|r/w|form=|x1||min=1|max=65535|Wolny|chart=|
+p1408|adr=1408|b=2|r/w|form=|x1|°C|min=2|max=15|Tn nadwyżka do wyłączenia sprężarki CO sch.nr 8, 6  (T6 > histereza + Tn)|chart=|
+p1410|adr=1410|b=2|r/w|form=|x1||min=0|max=1|włączenie grzałki CO.|chart=|
+p1412|adr=1412|b=2|r/w|form=3|x1|Min|min=1|max=120|Timer dla przyrostów temperatury KCO|chart=|
+p1414|adr=1414|b=2|r/w|form=3|x10|°C|min=-25|max=50|Max. Temp. zewnętrzna uruchomienia KCO|chart=|
+p1416|adr=1416|b=2|r/w|form=|x10||min=-32768|max=32768|Tp dla spełnienia warunku 2 dla rozmrażania|chart=|
+p1418|adr=1418|b=2|r/w|form=|x1||min=-32768|max=32768|Wolny_P1418|chart=|
+p1420|adr=1420|b=2|r/w|form=|x1||min=-32768|max=32768|Wolny_P1420|chart=|
+p1422|adr=1422|b=2|r/w|form=|x10||min=-32768|max=32768|1422 - Temperatura uruchomienia pomp obiegowych CO|chart=|
+p1424|adr=1424|b=2|r/w|form=|x1|°C|min=0|max=1|Zezwolenie na pracę grzałek powyżej wymaganej T14 gdy sprężarka wyłączona?|chart=|
+p1426|adr=1426|b=4|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – włącz/wyłącz Pn-Pt.|chart=|multi=1 form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"] adradd=[{"value":[1426,1438],"Count":2},{"value":[1430,1442],"Count":2},{"value":[1434,1446],"Count":2}] typeOfAdr=1
+p1430|adr=1430|b=2|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – włącz/wyłącz So.|chart=|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1434|adr=1434|b=2|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – włącz/wyłącz Nd.|chart=|form_array=["00-01","01-02","02-03","03-04","04-05","05-06","06-07","07-08","08-09","09-10","10-11","11-12","12-13","13-14","14-15","15-16","16-17","17-18","18-19","19-20","20-21","21-22","22-23","23-24"]
+p1438|adr=1438|b=2|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – eko/komfort Pn-Pt|chart=|
+p1442|adr=1442|b=2|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – eko/komfort So|chart=|
+p1446|adr=1446|b=2|r/w|form=programGodzinowy|x1||min=|max=|program czasowy dla obiegu CO3 – eko/komfort Nd.|chart=|
+p1450|adr=1450|b=2|r/w|form=2|x1||min=0|max=4|Pomiar temperatury pokojowej|chart=|form_array=["analogowy_NTC5K","cyfrowy_termostat","cyfrowy odwrócony","termostat roz. grzanie/chłodzenie","termostat zw. grzanie/chłodzenie"]
+p100005|adr=100005|b=||form=|x1||min=|max=|tryb programu czasowego CWU|chart=|type="custom" adradd=[{"value":[1084,1096],"Count":2},{"value":[1088,1100],"Count":2},{"value":[1092,1104],"Count":2}] typeOfAdr=1 form_array=["nieaktywny","ekonomiczny","komfort"]
+p100006|adr=100006|b=||form=|x1||min=|max=|tryb programu czasowego CO1|chart=|type="custom" adradd=[{"value":[1198,1210],"Count":2},{"value":[1202,1214],"Count":2},{"value":[1206,1218],"Count":2}] typeOfAdr=1 form_array=["nieaktywny","ekonomiczny","komfort"]
+p100007|adr=100007|b=||form=|x1||min=|max=|tryb programu czasowego CO2|chart=|type="custom" adradd=[{"value":[1288,1300],"Count":2},{"value":[1292,1304],"Count":2},{"value":[1296,1308],"Count":2}] typeOfAdr=1 form_array=["nieaktywny","ekonomiczny","komfort"]
+p100012|adr=100012|b=||form=|x1|°C|min=|max=|temp. ustawiona dla CWU|chart=|type="custom" typeOfAdr=2 adradd=[{"value":[1084,1096],"Count":2},{"value":[1088,1100],"Count":2},{"value":[1092,1104],"Count":2}] valueBy={"1":1072,"2":1070}
+p100013|adr=100013|b=||form=|x1|°C|min=|max=|temp. pokojowa ustawiona dla CO1|chart=|type="custom" typeOfAdr=2 adradd=[{"value":[1198,1210],"Count":2},{"value":[1202,1214],"Count":2},{"value":[1206,1218],"Count":2}] valueBy={"1":1178,"2":1176}
+p100014|adr=100014|b=||form=|x1|°C|min=|max=|temp. pokojowa ustawiona dla CO2|chart=|type="custom" typeOfAdr=2 adradd=[{"value":[1288,1300],"Count":2},{"value":[1292,1304],"Count":2},{"value":[1296,1308],"Count":2}] valueBy={"1":1276,"2":1274}
+sch|adr=|b=||form=|x||min=|max=||chart=|
+date_change|adr=|b=||form=|x||min=|max=||chart=|
