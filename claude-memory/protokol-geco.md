@@ -95,13 +95,54 @@ i 490–997 to rezerwa (nieodczytywane).
   odpowiedź po ok. 25 ms). Lista bloków w Node-RED jest więc kopią zapytań ekontrol. **Sam nasłuch
   daje komplet danych co ok. 56 s.**
 - ekontrol czyta też rejestr **76 (2 B) co ok. 1,9 s** (0,3–3,3 s). Rejestru nie ma na liście parametrów.
+  W skoroszycie użytkownika ma wartość 0 (hipoteza: flaga zdarzeń panelu).
 - ekontrol co ok. 61 s **zapisuje (0x60) rejestry 50–75 (26 B)**; sterownik potwierdza funkcją
-  **0x70 = odpowiedź na zapis** (start 50, count 26). Zawartość nieznana (zegar? status online?).
+  **0x70 = odpowiedź na zapis** (start 50, count 26, bez danych). Zawartość to najpewniej stan sieci
+  ekontrol dla panelu: bajty 62–65 = IP modułu, bajt 60 = 24 (maska?), bajt 54 = 1 (online?).
+- **Programy godzinowe** (np. magazyn ciepła: 1246 Pn-Pt, 1250 So, 1254 Nd; analogicznie CWU 1084–1104,
+  CO1 1198–1218, CO2 1288–1308, HP 1390–1398, CO3 1426–1446): uint32 LE, używane 24 bity, po jednym na
+  godzinę. **POTWIERDZONE 2026-12-09: bit 0 = godzina 00–01 (najmłodszy bit pierwszego bajtu), …,
+  bit 23 = 23–24.** Test: użytkownik wyłączył w ekontrol godzinę 0 w Pn-Pt, ekontrol zapisał 1246 =
+  `FE FF FF 00`, odczyt 0x00FFFFFE o 22:09:02.
+  Drugi test: tylko godzina 14 → ekontrol zapisał `00 40 00 00`, odczyt 0x00004000 (22:17:37). Kolejność
+  bajtów LE i numeracja od bitu 0 potwierdzone ostatecznie.
+  Historia 1246 w nagraniu: 0 → 0x00FFFFFF (21:52:44, automat) → 0 (22:07:24, automat) → 0x00FFFFFE
+  (22:09:02, ekontrol) → 0x00004000 (22:17:37, ekontrol).
+- Zapisy ekontrol (fiz. 1) widać w nagraniu Z DANYMI (0x60), a zapisy Node-RED tylko jako potwierdzenie 0x70
+  (konwerter nie odsyła własnego nadawania). ekontrol zapisuje cały program (wszystkie 3 rejestry dni),
+  a gdy nie dostanie 0x70 w ciągu ok. 0,4 s, ponawia zapis.
+- Portal ekontrol może nadpisać stan ustawiony przez inny zapis (pokazuje stan sprzed kilkudziesięciu sekund).
+- Zmiany ręczne użytkownika w nagraniu 2026-12-09: 1072 (CWU eko) 460 → 420 o 21:44:22; 1258 (temp.
+  magazynu) 390 → 400 o 22:00:25. Skala ×0,1 °C potwierdzona.
+- Rejestr 76: przez ok. 26 min nagrania zawsze 0. Dodatkowe odczyty bloku 100 przez ekontrol (38 zamiast
+  27) nie wynikają z rejestru 76; przyczyna do wyjaśnienia.
+- **Adresy rejestrów są bezwzględne i stałe.** Zmiana v1 → v2 przesunęła tylko początki zapytań
+  (potwierdza skoroszyt użytkownika), więc dekodujemy po adresie bezwzględnym.
 - Node-RED (3/3): jego zapytań NIE widać w UDP (konwerter nie odsyła tego, co sam nadaje),
   widać odpowiedzi sterownika do 3/3: każdy blok co ok. 15–23 s. Node-RED zapisywał też 1246, 1250
   i 1254 (programy magazynu ciepła): 0x70 do 3/3.
 - Odpowiedzi do 3/3 też są dekodowalne: dopóki działa Node-RED, nasłuch dostaje dane co ok. 15–20 s.
 - Brak sklejonych datagramów, śmieci i błędów CRC w tej próbce. JSON wzorcowy przychodzi co ok. 15–20 s.
+
+## Pełne nagranie 2026-12-09 21:34–22:19 (45 min): `captures/capture-20261209-213412*`
+
+- 6100 datagramów, 6094 ramki, 0 błędów CRC16, **0 datagramów z kilkoma ramkami** (sklejanie nie wystąpiło),
+  159 komunikatów JSON wzorcowych. ekontrol: 48 cykli co 54,5 s średnio (56,2–57,2 s; krócej po zapisach).
+- **Ramka błędu (NAK) na zapis:** `69 01 04 84 00 00 0A 1B | 01 00 02 00 70 C0 00 09 | CRC16`:
+  payload tylko 10 B (bez adresu i danych), bajt 13 = **0xC0 (błąd; 0x80 = OK)**, bajt 15 = kod 0x09.
+  Wystąpiła 4× przy zapisach ekontrol 1250 i 1254 zaraz po zapisie 1246 (sterownik zajęty?);
+  ekontrol ponowił po ok. 0,4 s i dostał 0x70/0x80. **Parser musi przyjmować payload ≥ 10 B.**
+- **Nagłówek z bajtem 3 = 0x86** (zamiast 0x84): `69 03 04 86 00 00 02 5D` (CRC8 OK), sterownik → Node-RED (fiz. 3),
+  payload 2 B nie dotarł w datagramie. Najpewniej NAK warstwy łącza po kolizji (22:05:10, tuż po
+  zniekształconym zapytaniu ekontrol o rejestr 76).
+- **Kolizje Node-RED z ekontrol (silna poszlaka):** 2 zniekształcone zapytania ekontrol (22:05:10, 22:14:42),
+  NAK 0x86 do Node-RED oraz **24 powtórzone odczyty bloku 100 przez ekontrol** (w połowie cykli, ponowienie
+  po ok. 0,43 s; obie odpowiedzi prawie identyczne, różni je np. sekunda zegara). Blok 100 jest pierwszy
+  w serii ekontrol po przerwie, czyli wtedy, gdy Node-RED (czekający na 500 ms ciszy) też nadaje.
+  Do potwierdzenia eksperymentem: nagranie z wyłączonym nadawaniem Node-RED.
+- Po zapisie przez ekontrol (zmiana w portalu) ekontrol od razu czyta ponownie wszystkie bloki (odstęp ok. 6 s).
+- Rejestr 76: przez całe 45 min = 0 (1327 odczytów).
+- ekontrol: timeout i ponowienie ok. 0,4–0,43 s (odczyt i zapis).
 
 ## Zapis (0x60): poza zakresem na teraz
 

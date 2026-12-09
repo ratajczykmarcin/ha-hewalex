@@ -17,6 +17,13 @@ Ten katalog to pamięć Claude dla tego projektu. Czytaj na starcie sesji.
 - `HA Istniejące/include/...`: YAML HA (sensory MQTT, binary_sensor, input_*, automatyzacje).
 - `HA Istniejące/Karty/`: karty Lovelace.
 - `HA Istniejące/Konwerter/`: typ konwertera i zrzuty ekranu jego konfiguracji.
+- `HA Istniejące/Analiza ramek/Ramki MRA.xlsx`: stara ręczna analiza ramek użytkownika (wnioski w
+  analiza-istniejacego-systemu.md). Czytać przez `.venv` z openpyxl.
+- `HA Istniejące/Analiza ramek/ParametryEkontrol2026.txt`: **aktualna (2026) lista parametrów z portalu
+  ekontrol** (JSON z BOM). Nowsza niż lista w Node-RED; różnice w analiza-istniejacego-systemu.md.
+- `HA Istniejące/` jest w `.gitignore` (prywatne dane): tylko lokalnie, nie ma go w repozytorium.
+- `captures/` (gitignore): nagrania ruchu z `tools/capture.py` (surowe `*.jsonl`, `*-ref.jsonl` z Node-RED,
+  `*-stats.txt`). Podgląd: `.venv\Scripts\python tools\analyze.py`.
 
 ## Zasady pracy (ustalone z użytkownikiem 2026-12-09)
 

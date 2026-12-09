@@ -92,6 +92,9 @@ tools/   capture.py  replay.py
 **Etap 4: encje odczytu**
 - sensory, enumy, stan algorytmu, alarmy, binary_sensory z bitów, łączność i czas ostatnich danych,
   zegar sterownika. Parytet z MQTT (tabela stara encja → nowa encja). Porównanie z Node-RED na żywo.
+- Programy godzinowe (np. magazyn ciepła 1246, 1250, 1254): binary_sensor „program aktywny teraz” (dzień
+  tygodnia i godzina z zegara sterownika p120–p126 albo HA) i atrybuty z listą godzin dla każdego dnia.
+  Użytkownik steruje magazynem ciepła, zapisując cały dzień jako on albo off.
 
 **Etap 5: jakość i publikacja**
 - GitHub Actions (hassfest, HACS action, pytest, ruff), README (PL i EN, konfiguracja Waveshare i

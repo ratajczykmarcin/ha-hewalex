@@ -2,17 +2,43 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **Etap:** 0. Środowisko gotowe (0.2). Trwa 0.3: nagranie ruchu (dane spływają poprawnie).
-- **Następny krok:**
-  1. Trwa nagranie `captures/capture-20261209-213412.jsonl` (start 21:34, 45 min, w tle).
-     Node-RED wysyła na 192.168.2.210:4196 (surowe) i :4197 (JSON wzorcowy): działa.
-  2. Claude: pełna analiza nagrania (`tools/analyze.py`), wstępne wnioski już w protokol-geco.md
-     („Obserwacje z nagrań”). Sprawdzić: sklejone datagramy przy dłuższym nagraniu, rejestr 76,
-     zapis 50–75 przez ekontrol.
-  3. Potem etap 1 (biblioteka `geco`): test dekodowania na tym nagraniu kontra JSON wzorcowy.
+- **Koniec dnia 2026-12-09:** etap 1 zakończony, wszystko zacommitowane i wypchnięte (commit „Stage 1…”).
+  **Przy następnej sesji: zapytać użytkownika o zgodę na etap 2** i zacząć od niego.
+- **Etap:** **1 ZAKOŃCZONY** (2026-12-09). Następny: **etap 2** (listener UDP i replay); czeka na zgodę
+  użytkownika. Do etapu 2 należy też: przerobić `tools/capture.py` i `tools/analyze.py` na parser z `geco`.
+- **Plan etapu 2:** `geco/listener.py`: asyncio DatagramProtocol (bind port, opcjonalny filtr IP źródła),
+  FrameParser, RegisterStore, callback ze zbiorem zmienionych rejestrów, statystyki, wykrywanie ciszy
+  (czas ostatniej ramki). `tools/replay.py`: odtwarza nagranie na UDP z oryginalnym taktowaniem (np. ×10).
+  Testy listenera na localhost z replay. NIC nie wysyłamy na magistralę.
+- **Historia etapu 1:**
+  - ~~1.1 CRC i parser ramek~~: zrobione (`custom_components/hewalex/geco/{crc,frame,__init__}.py`,
+    `tests/test_crc.py`, `tests/test_frame.py`, 31 testów zielonych, ruff czysty). Na całym nagraniu:
+    6098 ramek (w tym 4 ramki błędu z kodem 9), 31 B śmieci, tryb strumieniowy bez strat.
+  - ~~1.2 Mapa rejestrów PCCO~~: zrobione: `geco/registers.py` (348 rejestrów: RegType U8/U16/I16/U32,
+    Kind NUMBER/ENUM/BITS/SCHEDULE, Register.raw_from()/value_from_raw(), PCCO_REGISTERS, REGISTERS_BY_ADDRESS,
+    NO_SENSOR_RAW = -500), `tests/test_registers.py` (43 testy razem). Tabela wygenerowana jednorazowo
+    skryptem `claude-memory/dane/gen_registers.py` (z prywatnego flow; HISTORYCZNY: **źródłem prawdy jest
+    teraz registers.py**, kolejne poprawki robić ręcznie w registers.py). Angielskie klucze encji
+    i tłumaczenia dopiero w etapie 4 (tylko dla wystawianych encji).
+    Rozstrzygnięte przez użytkownika: 1046 = rozmrażanie manualne (1 = aktywne); 200–207 = bieg 0–10;
+    1264 = ×0,1 °C (znaczenie nieznane); 470 = surowa wartość (może pole bitowe). Mapa: **354 rejestry**
+    (po liście ekontrol 2026).
+  - ~~1.3 Dekodowanie~~: zrobione: `geco/store.py` (`RegisterStore`: apply(frame, now) zwraca zbiór
+    zmienionych adresów; raw/value/updated_at/values; bierze TYLKO 0x50 od sterownika 4/2, od dowolnego
+    pytającego). Weryfikacja na całym nagraniu (159 JSON wzorcowych): wszystkie 348 rejestrów znane;
+    stałe rozbieżności tylko w 6 znanych błędach Node-RED; pozostałe sporadyczne (czasowe, ±0,1).
+  - Fixtures w repo: `tests/fixtures/capture_20261209_cwu_change{.jsonl,-ref.jsonl}` (21:43:30–21:47:30,
+    zmiana CWU eko 46 → 42), zanonimizowane narzędziem `tools/make_fixture.py` (numer seryjny → 1234567,
+    IP ekontrol → 192.168.1.100, CRC16 przeliczone; sprawdzone, że prawdziwego numeru brak).
+  - `tests/test_store.py`: replay fixtures i porównanie z Node-RED. Razem 52 testy zielone.
+- Nagranie wzorcowe: `captures/capture-20261209-213412.jsonl` (45 min, 6100 datagramów, 159 JSON wzorcowych).
 - **Otwarte pytania do użytkownika:**
-  - Czy zrobić pierwszy commit i push do publicznego repozytorium (bez `HA Istniejące/` i `captures/`)?
-  - Tryb aktywny (własne zapytania co ok. 20 s dla wybranych danych): decyzja po analizie nagrań.
+  - Tryb aktywny (własne zapytania co ok. 20 s): nagranie daje silną poszlakę, że nadawanie Node-RED koliduje
+    z ekontrol (24 ponowienia bloku 100 w 45 min, zniekształcone ramki, NAK). Zaproponowano eksperyment:
+    15 min nagrania z wyłączonym `udp out` Node-RED (grupa „Wysyłanie”). Użytkownik jeszcze nie odpowiedział.
+- **Git:** commity na `main`, push do `origin` (https://github.com/ratajczykmarcin/ha-hewalex).
+  Przed commitem sprawdzić, czy nie ma numeru seryjnego (wartość p106 z nagrań), MAC ani e-maila.
+  W PowerShell opis commita przekazywać przez plik (`git commit -F plik`), bo here-string na stdin nie działa.
 
 ## Dziennik sesji
 
@@ -55,3 +81,28 @@
 - Użytkownik zmienił adresy na .210 i dane spływają (nagranie od 21:34). Dodano `tools/analyze.py`
   (podsumowanie pliku nagrania, także w trakcie; `--last N`). W capture.py dodano funkcję 0x70 WRITE_RSP.
 - Wstępne wyniki: ekontrol czyta te same 14 bloków co ok. 56 s; szczegóły w protokol-geco.md.
+- Pierwszy commit `320d245` („Initial project setup…”, 16 plików) wypchnięty na `origin/main`.
+  Dodano `.gitattributes` (LF wszędzie). Repozytorium jest publiczne.
+- Użytkownik dodał `HA Istniejące/Analiza ramek/Ramki MRA.xlsx` (stara analiza ramek, prywatna).
+  Przeanalizowana (openpyxl doinstalowany do `.venv`, nie ma go w requirements_dev). Wnioski w
+  analiza-istniejacego-systemu.md (sekcja „Stara analiza użytkownika”) i protokol-geco.md:
+  adresy rejestrów bezwzględne, rej. 50–75 = stan sieci ekontrol, dowody na skale 6 z 11 spornych parametrów.
+- Zmiany w pamięci po commicie `320d245` czekają na następny commit.
+- Użytkownik opisał harmonogram magazynu ciepła (1246 Pn-Pt, 1250 So, 1254 Nd, bit na godzinę) i wyłączył
+  w ekontrol godzinę 0 Pn-Pt: **bit 0 = 00–01 potwierdzony** (szczegóły w protokol-geco.md).
+  Ostrzeżono użytkownika, że ta zmiana nadpisała wcześniejsze „off” automatu (1246 = godziny 01–23 włączone).
+- Drugi test: tylko godzina 14 → 0x00004000. Nagranie 45 min zakończone o 22:19 i przeanalizowane:
+  ramka błędu zapisu (0x70/0xC0), nagłówek 0x86, poszlaki kolizji Node-RED z ekontrol, rozstrzygnięcie
+  skal (szczegóły w protokol-geco.md i analiza-istniejacego-systemu.md). Etap 0 zakończony.
+- Użytkownik potwierdził skale (p1022 = 5,0; p1026 = 2,0; p1048 = 9,0; p1060 = 3,0) i krzywą 2 (to p1192, CO1).
+  Ostrzegł, że `multiplier` z listy producenta bywa błędny. Polecił przejść do etapu 1.
+- Krok 1.1 zrobiony: biblioteka `geco` (crc, frame: Frame, decode_frame, build_frame, FrameParser,
+  parse_frames, FrameError.reason). Testy importują `geco` bezpośrednio (`pythonpath` w pyproject),
+  więc nie potrzebują HA. Architektura: `geco` tylko z importami względnymi, bez HA.
+- Krok 1.2 (registers.py, 348 rejestrów) i 1.3 (store.py, fixtures, make_fixture.py) zrobione. Etap 1 zakończony,
+  52 testy. Zmiany od commita `320d245` NIE są jeszcze zacommitowane (czeka na zgodę użytkownika).
+- Użytkownik: p1046 = rozmrażanie manualne (1 = aktywne), p200 = bieg sprężarki 0–10; dodał
+  `HA Istniejące/Analiza ramek/ParametryEkontrol2026.txt` (aktualna lista z ekontrol). Porównano ze starą,
+  naniesiono do registers.py (teraz **354 rejestry**: koperta pracy 1350–1360, nowe nazwy i bity).
+  Testy 52 zielone. p470: decyzja użytkownika: surowa wartość; p1264: ×0,1 °C.
+- Na koniec dnia: commit i push wszystkich zmian (etap 1) za zgodą użytkownika.
