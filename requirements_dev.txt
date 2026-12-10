@@ -1,4 +1,5 @@
 # Development tools / narzędzia deweloperskie
 # Install / instalacja:  .venv\Scripts\python -m pip install -r requirements_dev.txt
-pytest
+# Home Assistant test harness (pins Home Assistant and pytest) / testy HA (przypina HA i pytest)
+pytest-homeassistant-custom-component==0.13.375
 ruff

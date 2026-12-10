@@ -5,11 +5,52 @@
 - **2026-12-10:** eksperyment z wyłączonym nadawaniem Node-RED: **kolizje potwierdzone** (protokol-geco.md).
   **Etap 2 ZAKOŃCZONY** (71 testów, ruff czysty, test na żywo OK), zacommitowany i wypchnięty za zgodą
   użytkownika („Stage 2: …”). **Przy następnej sesji: zapytać o zgodę na etap 3 i sposób testowania HA.**
-- **Etap:** **2 ZAKOŃCZONY** 2026-12-10. Następny: **etap 3** (szkielet integracji). Przed startem ustalić
-  z użytkownikiem sposób testowania kodu HA: plan zakładał Dev Container (WSL2 i Docker), a w sesji 3
-  użytkownik nie chciał Dockera (ewentualnie testowy HA na RPi). Do sprawdzenia: czy
-  `pytest-homeassistant-custom-component` da się zainstalować w `.venv` na Windows (HA oficjalnie nie wspiera
-  Windows), albo testy config flow tylko na RPi lub w CI (GitHub Actions, etap 5).
+- **Etap:** **3 W TOKU** (zgoda użytkownika 2026-12-10). Decyzja: testy HA lokalnie na Windows, bez GitHub
+  Actions, potem od razu RPi; przed RPi README na GitHubie (test instalacji przez HACS i dodawania).
+  **Szkielet integracji, testy HA, README i LICENSE zrobione (90 testów zielonych), zacommitowane
+  i wypchnięte za zgodą użytkownika („Stage 3: …”).** Następnie: test na RPi (HA OS + HACS; dane przez
+  dodatkowy `udp out` w Node-RED na IP RPi albo `tools/replay.py --host <RPi> --allow-remote --loop`).
+- **Etap 3, co powstało (2026-12-10):**
+  - Testy HA w `.venv`: `pytest-homeassistant-custom-component==0.13.375` (HA 2026.10.4, pytest 9.0.3) w
+    `requirements_dev.txt`. Wtyczka ładowana z `tests/conftest.py` (`addopts = "-p no:homeassistant"`), po
+    zaślepkach `fcntl`/`resource` i wyłączeniu `pytest_socket.disable_socket` na Windows.
+    `pythonpath = [".", "custom_components/hewalex", "tools"]`, `asyncio_mode = "auto"`.
+    Testy HA w `tests/ha/` (conftest: `records`, `port` (wolny UDP), `entry` (MockConfigEntry, unique_id
+    1234567), `send_capture` (replay na localhost i czekanie na listener)).
+  - `custom_components/__init__.py` (potrzebny testom HA).
+  - Integracja: `manifest.json` (local_push, integration_type device, wersja 0.1.0), `hacs.json` (HA 2026.3.0),
+    `const.py`, `coordinator.py` (`DataUpdateCoordinator[frozenset[int]]`: data = zmienione adresy; timer
+    co 10 s `async_check_silence` → `async_set_update_error`; wersje sw/hw urządzenia z p102/p104 przez
+    `device_id`), `__init__.py` (listener na 0.0.0.0:port, OSError → ConfigEntryNotReady; urządzenie
+    Hewalex PCCO, serial = unique_id), `entity.py` (zapis stanu tylko przy zmianie rejestru lub dostępności),
+    `sensor.py` (8 sensorów: p130, p132, p156, p300, p200, p322, p318, p320; −500 → unknown; unique_id
+    `{serial}_p{adres}`), `binary_sensor.py` (Połączenie, diagnostyczny, zawsze dostępny),
+    `config_flow.py` (port + opcjonalny IP źródła → krok postępu do 90 s na p106 → unique_id; błędy
+    no_data / wrong_source / no_frames / no_controller_data / cannot_bind / invalid_host; abort przy tym
+    samym porcie lub serialu; zamknięcie okna zatrzymuje nasłuch; opcje: timeout w minutach,
+    `OptionsFlowWithReload`), `diagnostics.py` (bez p106 i unique_id), `translations/{en,pl}.json`, `icons.json`.
+  - HA 2026.10: `device_registry.async_get_device` jest przestarzałe (RuntimeError w testach) → zapamiętany
+    `device_id` / `async_get_device_by_identifier`.
+  - `README.md` (EN + PL: jak działa, wymagania, ustawienia Waveshare 38400 8N1 UDP, instalacja HACS z
+    przyciskami My Home Assistant (hacs_repository i config_flow_start), konfiguracja, encje, diagnostyka),
+    `LICENSE` (MIT).
+  - Do sprawdzenia później: format wersji p102/p104 (teraz surowe liczby, np. 29954), konflikt portu 4196
+    z Node-RED na produkcji (etap 5, migracja).
+- **Testowanie HA, sprawdzone 2026-12-10:**
+  - VM: VirtualBox, AMD Ryzen 9 9955HX3D, 8 vCPU, 16 GB RAM. Gość NIE ma AMD-V ani SLAT
+    (zagnieżdżona wirtualizacja wyłączona), WSL niezainstalowany. W sieci: WSL2 w gościu VirtualBox na AMD
+    zwykle nie działa (błąd 0x80370102), nawet z włączonym nested VT. **Dev Container / WSL2 odrzucony.**
+  - `pytest-homeassistant-custom-component` 0.13.375 (HA 2026.10.4) instaluje się na Windows z Pythonem 3.14
+    bez kompilacji (próba w osobnym venv w scratchpadzie). Działa po 3 obejściach: zaślepki modułów `fcntl`
+    i `resource` (HA `runner.py` i `util/resource.py` importują je bez warunku) oraz wyłączenie
+    `pytest_socket.disable_socket` (pętla Proactor na Windows tworzy parę gniazd TCP). 4 testy próbne
+    (start HA, config flow, sensor, UDP w HA) zielone w ok. 4 s.
+  - Niezależnie od systemu: repo musi mieć `custom_components/__init__.py`, a testy muszą importować
+    `custom_components.hewalex…` na początku modułu (inaczej wygrywa `testing_config/custom_components`
+    wtyczki, bo HA dokłada katalog konfiguracji na początek `sys.path`).
+  - Wtyczka przypina pytest 9.0.3 (w `.venv` jest 9.2.0) i ładuje się do każdego uruchomienia pytest.
+  - Rekomendacja: testy HA lokalnie na Windows (z obejściami) + GitHub Actions na Linuksie jako wzorzec
+    (wcześniej niż w etapie 5) + RPi z HA OS do testów na żywo przed produkcją.
 - **Etap 2 (zrobione 2026-12-10):**
   - `geco/stats.py`: `BusStats` (datagramy, ramki, śmieci, CRC, nieznane typy, odpowiedzi z błędem,
     **powtórzone zapytania** (ten sam src i to samo zapytanie < 1 s = kolizje), **zapytania bez odpowiedzi**,

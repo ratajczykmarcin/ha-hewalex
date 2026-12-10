@@ -1,0 +1,8 @@
+{
+  "entity": {
+    "sensor": {
+      "compressor_gear": { "default": "mdi:speedometer" },
+      "air_inlet_temperature": { "default": "mdi:fan" }
+    }
+  }
+}

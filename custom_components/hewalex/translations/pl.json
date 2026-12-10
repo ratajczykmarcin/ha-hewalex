@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pompa ciepła Hewalex",
+        "description": "Integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika.",
+        "data": {
+          "port": "Port UDP",
+          "source_host": "Adres IP konwertera (opcjonalnie)"
+        },
+        "data_description": {
+          "port": "Port, na który przychodzi ruch z magistrali, domyślnie 4196.",
+          "source_host": "Przyjmuj dane tylko z tego adresu. Zostaw puste, aby przyjmować od każdego nadawcy."
+        }
+      }
+    },
+    "progress": {
+      "wait_for_data": "Nasłuch danych z pompy ciepła (do {seconds} s). ekontrol odczytuje sterownik mniej więcej raz na minutę."
+    },
+    "error": {
+      "invalid_host": "Podaj poprawny adres IP.",
+      "cannot_bind": "Nie można nasłuchiwać na tym porcie. Może go używać inny program albo integracja.",
+      "no_data": "Na ten port nic nie przyszło. Sprawdź docelowy adres IP i port w konwerterze oraz zaporę.",
+      "wrong_source": "Dane przyszły, ale z innego adresu niż podany adres IP konwertera.",
+      "no_frames": "Dane przyszły, ale nie ma w nich ramek Hewalex. Sprawdź ustawienia portu szeregowego konwertera.",
+      "no_controller_data": "Ramki Hewalex przyszły, ale bez odpowiedzi z numerem seryjnym sterownika. Sprawdź, czy ekontrol jest podłączony i działa."
+    },
+    "abort": {
+      "already_configured": "Ta pompa ciepła albo ten port są już skonfigurowane."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Hewalex",
+        "data": {
+          "timeout": "Niedostępne po (minuty bez danych)"
+        },
+        "data_description": {
+          "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": { "name": "Połączenie" }
+    },
+    "sensor": {
+      "dhw_temperature": { "name": "Temperatura CWU (T1)" },
+      "buffer_temperature": { "name": "Temperatura bufora (T2)" },
+      "outdoor_temperature": { "name": "Temperatura zewnętrzna (T14)" },
+      "air_inlet_temperature": { "name": "Temperatura powietrza na wlocie (Ta)" },
+      "compressor_gear": { "name": "Bieg sprężarki" },
+      "compressor_frequency": { "name": "Częstotliwość sprężarki" },
+      "compressor_current": { "name": "Prąd sprężarki" },
+      "supply_voltage": { "name": "Napięcie zasilania" }
+    }
+  },
+  "exceptions": {
+    "cannot_bind": {
+      "message": "Nie można nasłuchiwać na porcie UDP {port}: {error}"
+    }
+  }
+}

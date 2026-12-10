@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hewalex heat pump",
+        "description": "The integration only listens to RS485 traffic between the heat pump controller and the ekontrol module. Set your RS485-to-Ethernet converter (e.g. Waveshare in UDP mode) to send to this Home Assistant on the port below. After you submit, the integration waits up to {seconds} s for the controller's serial number.",
+        "data": {
+          "port": "UDP port",
+          "source_host": "Converter IP address (optional)"
+        },
+        "data_description": {
+          "port": "Port that receives the bus traffic, 4196 by default.",
+          "source_host": "Accept data only from this address. Leave empty to accept any sender."
+        }
+      }
+    },
+    "progress": {
+      "wait_for_data": "Listening for data from the heat pump (up to {seconds} s). ekontrol reads the controller about once a minute."
+    },
+    "error": {
+      "invalid_host": "Enter a valid IP address.",
+      "cannot_bind": "Cannot listen on this port. It may be used by another program or integration.",
+      "no_data": "Nothing arrived on this port. Check the converter's destination IP and port, and the firewall.",
+      "wrong_source": "Data arrived, but from a different address than the converter IP you entered.",
+      "no_frames": "Data arrived, but it contains no Hewalex frames. Check the converter's serial settings.",
+      "no_controller_data": "Hewalex frames arrived, but no answer with the controller's serial number. Make sure ekontrol is connected and working."
+    },
+    "abort": {
+      "already_configured": "This heat pump or port is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hewalex options",
+        "data": {
+          "timeout": "Unavailable after (minutes without data)"
+        },
+        "data_description": {
+          "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": { "name": "Connection" }
+    },
+    "sensor": {
+      "dhw_temperature": { "name": "Hot water temperature (T1)" },
+      "buffer_temperature": { "name": "Buffer temperature (T2)" },
+      "outdoor_temperature": { "name": "Outdoor temperature (T14)" },
+      "air_inlet_temperature": { "name": "Air inlet temperature (Ta)" },
+      "compressor_gear": { "name": "Compressor gear" },
+      "compressor_frequency": { "name": "Compressor frequency" },
+      "compressor_current": { "name": "Compressor current" },
+      "supply_voltage": { "name": "Supply voltage" }
+    }
+  },
+  "exceptions": {
+    "cannot_bind": {
+      "message": "Cannot listen on UDP port {port}: {error}"
+    }
+  }
+}

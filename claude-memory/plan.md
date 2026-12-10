@@ -39,6 +39,11 @@ Konsekwencje:
   maszyna wirtualna VirtualBox**, więc wymagałyby zagnieżdżonej wirtualizacji (ryzykowne). Preferuj
   RPi albo testy bez HA (pytest na czystym Pythonie i replay).
 - (sesja 3) `HA Istniejące/` w `.gitignore`; `claude-memory/` **ma być w repozytorium**.
+- (2026-12-10, sesja 4) **Testy HA lokalnie na Windows** (`pytest-homeassistant-custom-component` w `.venv`
+  z obejściami: zaślepki `fcntl` i `resource`, wyłączona blokada gniazd). **GitHub Actions pomijamy** (na razie).
+  Dev Container / WSL2 odrzucony (VM VirtualBox bez zagnieżdżonej wirtualizacji). Po etapie 3 od razu
+  **testy na RPi z HA OS**. Przed testami na RPi: **README na GitHubie z instrukcją instalacji**, żeby na RPi
+  sprawdzić też proces instalacji przez HACS i dodawania integracji do HA (przyciski My Home Assistant).
 
 ## Jak testujemy (standard u twórców integracji HA)
 
