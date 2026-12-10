@@ -2,14 +2,17 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **2026-12-10:** eksperyment z wyłączonym nadawaniem Node-RED: **kolizje potwierdzone** (protokol-geco.md).
-  **Etap 2 ZAKOŃCZONY** (71 testów, ruff czysty, test na żywo OK), zacommitowany i wypchnięty za zgodą
-  użytkownika („Stage 2: …”). **Przy następnej sesji: zapytać o zgodę na etap 3 i sposób testowania HA.**
-- **Etap:** **3 W TOKU** (zgoda użytkownika 2026-12-10). Decyzja: testy HA lokalnie na Windows, bez GitHub
-  Actions, potem od razu RPi; przed RPi README na GitHubie (test instalacji przez HACS i dodawania).
-  **Szkielet integracji, testy HA, README i LICENSE zrobione (90 testów zielonych), zacommitowane
-  i wypchnięte za zgodą użytkownika („Stage 3: …”).** Następnie: test na RPi (HA OS + HACS; dane przez
-  dodatkowy `udp out` w Node-RED na IP RPi albo `tools/replay.py --host <RPi> --allow-remote --loop`).
+- **KONIEC DNIA 2026-12-10. Przy następnej sesji: etap 4 (wszystkie encje, PL i EN) → wydanie v0.2.0.**
+  Zacząć od potwierdzenia z użytkownikiem projektu encji (plan.md, „Etap 4: projekt encji”; zaproponowany
+  2026-12-10, użytkownik odpisał „to będzie etap kolejny”, ale projektu wprost nie zatwierdził).
+  Etap 4 to długa praca: robić krokami, po każdym aktualizować ten plik.
+- **Stan na koniec dnia:** etapy 0–3 zakończone. **v0.1.0 wydana** (tag + wydanie utworzone ręcznie przez
+  użytkownika na GitHubie), zainstalowana na RPi z HACS: ikona widoczna, 9 encji (8 sensorów + Połączenie).
+  96 testów zielonych, ruff czysty. Replay na RPi zatrzymany; jutro uruchomić ponownie poleceniem
+  z sekcji „Test na RPi” niżej. Notatki z końca dnia zacommitowane i wypchnięte za zgodą użytkownika.
+- **Etap 3 (zakończony 2026-12-10):** testy HA lokalnie na Windows, bez GitHub Actions, potem od razu RPi;
+  przed RPi README na GitHubie (test instalacji przez HACS i dodawania). Szkielet integracji, testy HA,
+  README i LICENSE: commit „Stage 3: …”; ikona i wersjonowanie: commit „Release v0.1.0”.
 - **Test na RPi (2026-12-10 20:45):** testowy HA OS na RPi 192.168.2.204 (HA odpowiada na porcie 80, nie
   8123). Replay z VM: `tools/replay.py captures/capture-20261210-185404.jsonl --host 192.168.2.204
   --allow-remote --loop` (prawdziwy numer seryjny, żeby po przejściu na dane z Node-RED urządzenie zostało
@@ -23,11 +26,13 @@
   Wydana w v0.1.0.
 - **Wersjonowanie (2026-12-10):** `CHANGELOG.md`, `tools/release.py` (bump wersji + `--notes`),
   `tests/test_version.py` (manifest = najnowsza wersja w CHANGELOG), sekcja „Versions and updates” w README.
-  Commit „Release v0.1.0” + tag `v0.1.0` wypchnięte; **wydanie na GitHubie tworzy użytkownik ręcznie**
-  (tekst z `tools/release.py --notes 0.1.0`). Potem na RPi: HACS → Hewalex → ⋮ → Aktualizuj informacje,
-  pobranie v0.1.0, restart (ikona).
-- **Następny krok: etap 4** (wszystkie encje, PL i EN), wydanie v0.2.0 = test aktualizacji przez HACS.
-  Następnie: dane na żywo przez dodatkowy `udp out` w Node-RED na RPi.
+  Commit „Release v0.1.0” (`a044a44`) + tag `v0.1.0` wypchnięte; **wydanie na GitHubie tworzy użytkownik
+  ręcznie** (strona `…/releases/new?tag=vX.Y.Z`, tytuł `vX.Y.Z`, opis z `tools/release.py --notes X.Y.Z`,
+  NIE pre-release, bo HACS domyślnie ukrywa pre-release). Na RPi zaktualizowane przez HACS: ikona OK.
+  Uwaga: wpisy „niedostępny / rozłączono / połączono” w historii Połączenia o 21:11 to restart HA po
+  aktualizacji, nie błąd.
+- **Po etapie 4:** wydanie v0.2.0 = pierwszy test powiadomienia o aktualizacji w HA (Ustawienia →
+  Aktualizacje); potem dane na żywo przez dodatkowy `udp out` w Node-RED na RPi.
 - **Etap 3, co powstało (2026-12-10):**
   - Testy HA w `.venv`: `pytest-homeassistant-custom-component==0.13.375` (HA 2026.10.4, pytest 9.0.3) w
     `requirements_dev.txt`. Wtyczka ładowana z `tests/conftest.py` (`addopts = "-p no:homeassistant"`), po
@@ -199,3 +204,16 @@
 - Commit `60e78d4` (notatki z eksperymentu) wypchnięty. Użytkownik zgodził się na etap 2.
 - Etap 2 zrobiony w całości (szczegóły wyżej, w „GDZIE JESTEŚMY”). Liczniki „powtórzone zapytania” i
   „zapytania bez odpowiedzi” trafiły do `BusStats` (diagnostyka zdrowia magistrali, później diagnostics w HA).
+- Commit „Stage 2: …” (`16ad43e`) wypchnięty. Użytkownik po powrocie włączył nadawanie Node-RED (live test
+  listenera pokazał znów odpowiedzi do 3/3 i powtórzenia ekontrol).
+- Etap 3: sprawdzone środowiska testów HA (szczegóły wyżej). Decyzja: testy HA na Windows, bez GitHub
+  Actions, od razu RPi. Szkielet integracji, testy HA, README (EN + PL) i LICENSE: commit „Stage 3: …”
+  (`0a03225`).
+- Test na RPi (HA OS 192.168.2.204, HA na porcie 80): instalacja z HACS przez README i dodanie integracji
+  OK. Brak ikony → katalog `brand/` (HA 2026.3+), własna neutralna ikona (decyzja użytkownika).
+- Wersjonowanie: decyzja użytkownika: wydania tworzy ręcznie na GitHubie. CHANGELOG, `tools/release.py`,
+  commit „Release v0.1.0” (`a044a44`), tag `v0.1.0`; użytkownik utworzył wydanie i zaktualizował RPi:
+  ikona widoczna.
+- Decyzja użytkownika: w etapie 4 **wszystkie** encje z nazwami PL i EN (ok. 555 tekstów: 354 nazwy,
+  61 stanów enum, 140 bitów). Projekt encji zapisany w plan.md (do potwierdzenia na starcie sesji 5).
+- Koniec dnia: replay na RPi zatrzymany.

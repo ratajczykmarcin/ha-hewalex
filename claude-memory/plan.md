@@ -108,6 +108,25 @@ tools/   capture.py  replay.py
   tygodnia i godzina z zegara sterownika p120–p126 albo HA) i atrybuty z listą godzin dla każdego dnia.
   Użytkownik steruje magazynem ciepła, zapisując cały dzień jako on albo off.
 
+**Etap 4: projekt encji (zaproponowany 2026-12-10, do potwierdzenia przez użytkownika na starcie sesji 5)**
+- Skala: 354 rejestry (249 NUMBER, 61 ENUM, 13 BITS ze 140 bitami, 31 SCHEDULE), 203 zapisywalne.
+- NUMBER → sensor; device_class z jednostki (°C, A, V, Hz, bar, min, s, rpm; % bez klasy). Nastawy
+  (zapisywalne) na razie też jako sensory tylko do odczytu (zapis = etap 6).
+- ENUM → sensor `device_class: enum` z przetłumaczonymi stanami (klucze stanów stałe, po angielsku).
+- BITS → binary_sensor na każdy bit (alarmy: `device_class: problem`), większość domyślnie wyłączona.
+- SCHEDULE → binary_sensor „program aktywny teraz” (dzień tygodnia i godzina z zegara sterownika
+  p120–p126), atrybuty: lista godzin dla każdego dnia.
+- Zegar sterownika p120–p127 → jeden sensor timestamp zamiast 8 rejestrów.
+- T12 (p152) i T15 (p158): binary_sensor jak w obecnym systemie (−50 = wyłączony; u użytkownika termostat
+  i czujnik przepływu S15); w nagraniach przy „włączonym” wartość 130,0.
+- Domyślnie włączone: parytet z obecnym systemem (lista w analiza-istniejacego-systemu.md: ok. 50 sensorów
+  i 13 binary_sensorów); reszta utworzona, ale wyłączona (D7).
+- Nazwy i stany: wszystkie PL i EN z jednej tabeli źródłowej; skrypt generuje `translations/en.json` i `pl.json`;
+  test: każdy translation_key i stan ma tekst w obu językach. unique_id bez zmian: `{serial}_p{adres}`
+  (bity: `{serial}_p{adres}_b{bit}`).
+- Kroki: 4.1 model encji (klasyfikacja rejestrów, klucze), 4.2 tabela tłumaczeń + generator, 4.3 platformy
+  (sensor, enum, binary_sensor z bitów, harmonogramy, zegar), 4.4 testy, 4.5 RPi i wydanie v0.2.0.
+
 **Etap 5: jakość i publikacja**
 - GitHub Actions (hassfest, HACS action, pytest, ruff), README (PL i EN, konfiguracja Waveshare i
   Node-RED niepotrzebny), licencja MIT, CHANGELOG, pre-release, instalacja z HACS na produkcji, migracja.
