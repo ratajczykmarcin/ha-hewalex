@@ -2,10 +2,10 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **Koniec dnia 2026-12-09:** etap 1 zakończony, wszystko zacommitowane i wypchnięte (commit „Stage 1…”).
-  **Przy następnej sesji: zapytać użytkownika o zgodę na etap 2** i zacząć od niego.
-- **Etap:** **1 ZAKOŃCZONY** (2026-12-09). Następny: **etap 2** (listener UDP i replay); czeka na zgodę
-  użytkownika. Do etapu 2 należy też: przerobić `tools/capture.py` i `tools/analyze.py` na parser z `geco`.
+- **2026-12-10:** zrobiony eksperyment z wyłączonym nadawaniem Node-RED (15 min): **kolizje potwierdzone**
+  (szczegóły w protokol-geco.md, sekcja „Nagranie bez nadawania Node-RED”). Zacommitowane.
+- **Etap:** **2 W TOKU** (zgoda użytkownika 2026-12-10). Etap 1 zakończony 2026-12-09.
+  Do etapu 2 należy też: przerobić `tools/capture.py` i `tools/analyze.py` na parser z `geco`.
 - **Plan etapu 2:** `geco/listener.py`: asyncio DatagramProtocol (bind port, opcjonalny filtr IP źródła),
   FrameParser, RegisterStore, callback ze zbiorem zmienionych rejestrów, statystyki, wykrywanie ciszy
   (czas ostatniej ramki). `tools/replay.py`: odtwarza nagranie na UDP z oryginalnym taktowaniem (np. ×10).
@@ -33,9 +33,10 @@
   - `tests/test_store.py`: replay fixtures i porównanie z Node-RED. Razem 52 testy zielone.
 - Nagranie wzorcowe: `captures/capture-20261209-213412.jsonl` (45 min, 6100 datagramów, 159 JSON wzorcowych).
 - **Otwarte pytania do użytkownika:**
-  - Tryb aktywny (własne zapytania co ok. 20 s): nagranie daje silną poszlakę, że nadawanie Node-RED koliduje
-    z ekontrol (24 ponowienia bloku 100 w 45 min, zniekształcone ramki, NAK). Zaproponowano eksperyment:
-    15 min nagrania z wyłączonym `udp out` Node-RED (grupa „Wysyłanie”). Użytkownik jeszcze nie odpowiedział.
+  - Czy włączył z powrotem nadawanie Node-RED? Bez niego nie działają jego automaty zapisu (magazyn ciepła,
+    CWU, bieg PV), a odczyt w HA przez Node-RED jest co 56,6 s zamiast co ok. 20 s.
+  - Tryb aktywny: eksperyment 2026-12-10 potwierdził, że drugi master koliduje z ekontrol. Jeśli kiedyś
+    nadajemy (tryb aktywny, etap 6), to tylko zsynchronizowani z ekontrol (okno po odczycie rej. 76).
 - **Git:** commity na `main`, push do `origin` (https://github.com/ratajczykmarcin/ha-hewalex).
   Przed commitem sprawdzić, czy nie ma numeru seryjnego (wartość p106 z nagrań), MAC ani e-maila.
   W PowerShell opis commita przekazywać przez plik (`git commit -F plik`), bo here-string na stdin nie działa.
@@ -106,3 +107,13 @@
   naniesiono do registers.py (teraz **354 rejestry**: koperta pracy 1350–1360, nowe nazwy i bity).
   Testy 52 zielone. p470: decyzja użytkownika: surowa wartość; p1264: ×0,1 °C.
 - Na koniec dnia: commit i push wszystkich zmian (etap 1) za zgodą użytkownika.
+
+### 2026-12-10, sesja 4
+- Użytkownik wyłączył nadawanie Node-RED i poprosił o 15-min test. Nagranie
+  `captures/capture-20261210-185404.jsonl` (18:54–19:09, 1056 ramek, 0 błędów, 16 JSON wzorcowych).
+- Porównanie ze starym nagraniem (skrypt w scratchpadzie, na bibliotece `geco`): powtórzenia zapytań
+  ekontrol 788/h → 0/h; śmieci i CRC → 0; cykl ekontrol stały 56,6 s; rej. 76 co 3,1 s (nie 1,9 s).
+  Wszystkie dawne powtórzenia były mimo poprawnej odpowiedzi widzianej przez konwerter, 96% z nich w ciągu 1 s
+  od ruchu Node-RED. **Kolizje Node-RED z ekontrol potwierdzone.** Zapisane w protokol-geco.md.
+- Pomysł na etap 2: liczniki „powtórzenia ekontrol”, „zapytania bez odpowiedzi” w statystykach listenera
+  (diagnostyka zdrowia magistrali, np. do diagnostics w HA).

@@ -94,8 +94,9 @@ i 490–997 to rezerwa (nieodczytywane).
   998, 1058, 1118, 1178, 1238, 1296, 1356, 1416) **co ok. 56,3 s**, seriami (zapytania co ok. 0,3 s,
   odpowiedź po ok. 25 ms). Lista bloków w Node-RED jest więc kopią zapytań ekontrol. **Sam nasłuch
   daje komplet danych co ok. 56 s.**
-- ekontrol czyta też rejestr **76 (2 B) co ok. 1,9 s** (0,3–3,3 s). Rejestru nie ma na liście parametrów.
-  W skoroszycie użytkownika ma wartość 0 (hipoteza: flaga zdarzeń panelu).
+- ekontrol czyta też rejestr **76 (2 B) co 3,1 s** (3,1–3,3 s; zmierzone 2026-12-10 bez nadawania Node-RED).
+  Średnie 1,9 s z 2026-12-09 to skutek powtórzeń po kolizjach z Node-RED. Rejestru nie ma na liście
+  parametrów. W skoroszycie użytkownika ma wartość 0 (hipoteza: flaga zdarzeń panelu).
 - ekontrol co ok. 61 s **zapisuje (0x60) rejestry 50–75 (26 B)**; sterownik potwierdza funkcją
   **0x70 = odpowiedź na zapis** (start 50, count 26, bez danych). Zawartość to najpewniej stan sieci
   ekontrol dla panelu: bajty 62–65 = IP modułu, bajt 60 = 24 (maska?), bajt 54 = 1 (online?).
@@ -115,7 +116,7 @@ i 490–997 to rezerwa (nieodczytywane).
 - Zmiany ręczne użytkownika w nagraniu 2026-12-09: 1072 (CWU eko) 460 → 420 o 21:44:22; 1258 (temp.
   magazynu) 390 → 400 o 22:00:25. Skala ×0,1 °C potwierdzona.
 - Rejestr 76: przez ok. 26 min nagrania zawsze 0. Dodatkowe odczyty bloku 100 przez ekontrol (38 zamiast
-  27) nie wynikają z rejestru 76; przyczyna do wyjaśnienia.
+  27) nie wynikają z rejestru 76. **Wyjaśnione 2026-12-10: to powtórzenia po kolizjach z Node-RED.**
 - **Adresy rejestrów są bezwzględne i stałe.** Zmiana v1 → v2 przesunęła tylko początki zapytań
   (potwierdza skoroszyt użytkownika), więc dekodujemy po adresie bezwzględnym.
 - Node-RED (3/3): jego zapytań NIE widać w UDP (konwerter nie odsyła tego, co sam nadaje),
@@ -135,14 +136,38 @@ i 490–997 to rezerwa (nieodczytywane).
 - **Nagłówek z bajtem 3 = 0x86** (zamiast 0x84): `69 03 04 86 00 00 02 5D` (CRC8 OK), sterownik → Node-RED (fiz. 3),
   payload 2 B nie dotarł w datagramie. Najpewniej NAK warstwy łącza po kolizji (22:05:10, tuż po
   zniekształconym zapytaniu ekontrol o rejestr 76).
-- **Kolizje Node-RED z ekontrol (silna poszlaka):** 2 zniekształcone zapytania ekontrol (22:05:10, 22:14:42),
-  NAK 0x86 do Node-RED oraz **24 powtórzone odczyty bloku 100 przez ekontrol** (w połowie cykli, ponowienie
-  po ok. 0,43 s; obie odpowiedzi prawie identyczne, różni je np. sekunda zegara). Blok 100 jest pierwszy
-  w serii ekontrol po przerwie, czyli wtedy, gdy Node-RED (czekający na 500 ms ciszy) też nadaje.
-  Do potwierdzenia eksperymentem: nagranie z wyłączonym nadawaniem Node-RED.
+- **Kolizje Node-RED z ekontrol (POTWIERDZONE 2026-12-10, sekcja niżej):** 2 zniekształcone zapytania
+  ekontrol (22:05:10, 22:14:42), NAK 0x86 do Node-RED oraz **578 powtórzeń zapytań przez ekontrol**
+  (rej. 76: 550, blok 100: 24, programy 1246–1254: 4; ponowienie po ok. 0,3–0,45 s). Za każdym razem
+  konwerter odebrał poprawną odpowiedź sterownika, a ekontrol mimo to ponowił: odpowiedź nie dotarła do
+  ekontrol w całości. 96% powtórzeń wypada w ciągu 1 s od ruchu Node-RED (dla zapytań bez powtórzenia: 35%).
 - Po zapisie przez ekontrol (zmiana w portalu) ekontrol od razu czyta ponownie wszystkie bloki (odstęp ok. 6 s).
 - Rejestr 76: przez całe 45 min = 0 (1327 odczytów).
 - ekontrol: timeout i ponowienie ok. 0,4–0,43 s (odczyt i zapis).
+
+## Nagranie bez nadawania Node-RED 2026-12-10 18:54–19:09 (15 min): `captures/capture-20261210-185404*`
+
+Użytkownik wyłączył w Node-RED nadawanie (`udp out`, grupa „Wysyłanie”). Porównanie ze skryptem
+`compare_captures.py` (scratchpad; w etapie 2 warto przenieść podobne liczniki do statystyk listenera):
+
+| na godzinę | 2026-12-09 (Node-RED nadaje) | 2026-12-10 (Node-RED nie nadaje) |
+|---|---|---|
+| powtórzenia zapytań ekontrol (< 1 s) | 788 | **0** |
+| zapytania ekontrol bez odpowiedzi | 1,4 | 0 |
+| śmieci / błędy CRC16 | 42 B / 1,4 | 0 / 0 |
+| ramki do Node-RED (4→3) | 2652 | 0 |
+| okres cyklu ekontrol | 54,5 s (6,1–57,2) | **56,6 s (56,5–56,9)** |
+
+- 1056 ramek, wszystkie poprawne. ekontrol: 16 cykli po 14 bloków, rej. 76 co 3,1 s (289 odczytów, zawsze 0),
+  zapis rej. 50–75 co 61,7 s (59,2–62,4). Brak ramek błędu i nagłówków 0x86.
+- **Wniosek: drugi master na magistrali (Node-RED) powoduje kolizje z ekontrol.** Czekanie Node-RED na 500 ms
+  ciszy nie wystarcza, bo ekontrol nie sprawdza zajętości łącza i co 3,1 s pyta o rej. 76.
+  Ewentualny tryb aktywny albo zapis (etap 6) musi się synchronizować z ekontrol, np. nadawać tuż po
+  odpowiedzi na rej. 76 (okno ok. 3 s) i poza seriami cyklu.
+- Node-RED także bez nadawania dekoduje odpowiedzi na zapytania ekontrol: 16 JSON wzorcowych = 16 cykli.
+  Nasłuch daje więc komplet danych co 56,6 s.
+- Uwaga: przy wyłączonym nadawaniu nie działają zapisy Node-RED (automaty użytkownika: magazyn ciepła
+  1246/1250/1254, CWU 1072, temp. magazynu 1258, bieg PV 1262; w nagraniu z 9.12 było 14 takich zapisów w 44 min).
 
 ## Zapis (0x60): poza zakresem na teraz
 

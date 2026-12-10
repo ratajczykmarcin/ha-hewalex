@@ -74,7 +74,7 @@ Plik prywatny (gitignore; zawiera numer seryjny i IP). Arkusze:
 Wnioski ze skoroszytu:
 - ekontrol zapisuje rej. 50–75 (26 B) i jest to najpewniej **jego stan sieciowy dla panelu**:
   bajty 62–65 = adres IP modułu ekontrol, bajt 60 = 24 (maska /24?), bajt 54 = 1 (flaga połączenia?).
-- Rejestr 76 (czytany przez ekontrol co ok. 2 s) w próbce = 0. Hipoteza: flaga zdarzeń panelu.
+- Rejestr 76 (czytany przez ekontrol co 3,1 s; ok. 2 s przy kolizjach z Node-RED) w próbce = 0. Hipoteza: flaga zdarzeń panelu.
   Sprawdzić w nagraniach, czy się zmienia.
 - Dowody na skale (surowe wartości ze skoroszytu i zakres z listy parametrów):
   - p1022 = 50 → ×0,1 (5,0 °C, zakres 1–15): dekoder Node-RED (×1) jest błędny.
