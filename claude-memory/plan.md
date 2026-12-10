@@ -81,7 +81,7 @@ tools/   capture.py  replay.py
   z JSON z Node-RED; rozstrzygnąć rozbieżności skal.
 - Fixtures do repo z zanonimizowanym numerem seryjnym (repo publiczne), z przeliczonym CRC.
 
-**Etap 2: listener**
+**Etap 2: listener** (ZROBIONY 2026-12-10)
 - asyncio UDP (bind port, opcjonalny filtr IP źródła), statystyki, `tools/replay.py`, testy.
 
 **Etap 3: szkielet integracji** (wymaga Dev Container: WSL2 i Docker Desktop)

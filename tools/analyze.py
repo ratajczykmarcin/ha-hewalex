@@ -17,7 +17,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from capture import Stats, format_frame, split_frames
+from capture import Recorder
+from geco import parse_frames
 
 
 def newest_capture(folder: Path) -> Path | None:
@@ -39,7 +40,7 @@ def main() -> int:
         print("No capture file / brak pliku nagrania")
         return 1
 
-    stats = Stats()
+    recorder = Recorder()
     records = []
     with path.open(encoding="utf-8") as handle:
         for line in handle:
@@ -51,28 +52,27 @@ def main() -> int:
 
     for record in records:
         stamp = datetime.fromisoformat(record["t"]).timestamp()
-        frames, junk = split_frames(bytes.fromhex(record["hex"]))
-        stats.add(stamp, frames, junk)
+        recorder.add(bytes.fromhex(record["hex"]), stamp)
 
     ref_path = path.with_name(path.stem + "-ref.jsonl")
     if ref_path.exists():
         with ref_path.open(encoding="utf-8") as handle:
-            stats.reference_messages = sum(1 for line in handle if line.strip())
+            recorder.reference_messages = sum(1 for line in handle if line.strip())
 
     first = datetime.fromisoformat(records[0]["t"])
     last = datetime.fromisoformat(records[-1]["t"])
     print(f"File / plik: {path}")
     print(f"From / od {first:%H:%M:%S} to / do {last:%H:%M:%S}")
-    print(stats.report((last - first).total_seconds()))
+    print(recorder.report())
 
     if args.last:
         print(f"\nLast {args.last} datagrams / ostatnie {args.last} datagramów:")
         for record in records[-args.last :]:
-            frames, junk = split_frames(bytes.fromhex(record["hex"]))
+            frames, junk = parse_frames(bytes.fromhex(record["hex"]))
             note = f" (+{junk} junk B)" if junk else ""
             print(f"{record['t'][11:23]} {record['src']}{note}")
             for frame in frames:
-                print(f"    {format_frame(frame)}")
+                print(f"    {frame.describe()}")
     return 0
 
 

@@ -2,14 +2,36 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **2026-12-10:** zrobiony eksperyment z wyłączonym nadawaniem Node-RED (15 min): **kolizje potwierdzone**
-  (szczegóły w protokol-geco.md, sekcja „Nagranie bez nadawania Node-RED”). Zacommitowane.
-- **Etap:** **2 W TOKU** (zgoda użytkownika 2026-12-10). Etap 1 zakończony 2026-12-09.
-  Do etapu 2 należy też: przerobić `tools/capture.py` i `tools/analyze.py` na parser z `geco`.
-- **Plan etapu 2:** `geco/listener.py`: asyncio DatagramProtocol (bind port, opcjonalny filtr IP źródła),
-  FrameParser, RegisterStore, callback ze zbiorem zmienionych rejestrów, statystyki, wykrywanie ciszy
-  (czas ostatniej ramki). `tools/replay.py`: odtwarza nagranie na UDP z oryginalnym taktowaniem (np. ×10).
-  Testy listenera na localhost z replay. NIC nie wysyłamy na magistralę.
+- **2026-12-10:** eksperyment z wyłączonym nadawaniem Node-RED: **kolizje potwierdzone** (protokol-geco.md).
+  **Etap 2 ZAKOŃCZONY** (71 testów, ruff czysty, test na żywo OK), zacommitowany i wypchnięty za zgodą
+  użytkownika („Stage 2: …”). **Przy następnej sesji: zapytać o zgodę na etap 3 i sposób testowania HA.**
+- **Etap:** **2 ZAKOŃCZONY** 2026-12-10. Następny: **etap 3** (szkielet integracji). Przed startem ustalić
+  z użytkownikiem sposób testowania kodu HA: plan zakładał Dev Container (WSL2 i Docker), a w sesji 3
+  użytkownik nie chciał Dockera (ewentualnie testowy HA na RPi). Do sprawdzenia: czy
+  `pytest-homeassistant-custom-component` da się zainstalować w `.venv` na Windows (HA oficjalnie nie wspiera
+  Windows), albo testy config flow tylko na RPi lub w CI (GitHub Actions, etap 5).
+- **Etap 2 (zrobione 2026-12-10):**
+  - `geco/stats.py`: `BusStats` (datagramy, ramki, śmieci, CRC, nieznane typy, odpowiedzi z błędem,
+    **powtórzone zapytania** (ten sam src i to samo zapytanie < 1 s = kolizje), **zapytania bez odpowiedzi**,
+    `requests_by_src`, `responses_by_dst` (3 = Node-RED nadaje), `blocks`: odstępy per rodzaj ramki,
+    `as_dict()` do diagnostics).
+  - `geco/listener.py`: `GecoListener(store, on_update, source_host, clock)`: `start(host, port)` (port 0 =
+    losowy, `listener.port`), `stop()`, `feed(data, addr)` (rdzeń, testowalny bez gniazda),
+    `seconds_since_data()` (ciszę sprawdza timer w HA, nie callback), `last_data_at`. Callback raz na
+    datagram i tylko przy zmianach; wyjątek w callbacku jest logowany. Niedokończona ramka odrzucana po
+    0,25 s przerwy (`FLUSH_GAP`). Nigdy nie wysyła (test na to).
+  - `tools/replay.py`: `load_records()`, `async replay(records, host, port, speed)`; `--speed 0` bez przerw,
+    `--from/--to`, `--loop`. **Odmawia wysłania na adres inny niż localhost bez `--allow-remote`**
+    (żeby nigdy nie trafić w konwerter).
+  - `tools/listen.py`: podgląd na żywo przez `GecoListener` (zmiany rejestrów z nazwami i jednostkami,
+    statystyka na koniec). Test 2026-12-10 19:30: 354/354 rejestry po 8 s; Node-RED znów nadaje
+    (49 odpowiedzi do 3/3 i 15 powtórzeń ekontrol w 74 s).
+  - `tools/capture.py` i `tools/analyze.py` na `geco` (`capture.Recorder`: FrameParser i BusStats; raport
+    z licznikami zdrowia magistrali i tabelą odstępów).
+  - Testy: `tests/test_stats.py`, `tests/test_listener.py` (feed z fixture = wynik RegisterStore; filtr IP;
+    ramka dzielona; flush po przerwie; błąd callbacku; UDP na localhost z replay; „nigdy nie wysyła”).
+    `pyproject`: `tools` w `pythonpath` testów; ruff wyklucza `claude-memory/`.
+  - Opis p76 w registers.py: „co ok. 3 s”.
 - **Historia etapu 1:**
   - ~~1.1 CRC i parser ramek~~: zrobione (`custom_components/hewalex/geco/{crc,frame,__init__}.py`,
     `tests/test_crc.py`, `tests/test_frame.py`, 31 testów zielonych, ruff czysty). Na całym nagraniu:
@@ -115,5 +137,6 @@
   ekontrol 788/h → 0/h; śmieci i CRC → 0; cykl ekontrol stały 56,6 s; rej. 76 co 3,1 s (nie 1,9 s).
   Wszystkie dawne powtórzenia były mimo poprawnej odpowiedzi widzianej przez konwerter, 96% z nich w ciągu 1 s
   od ruchu Node-RED. **Kolizje Node-RED z ekontrol potwierdzone.** Zapisane w protokol-geco.md.
-- Pomysł na etap 2: liczniki „powtórzenia ekontrol”, „zapytania bez odpowiedzi” w statystykach listenera
-  (diagnostyka zdrowia magistrali, np. do diagnostics w HA).
+- Commit `60e78d4` (notatki z eksperymentu) wypchnięty. Użytkownik zgodził się na etap 2.
+- Etap 2 zrobiony w całości (szczegóły wyżej, w „GDZIE JESTEŚMY”). Liczniki „powtórzone zapytania” i
+  „zapytania bez odpowiedzi” trafiły do `BusStats` (diagnostyka zdrowia magistrali, później diagnostics w HA).

@@ -118,7 +118,7 @@ R = Register
 
 # fmt: off
 PCCO_REGISTERS: tuple[Register, ...] = (
-    R(76, T.U16, 'Flaga odpytywana przez ekontrol co ok. 2 s (znaczenie nieznane)'),
+    R(76, T.U16, 'Flaga odpytywana przez ekontrol co ok. 3 s (znaczenie nieznane)'),
     R(100, T.I16, 'ID sterownika'),
     R(102, T.I16, 'Wersja oprogramowania'),
     R(104, T.I16, 'Wersja hardware'),
