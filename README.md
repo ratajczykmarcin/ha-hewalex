@@ -49,6 +49,13 @@ Tested settings for Waveshare RS485 TO ETH (B), set in its web page or the Virco
 2. Open **Hewalex** in HACS and click **Download**.
 3. Restart Home Assistant.
 
+## Versions and updates
+
+Each version is a GitHub release (`vX.Y.Z`, see the [changelog](CHANGELOG.md)). HACS checks for new
+releases by itself: a new version shows up in **Settings → Updates** and can be installed from there
+(then restart Home Assistant). To check right away: HACS → **Hewalex** → ⋮ → **Update information**.
+Until version 1.0 the integration is in testing and entities may still be renamed.
+
 ## Configuration
 
 [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hewalex)
@@ -103,6 +110,9 @@ all decoded values (the serial number is removed). Counters worth checking:
 - `tools/` has helpers that only listen: `capture.py` (record traffic), `analyze.py` (summarize a
   recording), `listen.py` (live view of value changes), `replay.py` (replay a recording to a local
   port; it refuses non-local targets so it never feeds a converter).
+- Releases: add changes under `[Unreleased]` in `CHANGELOG.md`, run `tools/release.py X.Y.Z` (bumps
+  `manifest.json` and the changelog), commit, tag `vX.Y.Z`, push, then create the GitHub release from
+  the tag with the text from `tools/release.py --notes X.Y.Z`.
 
 ## License
 
@@ -135,6 +145,11 @@ to adres Home Assistanta; docelowy port 4196 (albo ten ustawiony w integracji).
    i dodaj `https://github.com/ratajczykmarcin/ha-hewalex` jako **Integration**.
 2. Otwórz **Hewalex** w HACS i kliknij **Download**.
 3. Uruchom ponownie Home Assistanta.
+
+**Wersje i aktualizacje:** każda wersja to wydanie na GitHubie (`vX.Y.Z`, zmiany w
+[CHANGELOG.md](CHANGELOG.md)). HACS sam sprawdza nowe wydania: nowa wersja pojawi się w **Ustawienia →
+Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Od razu: HACS → **Hewalex**
+→ ⋮ → **Aktualizuj informacje**. Do wersji 1.0 integracja jest w fazie testów i nazwy encji mogą się zmienić.
 
 **Konfiguracja:**
 

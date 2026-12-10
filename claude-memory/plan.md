@@ -44,6 +44,13 @@ Konsekwencje:
   Dev Container / WSL2 odrzucony (VM VirtualBox bez zagnieżdżonej wirtualizacji). Po etapie 3 od razu
   **testy na RPi z HA OS**. Przed testami na RPi: **README na GitHubie z instrukcją instalacji**, żeby na RPi
   sprawdzić też proces instalacji przez HACS i dodawania integracji do HA (przyciski My Home Assistant).
+- (2026-12-10, sesja 4) **Wersjonowanie:** SemVer, `CHANGELOG.md` (Keep a Changelog), wersja w `manifest.json`
+  = tag `vX.Y.Z`, `tools/release.py` (podbija wersję, przenosi „Unreleased”, drukuje opis wydania).
+  **Wydania (GitHub Releases) tworzy użytkownik ręcznie na GitHubie** (Claude przygotowuje commit, tag
+  i tekst opisu). Aktualizacje wykrywa HACS (encja update w HA). v0.1.0 = szkielet + ikona; v0.2.0 = etap 4.
+- (2026-12-10, sesja 4) **Encje etapu 4: WSZYSTKIE rejestry z nazwami PL i EN** (także stany enumów i bity),
+  parytet z obecnym systemem włączony domyślnie, reszta wyłączona (D7). Ikona: własna neutralna (nie logo
+  Hewalex), `custom_components/hewalex/brand/`.
 
 ## Jak testujemy (standard u twórców integracji HA)
 

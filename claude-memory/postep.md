@@ -10,6 +10,24 @@
   **Szkielet integracji, testy HA, README i LICENSE zrobione (90 testów zielonych), zacommitowane
   i wypchnięte za zgodą użytkownika („Stage 3: …”).** Następnie: test na RPi (HA OS + HACS; dane przez
   dodatkowy `udp out` w Node-RED na IP RPi albo `tools/replay.py --host <RPi> --allow-remote --loop`).
+- **Test na RPi (2026-12-10 20:45):** testowy HA OS na RPi 192.168.2.204 (HA odpowiada na porcie 80, nie
+  8123). Replay z VM: `tools/replay.py captures/capture-20261210-185404.jsonl --host 192.168.2.204
+  --allow-remote --loop` (prawdziwy numer seryjny, żeby po przejściu na dane z Node-RED urządzenie zostało
+  to samo; w polu IP konwertera pusto, bo replay idzie z VM). **Instalacja z HACS przez README i dodanie
+  integracji: OK.** Urządzenie, wersje sw/hw, 8 sensorów i Połączenie działają.
+  Do poprawy: **brak ikony integracji** → od HA 2026.3 katalog `custom_components/hewalex/brand/`
+  (`icon.png` 256×256, `icon@2x.png` 512×512, opcjonalnie `logo.png`; PNG; potwierdzone w kodzie HA
+  `components/brands`: logo i dark_* w razie braku biorą icon.png). **Decyzja użytkownika: własna neutralna
+  ikona (nie logo Hewalex).** Zrobiona: `tools/make_icon.py` (morska obudowa, biały wentylator,
+  pomarańczowe fale ciepła) → `brand/icon.png`, `brand/icon@2x.png`; test `tests/test_brand.py` (92 testy).
+  Wydana w v0.1.0.
+- **Wersjonowanie (2026-12-10):** `CHANGELOG.md`, `tools/release.py` (bump wersji + `--notes`),
+  `tests/test_version.py` (manifest = najnowsza wersja w CHANGELOG), sekcja „Versions and updates” w README.
+  Commit „Release v0.1.0” + tag `v0.1.0` wypchnięte; **wydanie na GitHubie tworzy użytkownik ręcznie**
+  (tekst z `tools/release.py --notes 0.1.0`). Potem na RPi: HACS → Hewalex → ⋮ → Aktualizuj informacje,
+  pobranie v0.1.0, restart (ikona).
+- **Następny krok: etap 4** (wszystkie encje, PL i EN), wydanie v0.2.0 = test aktualizacji przez HACS.
+  Następnie: dane na żywo przez dodatkowy `udp out` w Node-RED na RPi.
 - **Etap 3, co powstało (2026-12-10):**
   - Testy HA w `.venv`: `pytest-homeassistant-custom-component==0.13.375` (HA 2026.10.4, pytest 9.0.3) w
     `requirements_dev.txt`. Wtyczka ładowana z `tests/conftest.py` (`addopts = "-p no:homeassistant"`), po
