@@ -34,27 +34,1657 @@
       "init": {
         "title": "Hewalex options",
         "data": {
-          "timeout": "Unavailable after (minutes without data)"
+          "timeout": "Unavailable after (minutes without data)",
+          "t15_contact": "Input T15 is a contact (e.g. flow switch S15)"
         },
         "data_description": {
-          "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes."
+          "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
+          "t15_contact": "Turn on if a contact, for example a flow switch, is connected to input T15 instead of a temperature sensor. Then a contact sensor is shown instead of the T15 temperature."
         }
       }
     }
   },
   "entity": {
     "binary_sensor": {
-      "connection": { "name": "Connection" }
+      "p152_thermostat": {
+        "name": "Room thermostat, circuit 1 (T12)"
+      },
+      "p154_thermostat": {
+        "name": "Room thermostat, circuit 2 (T13)"
+      },
+      "p158_contact": {
+        "name": "Contact on input T15"
+      },
+      "p196_0": {
+        "name": "Heating"
+      },
+      "p196_1": {
+        "name": "Hot water heating"
+      },
+      "p196_2": {
+        "name": "Low temperature for heating"
+      },
+      "p196_3": {
+        "name": "Low temperature for hot water"
+      },
+      "p196_4": {
+        "name": "Heat pump off"
+      },
+      "p196_5": {
+        "name": "[C01] Condenser freeze protection in cooling, level 1"
+      },
+      "p196_6": {
+        "name": "[C01] Condenser freeze protection in cooling, level 2"
+      },
+      "p196_7": {
+        "name": "[C02] Cooling blocked"
+      },
+      "p196_8": {
+        "name": "Outlet temperature too high"
+      },
+      "p196_9": {
+        "name": "Outlet temperature too low"
+      },
+      "p196_10": {
+        "name": "No flow"
+      },
+      "p196_11": {
+        "name": "Heat pump protection: water too cold"
+      },
+      "p196_12": {
+        "name": "High tariff"
+      },
+      "p196_13": {
+        "name": "High tariff (helper)"
+      },
+      "p208_0": {
+        "name": "Condenser pump P1"
+      },
+      "p208_1": {
+        "name": "Condenser circulation pump P2"
+      },
+      "p208_2": {
+        "name": "Condenser pump P3"
+      },
+      "p208_3": {
+        "name": "Valve ZT2: hot water"
+      },
+      "p208_4": {
+        "name": "Hot water circulation pump"
+      },
+      "p208_5": {
+        "name": "Circuit 1 pump"
+      },
+      "p208_6": {
+        "name": "Mixing valve opening"
+      },
+      "p208_7": {
+        "name": "Mixing valve closing"
+      },
+      "p208_8": {
+        "name": "Circuit 2 pump"
+      },
+      "p208_9": {
+        "name": "Valve ZT2: cooling"
+      },
+      "p208_10": {
+        "name": "Circuit 3 pump"
+      },
+      "p208_11": {
+        "name": "Hot water heater"
+      },
+      "p208_12": {
+        "name": "Heating heater"
+      },
+      "p332": {
+        "name": "Defrosting"
+      },
+      "p334_0": {
+        "name": "HP1: HP switch"
+      },
+      "p334_1": {
+        "name": "HP1: LP switch"
+      },
+      "p334_2": {
+        "name": "HP1: Condensate tray heater"
+      },
+      "p334_3": {
+        "name": "HP1: Compressor crankcase heater"
+      },
+      "p334_4": {
+        "name": "HP1: Crankcase heater (old protocol) or 4-way valve"
+      },
+      "p334_5": {
+        "name": "HP1: Fan low speed"
+      },
+      "p334_6": {
+        "name": "HP1: Fan high speed"
+      },
+      "p334_7": {
+        "name": "HP1: 4-way valve"
+      },
+      "p336_0": {
+        "name": "HP1: [P01] Main power supply protection"
+      },
+      "p336_1": {
+        "name": "HP1: [P02] Compressor power supply protection"
+      },
+      "p336_2": {
+        "name": "HP1: [P03] IPM module protection"
+      },
+      "p336_3": {
+        "name": "HP1: [P04] Oil slugging protection"
+      },
+      "p336_4": {
+        "name": "HP1: [P05] Wrong refrigerant pressure protection"
+      },
+      "p336_5": {
+        "name": "HP1: [P06] High refrigerant pressure"
+      },
+      "p336_6": {
+        "name": "HP1: [P07] Compressor oil pre-heating"
+      },
+      "p336_7": {
+        "name": "HP1: [P08] Discharge temperature too high"
+      },
+      "p336_8": {
+        "name": "HP1: [P09] Evaporator temperature protection"
+      },
+      "p336_9": {
+        "name": "HP1: [P10] AC voltage out of range"
+      },
+      "p336_10": {
+        "name": "HP1: [P11] Outdoor temperature out of operating range"
+      },
+      "p336_11": {
+        "name": "HP1: [P12] Compressor speed limited by outdoor temperature"
+      },
+      "p336_12": {
+        "name": "HP1: [P13] CN contact open"
+      },
+      "p338_0": {
+        "name": "HP1: [F01] Air inlet sensor failure (Ta)"
+      },
+      "p338_1": {
+        "name": "HP1: [F02] Evaporator sensor failure (Tp)"
+      },
+      "p338_2": {
+        "name": "HP1: [F03] Discharge sensor failure (Td)"
+      },
+      "p338_3": {
+        "name": "HP1: [F04] Suction sensor failure (Ts)"
+      },
+      "p338_4": {
+        "name": "HP1: [F05] Evaporating pressure sensor failure"
+      },
+      "p338_5": {
+        "name": "HP1: [F06] Condensing pressure sensor failure"
+      },
+      "p338_6": {
+        "name": "HP1: [F07] High pressure switch open"
+      },
+      "p338_7": {
+        "name": "HP1: [F07] Low pressure switch open"
+      },
+      "p338_8": {
+        "name": "HP1: [F08] Fan A power failure"
+      },
+      "p338_9": {
+        "name": "HP1: [F09] Fan B power failure"
+      },
+      "p338_10": {
+        "name": "HP1: [F10] Evaporating pressure failure"
+      },
+      "p338_11": {
+        "name": "HP1: [F11] Condensing pressure failure"
+      },
+      "p340_0": {
+        "name": "HP1: [E01] Communication error between heat pump units"
+      },
+      "p340_1": {
+        "name": "HP1: [E02] Outdoor unit communication error"
+      },
+      "p340_2": {
+        "name": "HP1: [E03] Compressor supply failure (short or open circuit)"
+      },
+      "p340_3": {
+        "name": "HP1: [E04] Compressor supply failure (overload)"
+      },
+      "p340_4": {
+        "name": "HP1: [E05] IPM module or compressor driver failure"
+      },
+      "p340_5": {
+        "name": "HP1: [E06] DC voltage out of range"
+      },
+      "p340_6": {
+        "name": "HP1: [E07] AC current failure"
+      },
+      "p340_7": {
+        "name": "HP1: [E08] EEPROM memory failure"
+      },
+      "p382": {
+        "name": "HP2 defrosting"
+      },
+      "p384_0": {
+        "name": "HP2: HP switch"
+      },
+      "p384_1": {
+        "name": "HP2: LP switch"
+      },
+      "p384_2": {
+        "name": "HP2: Condensate tray heater"
+      },
+      "p384_3": {
+        "name": "HP2: Compressor pre-heating"
+      },
+      "p384_4": {
+        "name": "HP2: Compressor crankcase heater"
+      },
+      "p384_5": {
+        "name": "HP2: Fan low speed"
+      },
+      "p384_6": {
+        "name": "HP2: Fan high speed"
+      },
+      "p384_7": {
+        "name": "HP2: 4-way valve"
+      },
+      "p386_0": {
+        "name": "HP2: [P01] Main power supply protection"
+      },
+      "p386_1": {
+        "name": "HP2: [P02] Compressor power supply protection"
+      },
+      "p386_2": {
+        "name": "HP2: [P03] IPM module protection"
+      },
+      "p386_3": {
+        "name": "HP2: [P04] Oil slugging protection"
+      },
+      "p386_4": {
+        "name": "HP2: [P05] Wrong refrigerant pressure protection"
+      },
+      "p386_5": {
+        "name": "HP2: [P06] High refrigerant pressure"
+      },
+      "p386_6": {
+        "name": "HP2: First start pre-heating protection"
+      },
+      "p386_7": {
+        "name": "HP2: [P08] Discharge temperature too high"
+      },
+      "p386_8": {
+        "name": "HP2: Evaporator sensor protection"
+      },
+      "p386_9": {
+        "name": "HP2: AC voltage too high or too low"
+      },
+      "p386_10": {
+        "name": "HP2: Compressor protection by outdoor temperature"
+      },
+      "p386_11": {
+        "name": "HP2: [E12] Frequency limited by outdoor temperature"
+      },
+      "p386_12": {
+        "name": "HP2: Low pressure switch bridged"
+      },
+      "p388_0": {
+        "name": "HP2: [F01] Air inlet sensor failure (Ta)"
+      },
+      "p388_1": {
+        "name": "HP2: [F02] Evaporator sensor failure (Tp)"
+      },
+      "p388_2": {
+        "name": "HP2: [F03] Discharge sensor failure (Td)"
+      },
+      "p388_3": {
+        "name": "HP2: [F04] Suction sensor failure (Ts)"
+      },
+      "p388_4": {
+        "name": "HP2: [F05] Evaporating pressure sensor failure"
+      },
+      "p388_5": {
+        "name": "HP2: [F06] Condensing pressure sensor failure"
+      },
+      "p388_6": {
+        "name": "HP2: [F07] High pressure switch open"
+      },
+      "p388_7": {
+        "name": "HP2: Low pressure side failure"
+      },
+      "p388_8": {
+        "name": "HP2: [F08] Fan A power failure"
+      },
+      "p388_9": {
+        "name": "HP2: Fan B failure"
+      },
+      "p388_10": {
+        "name": "HP2: Evaporating pressure failure"
+      },
+      "p388_11": {
+        "name": "HP2: Condensing pressure failure"
+      },
+      "p388_12": {
+        "name": "HP2: Flow switch protection (cooling or defrost)"
+      },
+      "p390_0": {
+        "name": "HP2: Master and slave communication failure"
+      },
+      "p390_1": {
+        "name": "HP2: [E02] Outdoor unit communication error"
+      },
+      "p390_2": {
+        "name": "HP2: Compressor phase current failure (open or short circuit)"
+      },
+      "p390_3": {
+        "name": "HP2: Compressor phase current overload"
+      },
+      "p390_4": {
+        "name": "HP2: Compressor driver failure"
+      },
+      "p390_5": {
+        "name": "HP2: [E06] DC voltage out of range"
+      },
+      "p390_6": {
+        "name": "HP2: [E07] AC current failure"
+      },
+      "p390_7": {
+        "name": "HP2: [E08] EEPROM memory failure"
+      },
+      "p414_0": {
+        "name": "[G01] Indoor electronics communication error"
+      },
+      "p414_1": {
+        "name": "G923 version error"
+      },
+      "p414_2": {
+        "name": "[G03] Communication error with HP1"
+      },
+      "p414_3": {
+        "name": "[G04] Communication error with HP2"
+      },
+      "p414_4": {
+        "name": "HP3 communication error"
+      },
+      "p414_5": {
+        "name": "HP4 communication error"
+      },
+      "p414_6": {
+        "name": "HP5 communication error"
+      },
+      "p414_7": {
+        "name": "HP6 communication error"
+      },
+      "p414_8": {
+        "name": "HP7 communication error"
+      },
+      "p414_9": {
+        "name": "HP8 communication error"
+      },
+      "p414_10": {
+        "name": "Error reported by HP1"
+      },
+      "p414_11": {
+        "name": "Error reported by HP2"
+      },
+      "p414_12": {
+        "name": "Error reported by HP3"
+      },
+      "p414_13": {
+        "name": "Error reported by HP4"
+      },
+      "p414_14": {
+        "name": "Error reported by HP5"
+      },
+      "p414_15": {
+        "name": "Error reported by HP6"
+      },
+      "p414_16": {
+        "name": "Error reported by HP7"
+      },
+      "p414_17": {
+        "name": "Error reported by HP8"
+      },
+      "p418_0": {
+        "name": "[S01] Hot water sensor failure (T1)"
+      },
+      "p418_1": {
+        "name": "[S02] Buffer sensor failure (T2)"
+      },
+      "p418_2": {
+        "name": "[S03] Condenser inlet sensor failure (T3)"
+      },
+      "p418_3": {
+        "name": "[S04] HP1 condenser refrigerant sensor failure (T4)"
+      },
+      "p418_4": {
+        "name": "[S05] HP2 condenser refrigerant sensor failure (T5)"
+      },
+      "p418_5": {
+        "name": "[S06] Condenser outlet sensor failure (T6)"
+      },
+      "p418_6": {
+        "name": "[S07] Circuit 1 return sensor failure (T7)"
+      },
+      "p418_7": {
+        "name": "[S09] Circulation return sensor failure (T9)"
+      },
+      "p418_8": {
+        "name": "[S11] Mixing valve sensor failure (T11)"
+      },
+      "p418_9": {
+        "name": "Bootloader"
+      },
+      "p418_10": {
+        "name": "[S11] Mixing valve sensor failure (T11), second bit"
+      },
+      "p418_11": {
+        "name": "[S12] Circuit 1 room sensor failure (T12)"
+      },
+      "p418_12": {
+        "name": "[S13] Circuit 2 room sensor failure (T13)"
+      },
+      "p418_13": {
+        "name": "Outdoor sensor failure (T14)"
+      },
+      "p418_14": {
+        "name": "No flow (alarm)"
+      },
+      "p418_15": {
+        "name": "Sensor T16 failure"
+      },
+      "p422_0": {
+        "name": "[C01] Condenser freeze protection in cooling, level 2 (alarm)"
+      },
+      "p422_1": {
+        "name": "[C02] Cooling blocked (alarm)"
+      },
+      "p422_2": {
+        "name": "Outlet overheating"
+      },
+      "p422_3": {
+        "name": "[S15] No flow"
+      },
+      "p422_4": {
+        "name": "Low water temperature T3"
+      },
+      "p430": {
+        "name": "Guest mode (state)"
+      },
+      "p431": {
+        "name": "Anti-legionella"
+      },
+      "p432": {
+        "name": "PV cooperation"
+      },
+      "p433": {
+        "name": "Heat storage"
+      },
+      "p434": {
+        "name": "Defrosting (controller)"
+      },
+      "p449": {
+        "name": "Sensor T14 error"
+      },
+      "p458": {
+        "name": "Hot water heating demand"
+      },
+      "p462": {
+        "name": "Manual defrost (state)"
+      },
+      "p464": {
+        "name": "Guest mode"
+      },
+      "p1000": {
+        "name": "Heat pump enabled"
+      },
+      "p1046": {
+        "name": "Manual defrost"
+      },
+      "p1052": {
+        "name": "Heating elements configured"
+      },
+      "p1058": {
+        "name": "Defrost algorithm in the G-426 controller"
+      },
+      "p1074": {
+        "name": "Circulation pump enabled"
+      },
+      "p1108": {
+        "name": "Anti-legionella, term 1"
+      },
+      "p1114": {
+        "name": "Anti-legionella, term 2"
+      },
+      "p1120": {
+        "name": "Heating pumps off while heating hot water"
+      },
+      "p1156": {
+        "name": "Circuit 3 enabled"
+      },
+      "p1160": {
+        "name": "Hot water heating enabled"
+      },
+      "p1172": {
+        "name": "Circuit 1 enabled"
+      },
+      "p1174": {
+        "name": "15-minute schedule"
+      },
+      "p1238": {
+        "name": "Pump P6 runs while cooling"
+      },
+      "p1270": {
+        "name": "Circuit 2 enabled"
+      },
+      "p1330": {
+        "name": "Hot water circuit (configuration)"
+      },
+      "p1364": {
+        "name": "Automatic heating on and off"
+      },
+      "p1370": {
+        "name": "Hot water heater enabled"
+      },
+      "p1372": {
+        "name": "Guest mode (setting)"
+      },
+      "p1374": {
+        "name": "Hot water boiler blocked in eco mode"
+      },
+      "p1410": {
+        "name": "Heating heater enabled"
+      },
+      "p1424": {
+        "name": "Heaters allowed above required T14 with compressor off"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "connection": {
+        "name": "Connection"
+      },
+      "schedule_circuit_1": {
+        "name": "Circuit 1 program (on)"
+      },
+      "schedule_circuit_1_comfort": {
+        "name": "Circuit 1 program (comfort)"
+      },
+      "schedule_circuit_2": {
+        "name": "Circuit 2 program (on)"
+      },
+      "schedule_circuit_2_comfort": {
+        "name": "Circuit 2 program (comfort)"
+      },
+      "schedule_circuit_3": {
+        "name": "Circuit 3 program (on)"
+      },
+      "schedule_circuit_3_comfort": {
+        "name": "Circuit 3 program (comfort)"
+      },
+      "schedule_heat_pump": {
+        "name": "Heat pump program (low outdoor temperature)"
+      },
+      "schedule_heat_storage": {
+        "name": "Heat storage program"
+      },
+      "schedule_hot_water": {
+        "name": "Hot water program (on)"
+      },
+      "schedule_hot_water_comfort": {
+        "name": "Hot water program (comfort)"
+      },
+      "schedule_silent": {
+        "name": "Silent mode program"
+      }
     },
     "sensor": {
-      "dhw_temperature": { "name": "Hot water temperature (T1)" },
-      "buffer_temperature": { "name": "Buffer temperature (T2)" },
-      "outdoor_temperature": { "name": "Outdoor temperature (T14)" },
-      "air_inlet_temperature": { "name": "Air inlet temperature (Ta)" },
-      "compressor_gear": { "name": "Compressor gear" },
-      "compressor_frequency": { "name": "Compressor frequency" },
-      "compressor_current": { "name": "Compressor current" },
-      "supply_voltage": { "name": "Supply voltage" }
+      "p76": {
+        "name": "Register 76 (polled every 3 s)"
+      },
+      "p100": {
+        "name": "Controller ID"
+      },
+      "p102": {
+        "name": "Software version"
+      },
+      "p104": {
+        "name": "Hardware version"
+      },
+      "p110": {
+        "name": "Module ID"
+      },
+      "p112": {
+        "name": "Update trigger"
+      },
+      "p114": {
+        "name": "Update result"
+      },
+      "p116": {
+        "name": "Module hardware version"
+      },
+      "p118": {
+        "name": "Reserved 118"
+      },
+      "p128": {
+        "name": "Controller state",
+        "state": {
+          "not_known": "Unknown",
+          "standby": "Standby",
+          "normal": "Normal operation",
+          "manual": "Manual operation"
+        }
+      },
+      "p130": {
+        "name": "Hot water temperature (T1)"
+      },
+      "p132": {
+        "name": "Buffer temperature (T2)"
+      },
+      "p134": {
+        "name": "Condenser inlet water temperature (T3)"
+      },
+      "p136": {
+        "name": "Refrigerant temperature after condenser (T4)"
+      },
+      "p138": {
+        "name": "Refrigerant temperature after second condenser (T5)"
+      },
+      "p140": {
+        "name": "Condenser outlet water temperature (T6)"
+      },
+      "p142": {
+        "name": "Hot water inlet temperature to condenser (T7)"
+      },
+      "p144": {
+        "name": "Heat pump outlet water temperature (T8)"
+      },
+      "p146": {
+        "name": "Circulation return temperature (T9)"
+      },
+      "p148": {
+        "name": "Temperature T10"
+      },
+      "p150": {
+        "name": "Temperature after mixing valve, circuit 1 (T11)"
+      },
+      "p152": {
+        "name": "Room temperature, circuit 1 (T12)"
+      },
+      "p154": {
+        "name": "Room temperature, circuit 2 (T13)"
+      },
+      "p156": {
+        "name": "Outdoor temperature (T14)"
+      },
+      "p158": {
+        "name": "Hot water condenser outlet temperature (T15)"
+      },
+      "p160": {
+        "name": "Temperature T16"
+      },
+      "p162": {
+        "name": "Sensor T1 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p164": {
+        "name": "Sensor T2 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p166": {
+        "name": "Sensor T3 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p168": {
+        "name": "Sensor T4 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p170": {
+        "name": "Sensor T5 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p172": {
+        "name": "Sensor T6 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p174": {
+        "name": "Sensor T7 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p176": {
+        "name": "Sensor T8 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p178": {
+        "name": "Sensor T9 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p180": {
+        "name": "Sensor T10 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p182": {
+        "name": "Sensor T11 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p184": {
+        "name": "Sensor T12 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p186": {
+        "name": "Sensor T13 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p188": {
+        "name": "Sensor T14 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p190": {
+        "name": "Sensor T15 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p192": {
+        "name": "Sensor T16 status",
+        "state": {
+          "uncertain": "Uncertain measurement",
+          "ok": "Correct measurement",
+          "too_high_or_short": "Fault: too high or short circuit",
+          "too_low_or_open": "Fault: too low or open circuit"
+        }
+      },
+      "p194": {
+        "name": "MG426 digital inputs"
+      },
+      "p200": {
+        "name": "Compressor gear"
+      },
+      "p201": {
+        "name": "HP2 compressor gear"
+      },
+      "p202": {
+        "name": "HP3 compressor gear"
+      },
+      "p203": {
+        "name": "HP4 compressor gear"
+      },
+      "p204": {
+        "name": "HP5 compressor gear"
+      },
+      "p205": {
+        "name": "HP6 compressor gear"
+      },
+      "p206": {
+        "name": "HP7 compressor gear"
+      },
+      "p207": {
+        "name": "HP8 compressor gear"
+      },
+      "p212": {
+        "name": "Condenser pump gear"
+      },
+      "p214": {
+        "name": "Condenser circulation pump P2 control"
+      },
+      "p300": {
+        "name": "Air inlet temperature (Ta)"
+      },
+      "p302": {
+        "name": "Evaporator refrigerant temperature (Tp)"
+      },
+      "p304": {
+        "name": "Compressor discharge temperature (Td)"
+      },
+      "p306": {
+        "name": "Compressor suction temperature (Ts)"
+      },
+      "p308": {
+        "name": "Air inlet sensor status (Ta)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p310": {
+        "name": "Evaporator sensor status (Tp)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p312": {
+        "name": "Discharge sensor status (Td)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p314": {
+        "name": "Suction sensor status (Ts)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p316": {
+        "name": "Expansion valve EV1 opening"
+      },
+      "p318": {
+        "name": "Compressor current"
+      },
+      "p320": {
+        "name": "Supply voltage"
+      },
+      "p322": {
+        "name": "Compressor frequency"
+      },
+      "p324": {
+        "name": "Evaporating pressure sensor status",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p326": {
+        "name": "Evaporating pressure (LP)"
+      },
+      "p328": {
+        "name": "Condensing pressure sensor status",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p330": {
+        "name": "Condensing pressure (HP)"
+      },
+      "p342": {
+        "name": "Reserved 342"
+      },
+      "p350": {
+        "name": "HP2 air inlet temperature (Ta)"
+      },
+      "p352": {
+        "name": "HP2 evaporator refrigerant temperature (Tp)"
+      },
+      "p354": {
+        "name": "HP2 compressor discharge temperature (Td)"
+      },
+      "p356": {
+        "name": "HP2 compressor suction temperature (Ts)"
+      },
+      "p358": {
+        "name": "HP2 air inlet sensor status (Ta)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p360": {
+        "name": "HP2 evaporator sensor status (Tp)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p362": {
+        "name": "HP2 discharge sensor status (Td)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p364": {
+        "name": "HP2 suction sensor status (Ts)",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p366": {
+        "name": "HP2 expansion valve EV2 opening"
+      },
+      "p368": {
+        "name": "HP2 compressor current"
+      },
+      "p370": {
+        "name": "HP2 supply voltage"
+      },
+      "p372": {
+        "name": "HP2 compressor frequency"
+      },
+      "p374": {
+        "name": "HP2 evaporating pressure sensor status",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p376": {
+        "name": "HP2 evaporating pressure (LP)"
+      },
+      "p378": {
+        "name": "HP2 condensing pressure sensor status",
+        "state": {
+          "uncertain": "Uncertain",
+          "ok": "OK",
+          "failure": "Failure"
+        }
+      },
+      "p380": {
+        "name": "HP2 condensing pressure (HP)"
+      },
+      "p392": {
+        "name": "Reserved 392"
+      },
+      "p399": {
+        "name": "HP2 compressor control delta"
+      },
+      "p400": {
+        "name": "Condenser pump gear for heating (auto)"
+      },
+      "p401": {
+        "name": "Condenser pump gear for hot water (auto)"
+      },
+      "p402": {
+        "name": "Evaporator protection range (auto)"
+      },
+      "p403": {
+        "name": "Compressor control range for heating (auto)"
+      },
+      "p404": {
+        "name": "Automatic heating block flag"
+      },
+      "p406": {
+        "name": "Automatic heating average"
+      },
+      "p408": {
+        "name": "Hot water set temperature"
+      },
+      "p410": {
+        "name": "Set water temperature, circuit 1"
+      },
+      "p412": {
+        "name": "Set water temperature, circuit 2"
+      },
+      "p426": {
+        "name": "MG426 alarms 4"
+      },
+      "p435": {
+        "name": "Register 435"
+      },
+      "p436": {
+        "name": "Defrost condition (bits)"
+      },
+      "p437": {
+        "name": "Register 437"
+      },
+      "p438": {
+        "name": "Register 438"
+      },
+      "p439": {
+        "name": "Register 439"
+      },
+      "p440": {
+        "name": "Register 440"
+      },
+      "p441": {
+        "name": "Register 441"
+      },
+      "p442": {
+        "name": "Register 442"
+      },
+      "p443": {
+        "name": "Register 443"
+      },
+      "p444": {
+        "name": "Register 444"
+      },
+      "p445": {
+        "name": "Register 445"
+      },
+      "p446": {
+        "name": "Register 446"
+      },
+      "p447": {
+        "name": "Register 447"
+      },
+      "p448": {
+        "name": "Program version"
+      },
+      "p450": {
+        "name": "Difference T6−T3"
+      },
+      "p452": {
+        "name": "Maximum difference T6−T3 in this cycle"
+      },
+      "p454": {
+        "name": "Register 454"
+      },
+      "p456": {
+        "name": "SG Ready state"
+      },
+      "p460": {
+        "name": "Calculated compressor gear"
+      },
+      "p466": {
+        "name": "Heating water temperature requested from compressor"
+      },
+      "p468": {
+        "name": "Set water temperature, circuit 3"
+      },
+      "p470": {
+        "name": "Silent mode (state)"
+      },
+      "p472": {
+        "name": "Heat pump mode (written)"
+      },
+      "p474": {
+        "name": "Register 474"
+      },
+      "p476": {
+        "name": "Heat pump mode (read)"
+      },
+      "p478": {
+        "name": "Register 478"
+      },
+      "p480": {
+        "name": "Register 480"
+      },
+      "p482": {
+        "name": "Software version (day, month)"
+      },
+      "p484": {
+        "name": "HP1 outdoor unit software version"
+      },
+      "p486": {
+        "name": "HP2 outdoor unit software version"
+      },
+      "p488": {
+        "name": "Defrost condition"
+      },
+      "p998": {
+        "name": "Settings write status",
+        "state": {
+          "writing_clock": "Writing date and time",
+          "clock_error": "Date and time write error",
+          "writing_settings": "Writing settings",
+          "settings_error": "Settings write error"
+        }
+      },
+      "p1002": {
+        "name": "Installation configuration",
+        "state": {
+          "configuration_1": "Configuration 1",
+          "configuration_2": "Configuration 2",
+          "configuration_3": "Configuration 3",
+          "configuration_4": "Configuration 4",
+          "configuration_5": "Configuration 5",
+          "configuration_6": "Configuration 6",
+          "configuration_7": "Configuration 7",
+          "configuration_8": "Configuration 8",
+          "configuration_9": "Configuration 9"
+        }
+      },
+      "p1004": {
+        "name": "Heat pump operating mode",
+        "state": {
+          "hot_water": "Hot water",
+          "heating": "Heating",
+          "hot_water_heating": "Hot water and heating"
+        }
+      },
+      "p1006": {
+        "name": "Compressor delay before lowering gear (heating)"
+      },
+      "p1008": {
+        "name": "Second compressor start delay"
+      },
+      "p1010": {
+        "name": "Evaporator protection: delay before raising delta"
+      },
+      "p1012": {
+        "name": "Hot water hysteresis"
+      },
+      "p1014": {
+        "name": "Compressor gear control delta (hot water)"
+      },
+      "p1016": {
+        "name": "Defrost: time of difference T14−Tp (condition 7)"
+      },
+      "p1018": {
+        "name": "Defrost: difference T14−Tp at T14 = 10 °C (condition 6)"
+      },
+      "p1020": {
+        "name": "Outdoor temperature to stop hot water heating"
+      },
+      "p1022": {
+        "name": "Heating hysteresis"
+      },
+      "p1024": {
+        "name": "Defrost: COP drop (condition 5)"
+      },
+      "p1026": {
+        "name": "Compressor: margin above demand (heating)"
+      },
+      "p1028": {
+        "name": "Outdoor sensor correction (T14)"
+      },
+      "p1030": {
+        "name": "Heating installation mode",
+        "state": {
+          "heating": "Heating",
+          "cooling": "Cooling"
+        }
+      },
+      "p1032": {
+        "name": "Outdoor temperature to stop heating"
+      },
+      "p1034": {
+        "name": "Condenser pump: delta to raise gear (heating)"
+      },
+      "p1036": {
+        "name": "Condenser pump minimum speed"
+      },
+      "p1038": {
+        "name": "Condenser pump maximum speed"
+      },
+      "p1040": {
+        "name": "Condenser pump: delta to raise gear (hot water)"
+      },
+      "p1042": {
+        "name": "Condenser pump: delay before raising gear"
+      },
+      "p1044": {
+        "name": "Heat pump type (code)"
+      },
+      "p1048": {
+        "name": "Defrost: difference T14−Tp (condition 7)"
+      },
+      "p1050": {
+        "name": "Heat pump type",
+        "state": {
+          "10_kw": "10 kW",
+          "13_kw": "13 kW",
+          "geo": "GEO"
+        }
+      },
+      "p1054": {
+        "name": "Compressor delay before raising gear (heating)"
+      },
+      "p1056": {
+        "name": "Compressor gear setting"
+      },
+      "p1060": {
+        "name": "Cooling hysteresis"
+      },
+      "p1062": {
+        "name": "Condenser pump start temperature (monoblock protection)"
+      },
+      "p1064": {
+        "name": "Hot water: block time after compressor slow-down"
+      },
+      "p1066": {
+        "name": "Hot water: block time after compressor speed-up"
+      },
+      "p1068": {
+        "name": "Condenser pump P1 minimum gear"
+      },
+      "p1070": {
+        "name": "Hot water set temperature, comfort"
+      },
+      "p1072": {
+        "name": "Hot water set temperature, eco"
+      },
+      "p1076": {
+        "name": "Circulation pump minimum start temperature"
+      },
+      "p1078": {
+        "name": "Circulation pump mode",
+        "state": {
+          "continuous": "Continuous",
+          "intermittent": "Intermittent",
+          "comfort": "Comfort"
+        }
+      },
+      "p1080": {
+        "name": "Circulation pump run time (intermittent)"
+      },
+      "p1082": {
+        "name": "Circulation pump pause (intermittent)"
+      },
+      "p1110": {
+        "name": "Anti-legionella term 1 start day"
+      },
+      "p1112": {
+        "name": "Anti-legionella term 1 start hour"
+      },
+      "p1116": {
+        "name": "Anti-legionella term 2 start day"
+      },
+      "p1118": {
+        "name": "Anti-legionella term 2 start hour"
+      },
+      "p1122": {
+        "name": "Room measurement, circuit 2",
+        "state": {
+          "sensor": "Temperature sensor (NTC5K)",
+          "thermostat_open_heats": "Thermostat: open = heating, closed = cooling",
+          "thermostat_closed_heats": "Thermostat: closed = heating, open = cooling",
+          "thermostat_open_both": "Thermostat: open = heating or cooling",
+          "thermostat_closed_both": "Thermostat: closed = heating or cooling"
+        }
+      },
+      "p1124": {
+        "name": "Room measurement, circuit 3",
+        "state": {
+          "sensor": "Temperature sensor (NTC5K)",
+          "thermostat_open_heats": "Thermostat: open = heating, closed = cooling",
+          "thermostat_closed_heats": "Thermostat: closed = heating, open = cooling",
+          "thermostat_open_both": "Thermostat: open = heating or cooling",
+          "thermostat_closed_both": "Thermostat: closed = heating or cooling"
+        }
+      },
+      "p1126": {
+        "name": "Sensor T8 calibration"
+      },
+      "p1128": {
+        "name": "Sensor T12 calibration"
+      },
+      "p1130": {
+        "name": "Sensor T13 calibration"
+      },
+      "p1132": {
+        "name": "Outdoor temperature sensor",
+        "state": {
+          "t14": "Sensor T14",
+          "ta": "Sensor Ta (outdoor unit)"
+        }
+      },
+      "p1134": {
+        "name": "Silent mode (schedule setting)"
+      },
+      "p1140": {
+        "name": "PV storage"
+      },
+      "p1142": {
+        "name": "SG Ready storage"
+      },
+      "p1144": {
+        "name": "Fast heating and hot water switching"
+      },
+      "p1146": {
+        "name": "Register 1146 (free)"
+      },
+      "p1148": {
+        "name": "Register 1148 (free)"
+      },
+      "p1150": {
+        "name": "Compressor start gear (hot water)"
+      },
+      "p1152": {
+        "name": "Compressor start gear (heating)"
+      },
+      "p1154": {
+        "name": "Defrost: COP drop time"
+      },
+      "p1158": {
+        "name": "Eco buffer"
+      },
+      "p1162": {
+        "name": "Mixing valve (configuration)"
+      },
+      "p1164": {
+        "name": "PV cooperation (configuration)"
+      },
+      "p1166": {
+        "name": "Heating water correction in comfort mode"
+      },
+      "p1168": {
+        "name": "Condenser circulation pump 1 gear"
+      },
+      "p1170": {
+        "name": "Heating control",
+        "state": {
+          "manual": "Manual",
+          "curve": "Heating curve"
+        }
+      },
+      "p1176": {
+        "name": "Room temperature, circuit 1, comfort"
+      },
+      "p1178": {
+        "name": "Room temperature, circuit 1, eco"
+      },
+      "p1180": {
+        "name": "Room temperature for cooling, circuit 1, comfort"
+      },
+      "p1182": {
+        "name": "Room temperature for cooling, circuit 1, eco"
+      },
+      "p1184": {
+        "name": "Room temperature hysteresis"
+      },
+      "p1186": {
+        "name": "Set water temperature, circuit 1, comfort"
+      },
+      "p1188": {
+        "name": "Set water temperature, circuit 1, eco"
+      },
+      "p1190": {
+        "name": "Buffer margin, circuit 1"
+      },
+      "p1192": {
+        "name": "Heating curve, circuit 1"
+      },
+      "p1194": {
+        "name": "Mixing valve run time"
+      },
+      "p1196": {
+        "name": "Mixing valve pause"
+      },
+      "p1222": {
+        "name": "Curve correction, circuit 1"
+      },
+      "p1224": {
+        "name": "Pump mode, circuit 1"
+      },
+      "p1226": {
+        "name": "Comfort 2 run time, circuit 1"
+      },
+      "p1228": {
+        "name": "Comfort 2 pause, circuit 1"
+      },
+      "p1230": {
+        "name": "Comfort 3 minimum return temperature, circuit 1"
+      },
+      "p1232": {
+        "name": "Comfort 3 supply temperature"
+      },
+      "p1234": {
+        "name": "Minimum supply temperature from curve, circuit 1"
+      },
+      "p1236": {
+        "name": "Maximum supply temperature from curve, circuit 1"
+      },
+      "p1240": {
+        "name": "Chilled water temperature for cooling"
+      },
+      "p1242": {
+        "name": "Time to change compressor delta"
+      },
+      "p1244": {
+        "name": "Margin to change compressor delta"
+      },
+      "p1258": {
+        "name": "Heat storage water temperature (T2)"
+      },
+      "p1260": {
+        "name": "Heater run time during heat storage"
+      },
+      "p1262": {
+        "name": "Maximum compressor gear for PV and heat storage"
+      },
+      "p1264": {
+        "name": "Register 1264 (unknown)"
+      },
+      "p1266": {
+        "name": "Room temperature for cooling, circuit 2, eco"
+      },
+      "p1268": {
+        "name": "Room temperature for cooling, circuit 3, eco"
+      },
+      "p1272": {
+        "name": "Operating envelope point D, T6"
+      },
+      "p1274": {
+        "name": "Room temperature, circuit 2, comfort"
+      },
+      "p1276": {
+        "name": "Room temperature, circuit 2, eco"
+      },
+      "p1278": {
+        "name": "Building temperature hysteresis"
+      },
+      "p1280": {
+        "name": "Set water temperature, circuit 2, comfort"
+      },
+      "p1282": {
+        "name": "Set water temperature, circuit 2, eco"
+      },
+      "p1284": {
+        "name": "Buffer margin, circuit 2"
+      },
+      "p1286": {
+        "name": "Heating curve, circuit 2"
+      },
+      "p1312": {
+        "name": "Curve correction, circuit 2"
+      },
+      "p1314": {
+        "name": "Pump mode, circuit 2"
+      },
+      "p1316": {
+        "name": "Comfort 2 run time, circuit 2"
+      },
+      "p1318": {
+        "name": "Comfort 2 pause, circuit 2"
+      },
+      "p1320": {
+        "name": "Comfort 3 minimum return temperature, circuit 2"
+      },
+      "p1322": {
+        "name": "Minimum supply temperature from curve, circuit 2"
+      },
+      "p1324": {
+        "name": "Maximum supply temperature from curve, circuit 2"
+      },
+      "p1326": {
+        "name": "Circuit 2 (configuration)"
+      },
+      "p1328": {
+        "name": "Circuit 3 (configuration)"
+      },
+      "p1332": {
+        "name": "Room temperature, circuit 3, comfort"
+      },
+      "p1334": {
+        "name": "Room temperature, circuit 3, eco"
+      },
+      "p1336": {
+        "name": "Evaporator protection deltaTo"
+      },
+      "p1338": {
+        "name": "Evaporator protection Ho"
+      },
+      "p1340": {
+        "name": "Evaporator protection timer"
+      },
+      "p1342": {
+        "name": "Evaporator protection Zo"
+      },
+      "p1344": {
+        "name": "Evaporator protection Two"
+      },
+      "p1346": {
+        "name": "Evaporator protection TpZo"
+      },
+      "p1348": {
+        "name": "Evaporator protection HpZo"
+      },
+      "p1350": {
+        "name": "Operating envelope point A, outdoor temperature"
+      },
+      "p1352": {
+        "name": "Operating envelope point A, T6"
+      },
+      "p1354": {
+        "name": "Operating envelope point B, outdoor temperature"
+      },
+      "p1356": {
+        "name": "Operating envelope point B, T6"
+      },
+      "p1358": {
+        "name": "Operating envelope point C, outdoor temperature"
+      },
+      "p1360": {
+        "name": "Operating envelope point C, T6"
+      },
+      "p1362": {
+        "name": "Operating envelope point D, outdoor temperature"
+      },
+      "p1366": {
+        "name": "Automatic heating temperature"
+      },
+      "p1368": {
+        "name": "Automatic heating half hysteresis"
+      },
+      "p1376": {
+        "name": "Hot water boiler temperature rise timer"
+      },
+      "p1378": {
+        "name": "Maximum outdoor temperature to start hot water boiler"
+      },
+      "p1380": {
+        "name": "Reserved 1380"
+      },
+      "p1402": {
+        "name": "Outdoor temperature (T14) below which the heat pump program works"
+      },
+      "p1404": {
+        "name": "Register 1404 (free)"
+      },
+      "p1406": {
+        "name": "Register 1406 (free)"
+      },
+      "p1408": {
+        "name": "Compressor stop margin Tn (heating, schemes 8 and 6)"
+      },
+      "p1412": {
+        "name": "Heating boiler temperature rise timer"
+      },
+      "p1414": {
+        "name": "Maximum outdoor temperature to start heating boiler"
+      },
+      "p1416": {
+        "name": "Defrost condition 2 temperature Tp"
+      },
+      "p1418": {
+        "name": "Register 1418 (free)"
+      },
+      "p1420": {
+        "name": "Register 1420 (free)"
+      },
+      "p1422": {
+        "name": "Heating pumps start temperature"
+      },
+      "p1450": {
+        "name": "Room measurement, circuit 1",
+        "state": {
+          "sensor": "Temperature sensor (NTC5K)",
+          "thermostat_open_heats": "Thermostat: open = heating, closed = cooling",
+          "thermostat_closed_heats": "Thermostat: closed = heating, open = cooling",
+          "thermostat_open_both": "Thermostat: open = heating or cooling",
+          "thermostat_closed_both": "Thermostat: closed = heating or cooling"
+        }
+      },
+      "controller_clock": {
+        "name": "Controller time"
+      },
+      "operating_state": {
+        "name": "Operating state",
+        "state": {
+          "ready": "Ready",
+          "heating": "Heating",
+          "hot_water": "Hot water heating",
+          "off": "Heat pump off"
+        }
+      }
     }
   },
   "exceptions": {

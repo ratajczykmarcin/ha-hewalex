@@ -1,0 +1,203 @@
+"""Tests of the entities built from the catalog / testy encji zbudowanych z katalogu."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.hewalex.catalog import BINARY, BITS, SCHEDULES, SENSOR, SPECS
+from custom_components.hewalex.const import CONF_T15_CONTACT, CONF_TIMEOUT, DOMAIN
+from custom_components.hewalex.geco import build_frame
+
+SERIAL = "1234567"
+
+
+def _response(start: int, data: bytes) -> bytes:
+    return build_frame(
+        dst_phys=1, src_phys=4, dst_log=1, src_log=2, function=0x50,
+        start=start, count=len(data), data=data,
+    )  # fmt: skip
+
+
+def _u32(*values: int) -> bytes:
+    return b"".join(value.to_bytes(4, "little") for value in values)
+
+
+def _entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
+    entity_id = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{SERIAL}_{key}")
+    assert entity_id is not None, key
+    return entity_id
+
+
+def _state(hass: HomeAssistant, platform: str, key: str):
+    return hass.states.get(_entity_id(hass, platform, key))
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+def _expected_entities(t15_contact: bool = False) -> dict[str, bool]:
+    """unique_id suffix -> enabled by default / sufiks unique_id -> domyślnie włączona."""
+    expected = {
+        "operating_state": True, "controller_clock": False, "connection": True, "alarm": True,
+        "p152_thermostat": True, "p154_thermostat": False,
+    }  # fmt: skip
+    for spec in SPECS.values():
+        if spec.platform in (SENSOR, BINARY) and not (spec.address == 158 and t15_contact):
+            expected[spec.key] = spec.enabled
+    for address, group in BITS.items():
+        for number, bit in enumerate(group.bits):
+            expected[f"p{address}_{number}"] = bit.enabled
+    for schedule in SCHEDULES:
+        expected[schedule.key] = schedule.enabled
+    if t15_contact:
+        expected["p158_contact"] = True
+    return expected
+
+
+async def test_entities_and_default_enabled(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await _setup(hass, entry)
+    entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    found = {e.unique_id.removeprefix(f"{SERIAL}_"): e.disabled_by is None for e in entries}
+    assert found == _expected_entities()
+    assert sum(found.values()) > 50  # parity with the old system / parytet ze starym systemem
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_values_from_capture(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    port: int,
+    send_capture,
+    all_entities_enabled: None,
+) -> None:
+    await _setup(hass, entry)
+    await send_capture(port, entry.runtime_data.listener)
+
+    assert _state(hass, "sensor", "p128").state == "normal"
+    operating = _state(hass, "sensor", "operating_state")
+    assert operating.state == "heating"
+    assert operating.attributes["flags"] == ["Heating"]
+    clock = dt_util.parse_datetime(_state(hass, "sensor", "controller_clock").state)
+    local = dt_util.get_default_time_zone()
+    assert clock == datetime(2026, 12, 9, 21, 47, 33, tzinfo=local)
+    assert _state(hass, "sensor", "p1450").state == "thermostat_closed_heats"
+
+    # T12 is a thermostat (p1450 = 2): contact closed = heating demand
+    # T12 to termostat (p1450 = 2): zwarty styk = żądanie grzania
+    assert _state(hass, "sensor", "p152").state == STATE_UNAVAILABLE
+    assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
+    # T13 is a temperature sensor (p1122 = 0) / T13 to czujnik temperatury
+    assert float(_state(hass, "sensor", "p154").state) == 21.2
+    assert _state(hass, "binary_sensor", "p154_thermostat").state == STATE_UNAVAILABLE
+
+    # Outputs p208 = 37 = bits 0, 2, 5 / wyjścia p208 = 37 = bity 0, 2, 5
+    states = [_state(hass, "binary_sensor", f"p208_{bit}").state for bit in range(6)]
+    assert states == [STATE_ON, STATE_OFF, STATE_ON, STATE_OFF, STATE_OFF, STATE_ON]
+    assert _state(hass, "binary_sensor", "p433").state == STATE_OFF
+    alarm = _state(hass, "binary_sensor", "alarm")
+    assert alarm.state == STATE_OFF
+    assert alarm.attributes["active"] == []
+    storage = _state(hass, "binary_sensor", "schedule_heat_storage")
+    assert storage.state == STATE_OFF
+    assert storage.attributes == {
+        **storage.attributes, "monday_friday": [], "saturday": [], "sunday": [],
+    }  # fmt: skip
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_thermostat_open_heats(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(152, (1300).to_bytes(2, "little", signed=True)))
+    listener.feed(_response(1450, (1).to_bytes(2, "little")))  # open = heating
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_OFF
+    listener.feed(_response(152, (-500).to_bytes(2, "little", signed=True)))
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_schedule_follows_controller_clock(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    # Heat storage: Mon-Fri off, Saturday 14:00-15:00, Sunday 00:00-01:00
+    # Magazyn ciepła: Pn-Pt wyłączony, sobota 14:00-15:00, niedziela 00:00-01:00
+    listener.feed(_response(1246, _u32(0, 1 << 14, 1)))
+    listener.feed(_response(120, bytes([26, 12, 12, 5, 14, 5, 0, 0])))  # Saturday 14:05
+    await hass.async_block_till_done()
+    storage = _state(hass, "binary_sensor", "schedule_heat_storage")
+    assert storage.state == STATE_ON
+    assert storage.attributes["saturday"] == [14]
+    assert storage.attributes["sunday"] == [0]
+    listener.feed(_response(120, bytes([26, 12, 14, 0, 14, 5, 0, 0])))  # Monday 14:05
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "schedule_heat_storage").state == STATE_OFF
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_alarm_lists_active_bits(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(418, _u32(1 << 9)))  # bootloader bit is not an alarm
+    await hass.async_block_till_done()
+    assert _state(hass, "binary_sensor", "alarm").state == STATE_OFF
+    listener.feed(_response(418, _u32(1 | 1 << 9)))
+    await hass.async_block_till_done()
+    alarm = _state(hass, "binary_sensor", "alarm")
+    assert alarm.state == STATE_ON
+    assert alarm.attributes["active"] == ["[S01] Hot water sensor failure (T1)"]
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_t15_contact_option(hass: HomeAssistant, port: int, send_capture) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port},
+        options={CONF_TIMEOUT: 5, CONF_T15_CONTACT: True},
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    registry = er.async_get(hass)
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_p158") is None
+    await send_capture(port, entry.runtime_data.listener)
+    assert _state(hass, "binary_sensor", "p158_contact").state == STATE_ON  # 130.0 = closed
+
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_TIMEOUT: 5, CONF_T15_CONTACT: False}
+    )
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{SERIAL}_p158_contact") is None
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_p158") is not None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_reload_reuses_the_port(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # The old socket must be closed before the new one binds (options change reloads)
+    # Stare gniazdo musi się zamknąć, zanim nowe zajmie port (zmiana opcji przeładowuje)
+    await _setup(hass, entry)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_stale_entities_removed(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_dhw_temperature", config_entry=entry
+    )  # a key from version 0.1.0 / klucz z wersji 0.1.0
+    await _setup(hass, entry)
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_dhw_temperature") is None
+    await hass.config_entries.async_unload(entry.entry_id)

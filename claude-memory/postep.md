@@ -2,11 +2,13 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **KONIEC DNIA 2026-12-10. Przy następnej sesji: etap 4 (wszystkie encje, PL i EN) → wydanie v0.2.0.**
-  Zacząć od potwierdzenia z użytkownikiem projektu encji (plan.md, „Etap 4: projekt encji”; zaproponowany
-  2026-12-10, użytkownik odpisał „to będzie etap kolejny”, ale projektu wprost nie zatwierdził).
-  Etap 4 to długa praca: robić krokami, po każdym aktualizować ten plik.
-- **Stan na koniec dnia:** etapy 0–3 zakończone. **v0.1.0 wydana** (tag + wydanie utworzone ręcznie przez
+- **KONIEC DNIA 2026-12-12. Etap 4 zakończony, v0.2.0 wypchnięta (commit „Release v0.2.0” + tag
+  `v0.2.0`).** Przy następnej sesji: zapytać, czy użytkownik utworzył wydanie v0.2.0 na GitHubie (tekst:
+  `tools/release.py --notes 0.2.0`), i sprawdzić z nim na RPi: powiadomienie o aktualizacji (Ustawienia →
+  Aktualizacje), ok. 57 włączonych encji, nazwa „Hewalex (custom integration)”, termostat T12, opcja T15;
+  dane: replay (polecenie w „Test na RPi”) albo dodatkowy `udp out` w Node-RED na RPi. Potem: decyzja o
+  etapie 5 (jakość, migracja produkcji z Node-RED/MQTT) i etapie 6 (zapis nastaw, osobna analiza kolizji).
+- **Stan 2026-12-10:** etapy 0–3 zakończone. **v0.1.0 wydana** (tag + wydanie utworzone ręcznie przez
   użytkownika na GitHubie), zainstalowana na RPi z HACS: ikona widoczna, 9 encji (8 sensorów + Połączenie).
   96 testów zielonych, ruff czysty. Replay na RPi zatrzymany; jutro uruchomić ponownie poleceniem
   z sekcji „Test na RPi” niżej. Notatki z końca dnia zacommitowane i wypchnięte za zgodą użytkownika.
@@ -244,3 +246,40 @@
 - Najdłuższa ramka w nagraniach: 80 B (najdłuższy datagram 94 B); poprawione w README i listener.py.
 - Komunikat no_frames wskazuje też Protocol None. CHANGELOG [Unreleased] uzupełniony. Zacommitowane i wypchnięte
   za zgodą użytkownika; **nowa nazwa trafi do użytkowników z wydaniem v0.2.0** (decyzja użytkownika).
+- **Etap 4 rozpoczęty (zgoda użytkownika 2026-12-12).** Ustalenia: T12 i T13 jako termostat wykrywane
+  automatycznie z p1450 / p1122 (gdy ≠ 0: sensor temperatury niedostępny, czujnik dwustanowy „termostat”
+  dostępny; grzanie przy zwarciu dla 2 i 4, przy rozwarciu dla 1 i 3); T15 jako styk: opcja w ustawieniach
+  integracji (domyślnie temperatura; on = zwarcie, jak w Node-RED). Flagi PV p432, magazyn p433, CWU p1160,
+  goście p464: on gdy > 0 (jak w YAML). Stan algorytmu p196: sensor enum „stan pracy” (priorytet: CWU, CO,
+  PC wyłączona, gotowość) + atrybut z aktywnymi flagami + czujniki bitów. Programy godzinowe: 11 grup
+  (10 × Pn-Pt/So/Nd + tryb cichy 1136). Zegar p120–p127: jeden sensor timestamp.
+- **Etap 4, kroki 4.1–4.3 zrobione (niezacommitowane):** `catalog.py` (Spec dla 354 rejestrów: 269 sensor,
+  32 binary, 53 hidden; STATE_SETS z kluczami stanów EN; BITS 149 bitów w 13 rejestrach; SCHEDULES 11 grup;
+  ROOM_INPUTS {152: 1450, 154: 1122}; EXTRA; `translations(lang)`), `tools/gen_translations.py` (sekcja
+  `entity` w en/pl.json; `--check`), `entity.py` (watch/required), `sensor.py` (liczbowe z klasą z jednostki,
+  enum, stan pracy, czas sterownika), `binary_sensor.py` (połączenie, flagi >0, bity, Alarm zbiorczy,
+  programy „aktywny teraz” wg zegara p123/p124, termostaty T12/T13, styk T15), opcja `t15_contact`,
+  usuwanie nieaktualnych encji z rejestru (`coordinator.unique_ids`). Klucze tłumaczeń: `p{adres}`,
+  bity `p{adres}_{bit}`. Ruff: wyjątki E501/RUF001 dla catalog.py. 96 testów zielonych.
+  Dalej: 4.4 testy nowych encji, README/CHANGELOG, potem RPi i wydanie v0.2.0.
+- **Etap 4, krok 4.4 zrobiony:** testy `tests/test_catalog.py` (katalog = mapa rejestrów, stany, bity,
+  programy, unikalne nazwy, te same klucze EN/PL, tłumaczenia aktualne) i `tests/ha/test_entities.py`
+  (lista encji i domyślne włączenie = katalog; wartości z nagrania: p128 normal, stan pracy heating, zegar,
+  termostat T12 on przy p1450 = 2, T13 21,2 °C, bity p208, alarm, program magazynu; tryb „rozwarcie
+  grzanie”; program wg zegara; alarm z listą; opcja T15 z usunięciem starej encji; przeładowanie;
+  sprzątanie encji z 0.1.0). Fixture `all_entities_enabled` (patch Entity.entity_registry_enabled_default).
+  **468 testów zielonych.**
+- Znalezione i naprawione w etapie 4: (1) **p123 dzień tygodnia: 0 = poniedziałek** (nie niedziela);
+  (2) **przeładowanie wpisu kończyło się SETUP_RETRY „adres zajęty”**, bo gniazdo zamyka się w kolejnym
+  obiegu pętli → `GecoListener.async_stop()` czeka na `connection_lost`; używane w `async_unload_entry`
+  i w config flow.
+- README (sekcja Entities / Encje) i CHANGELOG uzupełnione. **Wydanie v0.2.0: `tools/release.py 0.2.0`,
+  commit „Release v0.2.0” i tag `v0.2.0` wypchnięte za zgodą użytkownika (2026-12-12); wydanie na GitHubie
+  tworzy użytkownik ręcznie.** Następnie: test aktualizacji (Ustawienia → Aktualizacje) i encji na RPi
+  (replay: polecenie w sekcji „Test na RPi”; sprawdzić termostat T12, opcję T15, liczbę encji).
+- **Uwaga do wydania v0.2.0:** commit `651e99c` (tag `v0.2.0`, wypchnięty) ma przez pomyłkę opis poprzedniego
+  commita („Unofficial-project notice, …”), bo zapis nowego commit-msg.txt się nie udał (plik zmieniony od
+  odczytu), a commit poszedł bez sprawdzenia. **Naprawione za zgodą użytkownika:** amend z opisem
+  „Release v0.2.0” + force-push `main` i tagu `v0.2.0` (2026-12-12). Na przyszłość: przed `git commit -F`
+  sprawdzić, że plik opisu został zapisany (i czytać go przed nadpisaniem).
+- Koniec dnia 2026-12-12: notatki w commicie wydania.

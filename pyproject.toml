@@ -11,12 +11,13 @@ extend-exclude = ["claude-memory"]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["geco", "capture", "replay"]
+known-first-party = ["geco", "capture", "gen_translations", "release", "replay"]
 
 [tool.ruff.lint.per-file-ignores]
 # Data table: one register per line, names as written by the manufacturer
 # Tabela danych: jeden rejestr w linii, nazwy w pisowni producenta
 "custom_components/hewalex/geco/registers.py" = ["E501", "RUF001"]
+"custom_components/hewalex/catalog.py" = ["E501", "RUF001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

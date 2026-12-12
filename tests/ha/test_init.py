@@ -19,9 +19,10 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.hewalex.const import DOMAIN
 from custom_components.hewalex.diagnostics import async_get_config_entry_diagnostics
 from custom_components.hewalex.geco import FrameParser, RegisterStore, build_frame
-from custom_components.hewalex.sensor import SENSORS
 
 SERIAL = "1234567"
+# Numeric sensors enabled by default / sensory liczbowe domyślnie włączone
+NUMERIC = (130, 132, 156, 300, 200, 322, 318, 320)
 
 
 def _entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
@@ -76,7 +77,7 @@ async def test_entities_before_and_after_data(
 ) -> None:
     await _setup(hass, entry)
     connection = _entity_id(hass, "binary_sensor", "connection")
-    sensors = {d.address: _entity_id(hass, "sensor", f"p{d.address}") for d in SENSORS}
+    sensors = {address: _entity_id(hass, "sensor", f"p{address}") for address in NUMERIC}
     assert hass.states.get(connection).state == STATE_OFF
     assert all(hass.states.get(e).state == STATE_UNAVAILABLE for e in sensors.values())
 

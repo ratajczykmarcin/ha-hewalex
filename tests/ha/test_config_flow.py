@@ -13,7 +13,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hewalex.const import CONF_SOURCE_HOST, CONF_TIMEOUT, DOMAIN
+from custom_components.hewalex.const import (
+    CONF_SOURCE_HOST,
+    CONF_T15_CONTACT,
+    CONF_TIMEOUT,
+    DOMAIN,
+)
 from replay import replay
 
 SERIAL = "1234567"
@@ -64,7 +69,7 @@ async def test_flow_success(hass: HomeAssistant, port: int, records: list) -> No
     assert result["title"] == "Hewalex PCCO"
     assert result["result"].unique_id == SERIAL
     assert result["data"] == {CONF_PORT: port, CONF_SOURCE_HOST: "127.0.0.1"}
-    assert result["options"] == {CONF_TIMEOUT: 5}
+    assert result["options"] == {CONF_TIMEOUT: 5, CONF_T15_CONTACT: False}
     assert _port_free(port)  # the flow stopped listening / flow przestał słuchać
 
 
@@ -154,7 +159,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_TIMEOUT: 10}
+        result["flow_id"], {CONF_TIMEOUT: 10, CONF_T15_CONTACT: True}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_TIMEOUT: 10}
+    assert entry.options == {CONF_TIMEOUT: 10, CONF_T15_CONTACT: True}

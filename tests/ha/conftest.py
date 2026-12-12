@@ -6,6 +6,7 @@ import asyncio
 import socket
 from collections.abc import Awaitable, Callable, Generator
 from pathlib import Path
+from unittest.mock import PropertyMock, patch
 
 import pytest
 from homeassistant.const import CONF_PORT
@@ -27,6 +28,20 @@ SERIAL = "1234567"  # anonymized in the fixture / zanonimizowany w danych testow
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> Generator[None]:
     yield
+
+
+@pytest.fixture
+def all_entities_enabled() -> Generator[None]:
+    """Create every entity enabled, also those disabled by default.
+
+    Tworzy wszystkie encje jako włączone, także domyślnie wyłączone.
+    """
+    with patch(
+        "homeassistant.helpers.entity.Entity.entity_registry_enabled_default",
+        new_callable=PropertyMock,
+        return_value=True,
+    ):
+        yield
 
 
 @pytest.fixture(scope="session")

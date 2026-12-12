@@ -187,3 +187,23 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
   Przed ewentualnym użyciem trzeba sprawdzić licencję.
 - Domoticz-Hewalex (mvdklip).
 - Brak gotowej integracji HACS dla PCCO.
+
+## Wejścia T12 i T15 jako styki (2026-12-12, od użytkownika)
+
+- Tryb wejścia T12 ustawia się w sterowniku: w portalu ekontrol `reg_2882` (select): 0 = czujnik temperatury,
+  1 = termostat – rozwarcie grzanie, 2 = termostat – zwarcie grzanie. U użytkownika: **2**.
+- Rejestru 2882 nie ma w liście parametrów ekontrol 2026 ani w nagraniach: ekontrol w zwykłym cyklu go nie czyta
+  (czyta tylko 14 bloków 100–1452), więc **trybu nie znamy z magistrali** → wybór w opcjach integracji.
+- Gdy wejście jest stykiem, rejestr temperatury pokazuje stan styku: −50,0 (surowe −500) = rozwarcie,
+  130,0 (1300) = zwarcie; status (p184 dla T12, p190 dla T15): 3 = „za niska temperatura lub rozwarcie”,
+  2 = „za wysoka temperatura lub zwarcie”. Obecny system (Node-RED/YAML): −50 → off, inaczej on (T12 i T15).
+- T15 u użytkownika: czujnik przepływu S15 (styk). Rejestru trybu dla T15 nie znamy.
+- **p1450 „Pomiar temperatury pokojowej” (CO1, czyli wejście T12) = tryb wejścia T12**, czytany przez ekontrol
+  w bloku 1416 co ok. 57 s. U użytkownika p1450 = 2, tak jak `reg_2882` w portalu (mocna poszlaka, że to ten
+  sam parametr; nie potwierdzone zmianą ustawienia). Opcje (lista 2026): 0 analogowy NTC5K, 1 cyfrowy termostat
+  (= „termostat – rozwarcie grzanie”), 2 cyfrowy odwrócony (= „termostat – zwarcie grzanie”), 3 termostat
+  roz. grzanie/chłodzenie, 4 termostat zw. grzanie/chłodzenie. Analogicznie p1122 (CO2, T13) i p1124 (CO3),
+  u użytkownika 0. Dla T15 rejestru trybu brak → opcja w integracji.
+- **Dzień tygodnia p123: 0 = poniedziałek … 6 = niedziela** (sprawdzone 2026-12-12 na nagraniach: środa
+  2026-12-09 → 2, czwartek 2026-12-10 → 3). Lista producenta (0 = niedziela) jest błędna; poprawione
+  w registers.py. Ważne dla programów godzinowych (Pn-Pt / So / Nd).

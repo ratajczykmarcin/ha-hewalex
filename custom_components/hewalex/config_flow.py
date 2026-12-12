@@ -26,6 +26,7 @@ from homeassistant.core import callback
 
 from .const import (
     CONF_SOURCE_HOST,
+    CONF_T15_CONTACT,
     CONF_TIMEOUT,
     DEFAULT_PORT,
     DEFAULT_TIMEOUT,
@@ -51,6 +52,7 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Required(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): vol.All(
             vol.Coerce(int), vol.Range(min=1, max=60)
         ),
+        vol.Required(CONF_T15_CONTACT, default=False): bool,
     }
 )
 
@@ -121,7 +123,10 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         self._serial = task.result()
         if self._serial is None:
             self._errors = {"base": self._diagnose()}
-        self._stop_listener()
+        if self._listener is not None:
+            # Free the port before the entry starts listening / zwolnij port przed startem wpisu
+            await self._listener.async_stop()
+            self._listener = None
         if self._serial is None:
             return self.async_show_progress_done(next_step_id="user")
         return self.async_show_progress_done(next_step_id="finish")
@@ -133,7 +138,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(
             title=f"{MANUFACTURER} {MODEL}",
             data=self._data,
-            options={CONF_TIMEOUT: DEFAULT_TIMEOUT},
+            options={CONF_TIMEOUT: DEFAULT_TIMEOUT, CONF_T15_CONTACT: False},
         )
 
     async def _async_wait_for_serial(self) -> int | None:

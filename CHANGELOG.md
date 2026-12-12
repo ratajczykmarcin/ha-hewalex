@@ -6,6 +6,25 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- All 354 known controller registers as entities, with English and Polish names: numeric and enum
+  sensors, binary sensors for flags and every alarm, protection, output and state bit. About 60 are
+  enabled by default, the rest can be enabled in Home Assistant.
+- Operating state (ready, heating, hot water heating, heat pump off), a summary Alarm, the controller
+  time, and hourly programs that are on while the program is active by the controller's clock.
+- Room thermostats on inputs T12 and T13, detected from the controller's room measurement setting.
+- Option: input T15 is a contact (for example a flow switch S15).
+
+### Fixed
+
+- Reloading the integration (for example after changing options) could fail with "address in use",
+  because the old socket was not closed yet.
+- The controller's weekday register counts from Monday (0), not from Sunday as the manufacturer's
+  list says.
+
 ### Changed
 
 - The integration is shown as "Hewalex (custom integration)". The domain stays `hewalex`, so existing
@@ -31,5 +50,6 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ratajczykmarcin/ha-hewalex/releases/tag/v0.1.0

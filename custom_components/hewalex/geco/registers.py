@@ -131,7 +131,9 @@ PCCO_REGISTERS: tuple[Register, ...] = (
     R(120, T.U8, 'Zegar - rok (od 2000)', writable=True),
     R(121, T.U8, 'Zegar - miesiąc', writable=True),
     R(122, T.U8, 'Zegar - dzień', writable=True),
-    R(123, T.U8, 'Zegar - dzień tygodnia', kind=K.ENUM, options={0: 'niedziela', 1: 'poniedziałek', 2: 'wtorek', 3: 'środa', 4: 'czwartek', 5: 'piątek', 6: 'sobota'}, writable=True),
+    # Weekday: 0 = Monday (checked 2026-12-09/10; the manufacturer list says 0 = Sunday)
+    # Dzień tygodnia: 0 = poniedziałek (sprawdzone 2026-12-09/10; lista producenta: 0 = niedziela)
+    R(123, T.U8, 'Zegar - dzień tygodnia', kind=K.ENUM, options={0: 'poniedziałek', 1: 'wtorek', 2: 'środa', 3: 'czwartek', 4: 'piątek', 5: 'sobota', 6: 'niedziela'}, writable=True),
     R(124, T.U8, 'Zegar - godzina', writable=True),
     R(125, T.U8, 'Zegar - minuta', writable=True),
     R(126, T.U8, 'Zegar - sekunda', writable=True),

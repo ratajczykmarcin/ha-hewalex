@@ -34,27 +34,1657 @@
       "init": {
         "title": "Opcje Hewalex",
         "data": {
-          "timeout": "Niedostępne po (minuty bez danych)"
+          "timeout": "Niedostępne po (minuty bez danych)",
+          "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)"
         },
         "data_description": {
-          "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty."
+          "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
+          "t15_contact": "Włącz, jeśli do wejścia T15 jest podłączony styk, na przykład czujnik przepływu, zamiast czujnika temperatury. Wtedy zamiast temperatury T15 pojawi się czujnik styku."
         }
       }
     }
   },
   "entity": {
     "binary_sensor": {
-      "connection": { "name": "Połączenie" }
+      "p152_thermostat": {
+        "name": "Termostat pokojowy obiegu CO1 (T12)"
+      },
+      "p154_thermostat": {
+        "name": "Termostat pokojowy obiegu CO2 (T13)"
+      },
+      "p158_contact": {
+        "name": "Styk na wejściu T15"
+      },
+      "p196_0": {
+        "name": "Grzanie CO"
+      },
+      "p196_1": {
+        "name": "Grzanie CWU"
+      },
+      "p196_2": {
+        "name": "Niska temperatura dla CO"
+      },
+      "p196_3": {
+        "name": "Niska temperatura dla CWU"
+      },
+      "p196_4": {
+        "name": "Pompa ciepła wyłączona"
+      },
+      "p196_5": {
+        "name": "[C01] Ochrona skraplacza przed zamarznięciem przy chłodzeniu, poziom 1"
+      },
+      "p196_6": {
+        "name": "[C01] Ochrona skraplacza przed zamarznięciem przy chłodzeniu, poziom 2"
+      },
+      "p196_7": {
+        "name": "[C02] Blokada chłodzenia"
+      },
+      "p196_8": {
+        "name": "Za wysoka temperatura na wyjściu"
+      },
+      "p196_9": {
+        "name": "Za niska temperatura na wyjściu"
+      },
+      "p196_10": {
+        "name": "Brak przepływu"
+      },
+      "p196_11": {
+        "name": "Ochrona PC: zbyt niska temperatura wody"
+      },
+      "p196_12": {
+        "name": "Wysoka taryfa"
+      },
+      "p196_13": {
+        "name": "Wysoka taryfa (zmienna pomocnicza)"
+      },
+      "p208_0": {
+        "name": "Pompa skraplacza P1"
+      },
+      "p208_1": {
+        "name": "Pompa obiegowa skraplacza P2"
+      },
+      "p208_2": {
+        "name": "Pompa skraplacza P3"
+      },
+      "p208_3": {
+        "name": "Zawór ZT2: CWU"
+      },
+      "p208_4": {
+        "name": "Pompa cyrkulacyjna CWU"
+      },
+      "p208_5": {
+        "name": "Pompa obiegu CO1"
+      },
+      "p208_6": {
+        "name": "Zawór mieszający: otwieranie"
+      },
+      "p208_7": {
+        "name": "Zawór mieszający: zamykanie"
+      },
+      "p208_8": {
+        "name": "Pompa obiegu CO2"
+      },
+      "p208_9": {
+        "name": "Zawór ZT2: chłodzenie"
+      },
+      "p208_10": {
+        "name": "Pompa obiegu CO3"
+      },
+      "p208_11": {
+        "name": "Grzałka CWU"
+      },
+      "p208_12": {
+        "name": "Grzałka CO"
+      },
+      "p332": {
+        "name": "Rozmrażanie"
+      },
+      "p334_0": {
+        "name": "PC1: Presostat wysokiego ciśnienia"
+      },
+      "p334_1": {
+        "name": "PC1: Presostat niskiego ciśnienia"
+      },
+      "p334_2": {
+        "name": "PC1: Grzałka tacy kondensatu"
+      },
+      "p334_3": {
+        "name": "PC1: Grzałka karteru sprężarki"
+      },
+      "p334_4": {
+        "name": "PC1: Grzałka karteru (stary protokół) lub zawór 4-drogowy"
+      },
+      "p334_5": {
+        "name": "PC1: Wentylator: niski bieg"
+      },
+      "p334_6": {
+        "name": "PC1: Wentylator: wysoki bieg"
+      },
+      "p334_7": {
+        "name": "PC1: Zawór 4-drogowy"
+      },
+      "p336_0": {
+        "name": "PC1: [P01] Zabezpieczenie głównego zasilania"
+      },
+      "p336_1": {
+        "name": "PC1: [P02] Zabezpieczenie zasilania sprężarki"
+      },
+      "p336_2": {
+        "name": "PC1: [P03] Zabezpieczenie modułu IPM"
+      },
+      "p336_3": {
+        "name": "PC1: [P04] Zabezpieczenie przed tworzeniem korków oleju"
+      },
+      "p336_4": {
+        "name": "PC1: [P05] Zabezpieczenie niewłaściwego ciśnienia w układzie chłodniczym"
+      },
+      "p336_5": {
+        "name": "PC1: [P06] Wysokie ciśnienie w układzie chłodniczym"
+      },
+      "p336_6": {
+        "name": "PC1: [P07] Wstępne podgrzanie oleju w sprężarce"
+      },
+      "p336_7": {
+        "name": "PC1: [P08] Zbyt wysoka temperatura tłoczenia"
+      },
+      "p336_8": {
+        "name": "PC1: [P09] Zabezpieczenie temperatury parownika"
+      },
+      "p336_9": {
+        "name": "PC1: [P10] Napięcie AC poza dopuszczalnym zakresem"
+      },
+      "p336_10": {
+        "name": "PC1: [P11] Temperatura zewnętrzna poza zakresem pracy"
+      },
+      "p336_11": {
+        "name": "PC1: [P12] Ograniczenie prędkości sprężarki przez temperaturę zewnętrzną"
+      },
+      "p336_12": {
+        "name": "PC1: [P13] Rozwarty styk CN"
+      },
+      "p338_0": {
+        "name": "PC1: [F01] Błąd czujnika temperatury wlotu powietrza (Ta)"
+      },
+      "p338_1": {
+        "name": "PC1: [F02] Błąd czujnika temperatury parownika (Tp)"
+      },
+      "p338_2": {
+        "name": "PC1: [F03] Błąd czujnika temperatury tłoczenia (Td)"
+      },
+      "p338_3": {
+        "name": "PC1: [F04] Błąd czujnika temperatury ssania (Ts)"
+      },
+      "p338_4": {
+        "name": "PC1: [F05] Błąd czujnika ciśnienia parowania"
+      },
+      "p338_5": {
+        "name": "PC1: [F06] Błąd czujnika ciśnienia skraplania"
+      },
+      "p338_6": {
+        "name": "PC1: [F07] Rozwarcie presostatu wysokiego ciśnienia"
+      },
+      "p338_7": {
+        "name": "PC1: [F07] Rozwarcie presostatu niskiego ciśnienia"
+      },
+      "p338_8": {
+        "name": "PC1: [F08] Błąd zasilania wentylatora A"
+      },
+      "p338_9": {
+        "name": "PC1: [F09] Błąd zasilania wentylatora B"
+      },
+      "p338_10": {
+        "name": "PC1: [F10] Błąd ciśnienia parowania"
+      },
+      "p338_11": {
+        "name": "PC1: [F11] Błąd ciśnienia skraplania"
+      },
+      "p340_0": {
+        "name": "PC1: [E01] Błąd komunikacji pomiędzy jednostkami pompy ciepła"
+      },
+      "p340_1": {
+        "name": "PC1: [E02] Błąd komunikacji w jednostce zewnętrznej"
+      },
+      "p340_2": {
+        "name": "PC1: [E03] Błąd zasilania sprężarki (zwarcie lub przerwany obwód)"
+      },
+      "p340_3": {
+        "name": "PC1: [E04] Błąd zasilania sprężarki (przeciążenie)"
+      },
+      "p340_4": {
+        "name": "PC1: [E05] Błąd modułu IPM lub sterownika sprężarki"
+      },
+      "p340_5": {
+        "name": "PC1: [E06] Napięcie DC poza zakresem pracy"
+      },
+      "p340_6": {
+        "name": "PC1: [E07] Błąd natężenia prądu AC"
+      },
+      "p340_7": {
+        "name": "PC1: [E08] Błąd pamięci EEPROM"
+      },
+      "p382": {
+        "name": "PC2 rozmrażanie"
+      },
+      "p384_0": {
+        "name": "PC2: Presostat wysokiego ciśnienia"
+      },
+      "p384_1": {
+        "name": "PC2: Presostat niskiego ciśnienia"
+      },
+      "p384_2": {
+        "name": "PC2: Grzałka tacy kondensatu"
+      },
+      "p384_3": {
+        "name": "PC2: Podgrzewanie sprężarki"
+      },
+      "p384_4": {
+        "name": "PC2: Grzałka karteru sprężarki"
+      },
+      "p384_5": {
+        "name": "PC2: Wentylator: niski bieg"
+      },
+      "p384_6": {
+        "name": "PC2: Wentylator: wysoki bieg"
+      },
+      "p384_7": {
+        "name": "PC2: Zawór 4-drogowy"
+      },
+      "p386_0": {
+        "name": "PC2: [P01] Zabezpieczenie głównego zasilania"
+      },
+      "p386_1": {
+        "name": "PC2: [P02] Zabezpieczenie zasilania sprężarki"
+      },
+      "p386_2": {
+        "name": "PC2: [P03] Zabezpieczenie modułu IPM"
+      },
+      "p386_3": {
+        "name": "PC2: [P04] Zabezpieczenie przed tworzeniem korków oleju"
+      },
+      "p386_4": {
+        "name": "PC2: [P05] Zabezpieczenie niewłaściwego ciśnienia w układzie chłodniczym"
+      },
+      "p386_5": {
+        "name": "PC2: [P06] Wysokie ciśnienie w układzie chłodniczym"
+      },
+      "p386_6": {
+        "name": "PC2: Ochrona: podgrzewanie przy pierwszym starcie"
+      },
+      "p386_7": {
+        "name": "PC2: [P08] Zbyt wysoka temperatura tłoczenia"
+      },
+      "p386_8": {
+        "name": "PC2: Ochrona czujnika temperatury parownika"
+      },
+      "p386_9": {
+        "name": "PC2: Napięcie AC za wysokie lub za niskie"
+      },
+      "p386_10": {
+        "name": "PC2: Ochrona sprężarki przez temperaturę zewnętrzną"
+      },
+      "p386_11": {
+        "name": "PC2: [E12] Ograniczenie częstotliwości przez temperaturę zewnętrzną"
+      },
+      "p386_12": {
+        "name": "PC2: Mostek presostatu niskiego ciśnienia"
+      },
+      "p388_0": {
+        "name": "PC2: [F01] Błąd czujnika temperatury wlotu powietrza (Ta)"
+      },
+      "p388_1": {
+        "name": "PC2: [F02] Błąd czujnika temperatury parownika (Tp)"
+      },
+      "p388_2": {
+        "name": "PC2: [F03] Błąd czujnika temperatury tłoczenia (Td)"
+      },
+      "p388_3": {
+        "name": "PC2: [F04] Błąd czujnika temperatury ssania (Ts)"
+      },
+      "p388_4": {
+        "name": "PC2: [F05] Błąd czujnika ciśnienia parowania"
+      },
+      "p388_5": {
+        "name": "PC2: [F06] Błąd czujnika ciśnienia skraplania"
+      },
+      "p388_6": {
+        "name": "PC2: [F07] Rozwarcie presostatu wysokiego ciśnienia"
+      },
+      "p388_7": {
+        "name": "PC2: Błąd po stronie niskiego ciśnienia"
+      },
+      "p388_8": {
+        "name": "PC2: [F08] Błąd zasilania wentylatora A"
+      },
+      "p388_9": {
+        "name": "PC2: Błąd wentylatora B"
+      },
+      "p388_10": {
+        "name": "PC2: Błąd ciśnienia parowania"
+      },
+      "p388_11": {
+        "name": "PC2: Błąd ciśnienia skraplania"
+      },
+      "p388_12": {
+        "name": "PC2: Ochrona czujnika przepływu (chłodzenie lub rozmrażanie)"
+      },
+      "p390_0": {
+        "name": "PC2: Błąd komunikacji master i slave"
+      },
+      "p390_1": {
+        "name": "PC2: [E02] Błąd komunikacji w jednostce zewnętrznej"
+      },
+      "p390_2": {
+        "name": "PC2: Błąd prądu fazowego sprężarki (rozwarcie lub zwarcie)"
+      },
+      "p390_3": {
+        "name": "PC2: Przeciążenie prądu fazowego sprężarki"
+      },
+      "p390_4": {
+        "name": "PC2: Błąd sterownika sprężarki"
+      },
+      "p390_5": {
+        "name": "PC2: [E06] Napięcie DC poza zakresem pracy"
+      },
+      "p390_6": {
+        "name": "PC2: [E07] Błąd natężenia prądu AC"
+      },
+      "p390_7": {
+        "name": "PC2: [E08] Błąd pamięci EEPROM"
+      },
+      "p414_0": {
+        "name": "[G01] Błąd komunikacji elektroniki jednostki wewnętrznej"
+      },
+      "p414_1": {
+        "name": "Błąd wersji G923"
+      },
+      "p414_2": {
+        "name": "[G03] Błąd komunikacji z PC1"
+      },
+      "p414_3": {
+        "name": "[G04] Błąd komunikacji z PC2"
+      },
+      "p414_4": {
+        "name": "Błąd komunikacji z PC3"
+      },
+      "p414_5": {
+        "name": "Błąd komunikacji z PC4"
+      },
+      "p414_6": {
+        "name": "Błąd komunikacji z PC5"
+      },
+      "p414_7": {
+        "name": "Błąd komunikacji z PC6"
+      },
+      "p414_8": {
+        "name": "Błąd komunikacji z PC7"
+      },
+      "p414_9": {
+        "name": "Błąd komunikacji z PC8"
+      },
+      "p414_10": {
+        "name": "Błąd zgłoszony przez PC1"
+      },
+      "p414_11": {
+        "name": "Błąd zgłoszony przez PC2"
+      },
+      "p414_12": {
+        "name": "Błąd zgłoszony przez PC3"
+      },
+      "p414_13": {
+        "name": "Błąd zgłoszony przez PC4"
+      },
+      "p414_14": {
+        "name": "Błąd zgłoszony przez PC5"
+      },
+      "p414_15": {
+        "name": "Błąd zgłoszony przez PC6"
+      },
+      "p414_16": {
+        "name": "Błąd zgłoszony przez PC7"
+      },
+      "p414_17": {
+        "name": "Błąd zgłoszony przez PC8"
+      },
+      "p418_0": {
+        "name": "[S01] Błąd czujnika temperatury CWU (T1)"
+      },
+      "p418_1": {
+        "name": "[S02] Błąd czujnika temperatury bufora CO (T2)"
+      },
+      "p418_2": {
+        "name": "[S03] Błąd czujnika temperatury wody na wlocie do skraplacza (T3)"
+      },
+      "p418_3": {
+        "name": "[S04] Błąd czujnika temperatury czynnika w skraplaczu PC1 (T4)"
+      },
+      "p418_4": {
+        "name": "[S05] Błąd czujnika temperatury czynnika w skraplaczu PC2 (T5)"
+      },
+      "p418_5": {
+        "name": "[S06] Błąd czujnika temperatury wody na wylocie ze skraplacza (T6)"
+      },
+      "p418_6": {
+        "name": "[S07] Błąd czujnika temperatury powrotu obiegu CO1 (T7)"
+      },
+      "p418_7": {
+        "name": "[S09] Błąd czujnika temperatury powrotu cyrkulacji (T9)"
+      },
+      "p418_8": {
+        "name": "[S11] Błąd czujnika temperatury za mieszaczem CO (T11)"
+      },
+      "p418_9": {
+        "name": "Bootloader"
+      },
+      "p418_10": {
+        "name": "[S11] Błąd czujnika temperatury za mieszaczem CO (T11), drugi bit"
+      },
+      "p418_11": {
+        "name": "[S12] Błąd czujnika temperatury pokojowej obiegu CO1 (T12)"
+      },
+      "p418_12": {
+        "name": "[S13] Błąd czujnika temperatury pokojowej obiegu CO2 (T13)"
+      },
+      "p418_13": {
+        "name": "Błąd czujnika temperatury zewnętrznej (T14)"
+      },
+      "p418_14": {
+        "name": "Brak przepływu (alarm)"
+      },
+      "p418_15": {
+        "name": "Błąd czujnika T16"
+      },
+      "p422_0": {
+        "name": "[C01] Ochrona skraplacza przed zamarznięciem przy chłodzeniu, poziom 2 (alarm)"
+      },
+      "p422_1": {
+        "name": "[C02] Blokada chłodzenia (alarm)"
+      },
+      "p422_2": {
+        "name": "Przegrzanie na wylocie"
+      },
+      "p422_3": {
+        "name": "[S15] Brak przepływu"
+      },
+      "p422_4": {
+        "name": "Niska temperatura wody T3"
+      },
+      "p430": {
+        "name": "Tryb gości (stan)"
+      },
+      "p431": {
+        "name": "Antylegionella"
+      },
+      "p432": {
+        "name": "Współpraca z PV"
+      },
+      "p433": {
+        "name": "Magazyn ciepła"
+      },
+      "p434": {
+        "name": "Rozmrażanie (sterownik)"
+      },
+      "p449": {
+        "name": "Błąd czujnika T14"
+      },
+      "p458": {
+        "name": "Żądanie grzania CWU"
+      },
+      "p462": {
+        "name": "Rozmrażanie ręczne (stan)"
+      },
+      "p464": {
+        "name": "Tryb gości"
+      },
+      "p1000": {
+        "name": "Pompa ciepła włączona"
+      },
+      "p1046": {
+        "name": "Rozmrażanie ręczne"
+      },
+      "p1052": {
+        "name": "Konfiguracja grzałek CO i CWU"
+      },
+      "p1058": {
+        "name": "Rozmrażanie: algorytm ze sterownika G-426"
+      },
+      "p1074": {
+        "name": "Pompa cyrkulacyjna włączona"
+      },
+      "p1108": {
+        "name": "Antylegionella, termin 1"
+      },
+      "p1114": {
+        "name": "Antylegionella, termin 2"
+      },
+      "p1120": {
+        "name": "Wyłączenie pomp CO w czasie grzania CWU"
+      },
+      "p1156": {
+        "name": "Obieg CO3 włączony"
+      },
+      "p1160": {
+        "name": "Grzanie CWU włączone"
+      },
+      "p1172": {
+        "name": "Obieg CO1 włączony"
+      },
+      "p1174": {
+        "name": "Program czasowy 15 min"
+      },
+      "p1238": {
+        "name": "Praca pompy P6 podczas chłodzenia"
+      },
+      "p1270": {
+        "name": "Obieg CO2 włączony"
+      },
+      "p1330": {
+        "name": "Obieg CWU (konfiguracja)"
+      },
+      "p1364": {
+        "name": "Automatyczne włączanie i wyłączanie CO"
+      },
+      "p1370": {
+        "name": "Grzałka CWU włączona"
+      },
+      "p1372": {
+        "name": "Tryb gości (ustawienie)"
+      },
+      "p1374": {
+        "name": "Blokada kotła CWU w trybie ekonomicznym"
+      },
+      "p1410": {
+        "name": "Grzałka CO włączona"
+      },
+      "p1424": {
+        "name": "Grzałki dozwolone powyżej wymaganej T14 przy wyłączonej sprężarce"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "connection": {
+        "name": "Połączenie"
+      },
+      "schedule_circuit_1": {
+        "name": "Program czasowy CO1 (włączenie)"
+      },
+      "schedule_circuit_1_comfort": {
+        "name": "Program czasowy CO1 (komfort)"
+      },
+      "schedule_circuit_2": {
+        "name": "Program czasowy CO2 (włączenie)"
+      },
+      "schedule_circuit_2_comfort": {
+        "name": "Program czasowy CO2 (komfort)"
+      },
+      "schedule_circuit_3": {
+        "name": "Program czasowy CO3 (włączenie)"
+      },
+      "schedule_circuit_3_comfort": {
+        "name": "Program czasowy CO3 (komfort)"
+      },
+      "schedule_heat_pump": {
+        "name": "Program czasowy PC (niska temperatura zewnętrzna)"
+      },
+      "schedule_heat_storage": {
+        "name": "Program czasowy magazynu ciepła"
+      },
+      "schedule_hot_water": {
+        "name": "Program czasowy CWU (włączenie)"
+      },
+      "schedule_hot_water_comfort": {
+        "name": "Program czasowy CWU (komfort)"
+      },
+      "schedule_silent": {
+        "name": "Program czasowy trybu cichego"
+      }
     },
     "sensor": {
-      "dhw_temperature": { "name": "Temperatura CWU (T1)" },
-      "buffer_temperature": { "name": "Temperatura bufora (T2)" },
-      "outdoor_temperature": { "name": "Temperatura zewnętrzna (T14)" },
-      "air_inlet_temperature": { "name": "Temperatura powietrza na wlocie (Ta)" },
-      "compressor_gear": { "name": "Bieg sprężarki" },
-      "compressor_frequency": { "name": "Częstotliwość sprężarki" },
-      "compressor_current": { "name": "Prąd sprężarki" },
-      "supply_voltage": { "name": "Napięcie zasilania" }
+      "p76": {
+        "name": "Rejestr 76 (odpytywany co 3 s)"
+      },
+      "p100": {
+        "name": "ID sterownika"
+      },
+      "p102": {
+        "name": "Wersja oprogramowania"
+      },
+      "p104": {
+        "name": "Wersja sprzętu"
+      },
+      "p110": {
+        "name": "ID modułu"
+      },
+      "p112": {
+        "name": "Wyzwalacz aktualizacji"
+      },
+      "p114": {
+        "name": "Wynik aktualizacji"
+      },
+      "p116": {
+        "name": "Wersja sprzętu modułu"
+      },
+      "p118": {
+        "name": "Rezerwa 118"
+      },
+      "p128": {
+        "name": "Stan sterownika",
+        "state": {
+          "not_known": "Nieznany",
+          "standby": "Czuwanie",
+          "normal": "Normalna praca",
+          "manual": "Praca ręczna"
+        }
+      },
+      "p130": {
+        "name": "Temperatura CWU (T1)"
+      },
+      "p132": {
+        "name": "Temperatura bufora CO (T2)"
+      },
+      "p134": {
+        "name": "Temperatura wody na wlocie do skraplacza (T3)"
+      },
+      "p136": {
+        "name": "Temperatura czynnika za skraplaczem (T4)"
+      },
+      "p138": {
+        "name": "Temperatura czynnika za drugim skraplaczem (T5)"
+      },
+      "p140": {
+        "name": "Temperatura wody na wylocie ze skraplacza (T6)"
+      },
+      "p142": {
+        "name": "Temperatura wlotu wody CWU do skraplacza (T7)"
+      },
+      "p144": {
+        "name": "Temperatura wody na wylocie z pompy ciepła (T8)"
+      },
+      "p146": {
+        "name": "Temperatura powrotu cyrkulacji (T9)"
+      },
+      "p148": {
+        "name": "Temperatura T10"
+      },
+      "p150": {
+        "name": "Temperatura za mieszaczem obiegu CO1 (T11)"
+      },
+      "p152": {
+        "name": "Temperatura pokojowa obiegu CO1 (T12)"
+      },
+      "p154": {
+        "name": "Temperatura pokojowa obiegu CO2 (T13)"
+      },
+      "p156": {
+        "name": "Temperatura zewnętrzna (T14)"
+      },
+      "p158": {
+        "name": "Temperatura wylotu wody za skraplaczem CWU (T15)"
+      },
+      "p160": {
+        "name": "Temperatura T16"
+      },
+      "p162": {
+        "name": "Status czujnika T1",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p164": {
+        "name": "Status czujnika T2",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p166": {
+        "name": "Status czujnika T3",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p168": {
+        "name": "Status czujnika T4",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p170": {
+        "name": "Status czujnika T5",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p172": {
+        "name": "Status czujnika T6",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p174": {
+        "name": "Status czujnika T7",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p176": {
+        "name": "Status czujnika T8",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p178": {
+        "name": "Status czujnika T9",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p180": {
+        "name": "Status czujnika T10",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p182": {
+        "name": "Status czujnika T11",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p184": {
+        "name": "Status czujnika T12",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p186": {
+        "name": "Status czujnika T13",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p188": {
+        "name": "Status czujnika T14",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p190": {
+        "name": "Status czujnika T15",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p192": {
+        "name": "Status czujnika T16",
+        "state": {
+          "uncertain": "Pomiar niepewny",
+          "ok": "Pomiar poprawny",
+          "too_high_or_short": "Awaria: za wysoka temperatura lub zwarcie",
+          "too_low_or_open": "Awaria: za niska temperatura lub rozwarcie"
+        }
+      },
+      "p194": {
+        "name": "Stan wejść cyfrowych MG426"
+      },
+      "p200": {
+        "name": "Bieg sprężarki"
+      },
+      "p201": {
+        "name": "Bieg sprężarki PC2"
+      },
+      "p202": {
+        "name": "Bieg sprężarki PC3"
+      },
+      "p203": {
+        "name": "Bieg sprężarki PC4"
+      },
+      "p204": {
+        "name": "Bieg sprężarki PC5"
+      },
+      "p205": {
+        "name": "Bieg sprężarki PC6"
+      },
+      "p206": {
+        "name": "Bieg sprężarki PC7"
+      },
+      "p207": {
+        "name": "Bieg sprężarki PC8"
+      },
+      "p212": {
+        "name": "Bieg pompy skraplacza"
+      },
+      "p214": {
+        "name": "Stopień wysterowania pompy obiegowej P2 skraplacza"
+      },
+      "p300": {
+        "name": "Temperatura powietrza na wlocie (Ta)"
+      },
+      "p302": {
+        "name": "Temperatura czynnika w parowniku (Tp)"
+      },
+      "p304": {
+        "name": "Temperatura czynnika za sprężarką (Td)"
+      },
+      "p306": {
+        "name": "Temperatura czynnika przed sprężarką (Ts)"
+      },
+      "p308": {
+        "name": "Status czujnika powietrza na wlocie (Ta)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p310": {
+        "name": "Status czujnika parownika (Tp)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p312": {
+        "name": "Status czujnika tłoczenia (Td)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p314": {
+        "name": "Status czujnika ssania (Ts)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p316": {
+        "name": "Stopień otwarcia zaworu rozprężnego EV1"
+      },
+      "p318": {
+        "name": "Prąd sprężarki"
+      },
+      "p320": {
+        "name": "Napięcie zasilania"
+      },
+      "p322": {
+        "name": "Częstotliwość sprężarki"
+      },
+      "p324": {
+        "name": "Status czujnika ciśnienia parowania",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p326": {
+        "name": "Ciśnienie parowania (LP)"
+      },
+      "p328": {
+        "name": "Status czujnika ciśnienia skraplania",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p330": {
+        "name": "Ciśnienie skraplania (HP)"
+      },
+      "p342": {
+        "name": "Rezerwa 342"
+      },
+      "p350": {
+        "name": "PC2 temperatura powietrza na wlocie (Ta)"
+      },
+      "p352": {
+        "name": "PC2 temperatura czynnika w parowniku (Tp)"
+      },
+      "p354": {
+        "name": "PC2 temperatura czynnika za sprężarką (Td)"
+      },
+      "p356": {
+        "name": "PC2 temperatura czynnika przed sprężarką (Ts)"
+      },
+      "p358": {
+        "name": "PC2 status czujnika powietrza na wlocie (Ta)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p360": {
+        "name": "PC2 status czujnika parownika (Tp)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p362": {
+        "name": "PC2 status czujnika tłoczenia (Td)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p364": {
+        "name": "PC2 status czujnika ssania (Ts)",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p366": {
+        "name": "PC2 stopień otwarcia zaworu rozprężnego EV2"
+      },
+      "p368": {
+        "name": "PC2 prąd sprężarki"
+      },
+      "p370": {
+        "name": "PC2 napięcie zasilania"
+      },
+      "p372": {
+        "name": "PC2 częstotliwość sprężarki"
+      },
+      "p374": {
+        "name": "PC2 status czujnika ciśnienia parowania",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p376": {
+        "name": "PC2 ciśnienie parowania (LP)"
+      },
+      "p378": {
+        "name": "PC2 status czujnika ciśnienia skraplania",
+        "state": {
+          "uncertain": "Niepewny",
+          "ok": "OK",
+          "failure": "Awaria"
+        }
+      },
+      "p380": {
+        "name": "PC2 ciśnienie skraplania (HP)"
+      },
+      "p392": {
+        "name": "Rezerwa 392"
+      },
+      "p399": {
+        "name": "PC2 delta regulacji sprężarki"
+      },
+      "p400": {
+        "name": "Bieg pompy skraplacza dla CO (auto)"
+      },
+      "p401": {
+        "name": "Bieg pompy skraplacza dla CWU (auto)"
+      },
+      "p402": {
+        "name": "Zakres ochrony parownika (auto)"
+      },
+      "p403": {
+        "name": "Zakres regulacji sprężarki dla CO (auto)"
+      },
+      "p404": {
+        "name": "Flaga blokady auto CO"
+      },
+      "p406": {
+        "name": "Średnia auto CO"
+      },
+      "p408": {
+        "name": "Temperatura ustawiona dla CWU"
+      },
+      "p410": {
+        "name": "Temperatura wody grzewczej ustawiona dla CO1"
+      },
+      "p412": {
+        "name": "Temperatura wody grzewczej ustawiona dla CO2"
+      },
+      "p426": {
+        "name": "Alarmy MG426 4"
+      },
+      "p435": {
+        "name": "Rejestr 435"
+      },
+      "p436": {
+        "name": "Warunek rozmrażania (bitowo)"
+      },
+      "p437": {
+        "name": "Rejestr 437"
+      },
+      "p438": {
+        "name": "Rejestr 438"
+      },
+      "p439": {
+        "name": "Rejestr 439"
+      },
+      "p440": {
+        "name": "Rejestr 440"
+      },
+      "p441": {
+        "name": "Rejestr 441"
+      },
+      "p442": {
+        "name": "Rejestr 442"
+      },
+      "p443": {
+        "name": "Rejestr 443"
+      },
+      "p444": {
+        "name": "Rejestr 444"
+      },
+      "p445": {
+        "name": "Rejestr 445"
+      },
+      "p446": {
+        "name": "Rejestr 446"
+      },
+      "p447": {
+        "name": "Rejestr 447"
+      },
+      "p448": {
+        "name": "Wersja programu"
+      },
+      "p450": {
+        "name": "Różnica T6−T3"
+      },
+      "p452": {
+        "name": "Maksymalna różnica T6−T3 w bieżącym cyklu"
+      },
+      "p454": {
+        "name": "Rejestr 454"
+      },
+      "p456": {
+        "name": "Stan SG Ready"
+      },
+      "p460": {
+        "name": "Wyliczony bieg sprężarki"
+      },
+      "p466": {
+        "name": "Temperatura wody grzewczej żądana od sprężarki"
+      },
+      "p468": {
+        "name": "Temperatura wody grzewczej ustawiona dla CO3"
+      },
+      "p470": {
+        "name": "Tryb cichy (stan)"
+      },
+      "p472": {
+        "name": "Tryb pracy PC (zapis)"
+      },
+      "p474": {
+        "name": "Rejestr 474"
+      },
+      "p476": {
+        "name": "Tryb pracy PC (odczyt)"
+      },
+      "p478": {
+        "name": "Rejestr 478"
+      },
+      "p480": {
+        "name": "Rejestr 480"
+      },
+      "p482": {
+        "name": "Wersja oprogramowania (dzień, miesiąc)"
+      },
+      "p484": {
+        "name": "Wersja oprogramowania jednostki zewnętrznej PC1"
+      },
+      "p486": {
+        "name": "Wersja oprogramowania jednostki zewnętrznej PC2"
+      },
+      "p488": {
+        "name": "Warunek rozmrażania"
+      },
+      "p998": {
+        "name": "Status zapisu",
+        "state": {
+          "writing_clock": "Zapis daty i czasu w toku",
+          "clock_error": "Błąd zapisu daty i czasu",
+          "writing_settings": "Zapis parametrów w toku",
+          "settings_error": "Błąd zapisu parametrów"
+        }
+      },
+      "p1002": {
+        "name": "Konfiguracja instalacji",
+        "state": {
+          "configuration_1": "Konfiguracja 1",
+          "configuration_2": "Konfiguracja 2",
+          "configuration_3": "Konfiguracja 3",
+          "configuration_4": "Konfiguracja 4",
+          "configuration_5": "Konfiguracja 5",
+          "configuration_6": "Konfiguracja 6",
+          "configuration_7": "Konfiguracja 7",
+          "configuration_8": "Konfiguracja 8",
+          "configuration_9": "Konfiguracja 9"
+        }
+      },
+      "p1004": {
+        "name": "Tryb pracy pompy ciepła",
+        "state": {
+          "hot_water": "CWU",
+          "heating": "CO",
+          "hot_water_heating": "CWU i CO"
+        }
+      },
+      "p1006": {
+        "name": "Sprężarka: zwłoka do obniżenia biegu dla CO"
+      },
+      "p1008": {
+        "name": "Opóźnienie dołączenia drugiej sprężarki"
+      },
+      "p1010": {
+        "name": "Ochrona parownika: zwłoka do podniesienia delty"
+      },
+      "p1012": {
+        "name": "Histereza załączenia CWU"
+      },
+      "p1014": {
+        "name": "Sprężarka: delta regulacji biegów dla CWU"
+      },
+      "p1016": {
+        "name": "Rozmrażanie: czas różnicy T14−Tp (warunek 7)"
+      },
+      "p1018": {
+        "name": "Rozmrażanie: różnica T14−Tp przy T14 = 10 °C (warunek 6)"
+      },
+      "p1020": {
+        "name": "Temperatura zewnętrzna wyłączenia grzania CWU"
+      },
+      "p1022": {
+        "name": "Histereza załączenia CO"
+      },
+      "p1024": {
+        "name": "Rozmrażanie: spadek COP (warunek 5)"
+      },
+      "p1026": {
+        "name": "Sprężarka: dodatek ponad żądanie dla CO"
+      },
+      "p1028": {
+        "name": "Korekta czujnika temperatury zewnętrznej (T14)"
+      },
+      "p1030": {
+        "name": "Tryb pracy instalacji CO",
+        "state": {
+          "heating": "Grzanie",
+          "cooling": "Chłodzenie"
+        }
+      },
+      "p1032": {
+        "name": "Temperatura zewnętrzna wyłączenia grzania CO"
+      },
+      "p1034": {
+        "name": "Pompa skraplacza: delta podniesienia biegu dla CO"
+      },
+      "p1036": {
+        "name": "Pompa skraplacza: minimalne obroty"
+      },
+      "p1038": {
+        "name": "Pompa skraplacza: maksymalne obroty"
+      },
+      "p1040": {
+        "name": "Pompa skraplacza: delta podniesienia biegu dla CWU"
+      },
+      "p1042": {
+        "name": "Pompa skraplacza: opóźnienie podniesienia biegu"
+      },
+      "p1044": {
+        "name": "Typ pompy ciepła (kod)"
+      },
+      "p1048": {
+        "name": "Rozmrażanie: różnica T14−Tp (warunek 7)"
+      },
+      "p1050": {
+        "name": "Typ pompy ciepła",
+        "state": {
+          "10_kw": "10 kW",
+          "13_kw": "13 kW",
+          "geo": "GEO"
+        }
+      },
+      "p1054": {
+        "name": "Sprężarka: zwłoka do podniesienia biegu dla CO"
+      },
+      "p1056": {
+        "name": "Sprężarka: ustawienie biegu"
+      },
+      "p1060": {
+        "name": "Histereza załączenia chłodzenia"
+      },
+      "p1062": {
+        "name": "Pompa skraplacza: temperatura załączenia (ochrona monoblok)"
+      },
+      "p1064": {
+        "name": "CWU: czas blokady po zmniejszeniu prędkości sprężarki"
+      },
+      "p1066": {
+        "name": "CWU: czas blokady po zwiększeniu prędkości sprężarki"
+      },
+      "p1068": {
+        "name": "Minimalny bieg pompy skraplacza P1"
+      },
+      "p1070": {
+        "name": "Temperatura zadana CWU, komfort"
+      },
+      "p1072": {
+        "name": "Temperatura zadana CWU, ekonomiczny"
+      },
+      "p1076": {
+        "name": "Minimalna temperatura uruchomienia pompy cyrkulacyjnej"
+      },
+      "p1078": {
+        "name": "Tryb pracy pompy cyrkulacyjnej",
+        "state": {
+          "continuous": "Ciągły",
+          "intermittent": "Przerywany",
+          "comfort": "Komfort"
+        }
+      },
+      "p1080": {
+        "name": "Czas pracy pompy cyrkulacyjnej (tryb przerywany)"
+      },
+      "p1082": {
+        "name": "Czas postoju pompy cyrkulacyjnej (tryb przerywany)"
+      },
+      "p1110": {
+        "name": "Antylegionella, termin 1: dzień rozpoczęcia"
+      },
+      "p1112": {
+        "name": "Antylegionella, termin 1: godzina rozpoczęcia"
+      },
+      "p1116": {
+        "name": "Antylegionella, termin 2: dzień rozpoczęcia"
+      },
+      "p1118": {
+        "name": "Antylegionella, termin 2: godzina rozpoczęcia"
+      },
+      "p1122": {
+        "name": "Pomiar temperatury pokojowej CO2",
+        "state": {
+          "sensor": "Czujnik temperatury (NTC5K)",
+          "thermostat_open_heats": "Termostat: rozwarcie grzanie, zwarcie chłodzenie",
+          "thermostat_closed_heats": "Termostat: zwarcie grzanie, rozwarcie chłodzenie",
+          "thermostat_open_both": "Termostat: rozwarcie grzanie lub chłodzenie",
+          "thermostat_closed_both": "Termostat: zwarcie grzanie lub chłodzenie"
+        }
+      },
+      "p1124": {
+        "name": "Pomiar temperatury pokojowej CO3",
+        "state": {
+          "sensor": "Czujnik temperatury (NTC5K)",
+          "thermostat_open_heats": "Termostat: rozwarcie grzanie, zwarcie chłodzenie",
+          "thermostat_closed_heats": "Termostat: zwarcie grzanie, rozwarcie chłodzenie",
+          "thermostat_open_both": "Termostat: rozwarcie grzanie lub chłodzenie",
+          "thermostat_closed_both": "Termostat: zwarcie grzanie lub chłodzenie"
+        }
+      },
+      "p1126": {
+        "name": "Kalibracja czujnika T8"
+      },
+      "p1128": {
+        "name": "Kalibracja czujnika T12"
+      },
+      "p1130": {
+        "name": "Kalibracja czujnika T13"
+      },
+      "p1132": {
+        "name": "Czujnik temperatury zewnętrznej",
+        "state": {
+          "t14": "Czujnik T14",
+          "ta": "Czujnik Ta (jednostka zewnętrzna)"
+        }
+      },
+      "p1134": {
+        "name": "Tryb cichy (program czasowy)"
+      },
+      "p1140": {
+        "name": "Magazyn PV"
+      },
+      "p1142": {
+        "name": "Magazyn SG Ready"
+      },
+      "p1144": {
+        "name": "Szybkie przełączanie CO-CWU"
+      },
+      "p1146": {
+        "name": "Rejestr 1146 (wolny)"
+      },
+      "p1148": {
+        "name": "Rejestr 1148 (wolny)"
+      },
+      "p1150": {
+        "name": "Bieg startu sprężarki dla CWU"
+      },
+      "p1152": {
+        "name": "Bieg startu sprężarki dla CO"
+      },
+      "p1154": {
+        "name": "Rozmrażanie: czas spadku COP"
+      },
+      "p1158": {
+        "name": "Bufor EKO"
+      },
+      "p1162": {
+        "name": "Zawór mieszający (konfiguracja)"
+      },
+      "p1164": {
+        "name": "Współpraca z PV (konfiguracja)"
+      },
+      "p1166": {
+        "name": "Korekta temperatury wody grzewczej w trybie komfort"
+      },
+      "p1168": {
+        "name": "Bieg pompy obiegowej skraplacza 1"
+      },
+      "p1170": {
+        "name": "Sposób sterowania instalacją CO",
+        "state": {
+          "manual": "Ręczne",
+          "curve": "Według krzywej grzania"
+        }
+      },
+      "p1176": {
+        "name": "Wymagana temperatura pokojowa CO1, komfort"
+      },
+      "p1178": {
+        "name": "Wymagana temperatura pokojowa CO1, ekonomiczny"
+      },
+      "p1180": {
+        "name": "Wymagana temperatura pokojowa przy chłodzeniu CO1, komfort"
+      },
+      "p1182": {
+        "name": "Wymagana temperatura pokojowa przy chłodzeniu CO1, ekonomiczny"
+      },
+      "p1184": {
+        "name": "Histereza temperatury pokojowej"
+      },
+      "p1186": {
+        "name": "Temperatura zadana obwodu CO1, komfort"
+      },
+      "p1188": {
+        "name": "Temperatura zadana obwodu CO1, ekonomiczny"
+      },
+      "p1190": {
+        "name": "Dodatek dla bufora do temperatury obwodu CO1"
+      },
+      "p1192": {
+        "name": "Numer krzywej grzania obwodu CO1"
+      },
+      "p1194": {
+        "name": "Czas pracy zaworu mieszającego"
+      },
+      "p1196": {
+        "name": "Czas postoju zaworu mieszającego"
+      },
+      "p1222": {
+        "name": "Korekta krzywej obwodu CO1"
+      },
+      "p1224": {
+        "name": "Tryb pracy pompy obiegowej CO1"
+      },
+      "p1226": {
+        "name": "Czas pracy w trybie komfort 2 obwodu CO1"
+      },
+      "p1228": {
+        "name": "Czas postoju w trybie komfort 2 obwodu CO1"
+      },
+      "p1230": {
+        "name": "Minimalna temperatura powrotu w trybie komfort 3 obwodu CO1"
+      },
+      "p1232": {
+        "name": "Temperatura zasilania w trybie komfort 3"
+      },
+      "p1234": {
+        "name": "Minimalna temperatura zasilania z krzywej obwodu CO1"
+      },
+      "p1236": {
+        "name": "Maksymalna temperatura zasilania z krzywej obwodu CO1"
+      },
+      "p1240": {
+        "name": "Temperatura wody lodowej przy chłodzeniu"
+      },
+      "p1242": {
+        "name": "Czas dla zmiany delty regulacji sprężarki"
+      },
+      "p1244": {
+        "name": "Naddatek temperatury dla zmiany delty regulacji sprężarki"
+      },
+      "p1258": {
+        "name": "Żądana temperatura wody magazynu ciepła (T2)"
+      },
+      "p1260": {
+        "name": "Czas pracy grzałki podczas magazynowania ciepła"
+      },
+      "p1262": {
+        "name": "Maksymalny bieg sprężarki dla PV i magazynu ciepła"
+      },
+      "p1264": {
+        "name": "Rejestr 1264 (znaczenie nieznane)"
+      },
+      "p1266": {
+        "name": "Wymagana temperatura pokojowa przy chłodzeniu CO2, ekonomiczny"
+      },
+      "p1268": {
+        "name": "Wymagana temperatura pokojowa przy chłodzeniu CO3, ekonomiczny"
+      },
+      "p1272": {
+        "name": "Koperta pracy: punkt D, T6"
+      },
+      "p1274": {
+        "name": "Wymagana temperatura pokojowa CO2, komfort"
+      },
+      "p1276": {
+        "name": "Wymagana temperatura pokojowa CO2, ekonomiczny"
+      },
+      "p1278": {
+        "name": "Histereza temperatury obiektu"
+      },
+      "p1280": {
+        "name": "Temperatura zadana obwodu CO2, komfort"
+      },
+      "p1282": {
+        "name": "Temperatura zadana obwodu CO2, ekonomiczny"
+      },
+      "p1284": {
+        "name": "Dodatek dla bufora do temperatury obwodu CO2"
+      },
+      "p1286": {
+        "name": "Numer krzywej grzania obwodu CO2"
+      },
+      "p1312": {
+        "name": "Korekta krzywej obwodu CO2"
+      },
+      "p1314": {
+        "name": "Tryb pracy pompy obiegowej CO2"
+      },
+      "p1316": {
+        "name": "Czas pracy w trybie komfort 2 obwodu CO2"
+      },
+      "p1318": {
+        "name": "Czas postoju w trybie komfort 2 obwodu CO2"
+      },
+      "p1320": {
+        "name": "Minimalna temperatura powrotu w trybie komfort 3 obwodu CO2"
+      },
+      "p1322": {
+        "name": "Minimalna temperatura zasilania z krzywej obwodu CO2"
+      },
+      "p1324": {
+        "name": "Maksymalna temperatura zasilania z krzywej obwodu CO2"
+      },
+      "p1326": {
+        "name": "Obieg CO2 (konfiguracja)"
+      },
+      "p1328": {
+        "name": "Obieg CO3 (konfiguracja)"
+      },
+      "p1332": {
+        "name": "Wymagana temperatura pokojowa CO3, komfort"
+      },
+      "p1334": {
+        "name": "Wymagana temperatura pokojowa CO3, ekonomiczny"
+      },
+      "p1336": {
+        "name": "Zabezpieczenie parownika deltaTo"
+      },
+      "p1338": {
+        "name": "Zabezpieczenie parownika Ho"
+      },
+      "p1340": {
+        "name": "Zabezpieczenie parownika: timer"
+      },
+      "p1342": {
+        "name": "Zabezpieczenie parownika Zo"
+      },
+      "p1344": {
+        "name": "Zabezpieczenie parownika Two"
+      },
+      "p1346": {
+        "name": "Zabezpieczenie parownika TpZo"
+      },
+      "p1348": {
+        "name": "Zabezpieczenie parownika HpZo"
+      },
+      "p1350": {
+        "name": "Koperta pracy: punkt A, temperatura zewnętrzna"
+      },
+      "p1352": {
+        "name": "Koperta pracy: punkt A, T6"
+      },
+      "p1354": {
+        "name": "Koperta pracy: punkt B, temperatura zewnętrzna"
+      },
+      "p1356": {
+        "name": "Koperta pracy: punkt B, T6"
+      },
+      "p1358": {
+        "name": "Koperta pracy: punkt C, temperatura zewnętrzna"
+      },
+      "p1360": {
+        "name": "Koperta pracy: punkt C, T6"
+      },
+      "p1362": {
+        "name": "Koperta pracy: punkt D, temperatura zewnętrzna"
+      },
+      "p1366": {
+        "name": "Temperatura trybu auto CO"
+      },
+      "p1368": {
+        "name": "Połowa histerezy trybu auto CO"
+      },
+      "p1376": {
+        "name": "Timer przyrostów temperatury KCWU"
+      },
+      "p1378": {
+        "name": "Maksymalna temperatura zewnętrzna uruchomienia KCWU"
+      },
+      "p1380": {
+        "name": "Rezerwa 1380"
+      },
+      "p1402": {
+        "name": "Temperatura T14, poniżej której działa program czasowy PC"
+      },
+      "p1404": {
+        "name": "Rejestr 1404 (wolny)"
+      },
+      "p1406": {
+        "name": "Rejestr 1406 (wolny)"
+      },
+      "p1408": {
+        "name": "Nadwyżka Tn do wyłączenia sprężarki CO (schematy 8 i 6)"
+      },
+      "p1412": {
+        "name": "Timer przyrostów temperatury KCO"
+      },
+      "p1414": {
+        "name": "Maksymalna temperatura zewnętrzna uruchomienia KCO"
+      },
+      "p1416": {
+        "name": "Tp dla warunku 2 rozmrażania"
+      },
+      "p1418": {
+        "name": "Rejestr 1418 (wolny)"
+      },
+      "p1420": {
+        "name": "Rejestr 1420 (wolny)"
+      },
+      "p1422": {
+        "name": "Temperatura uruchomienia pomp obiegowych CO"
+      },
+      "p1450": {
+        "name": "Pomiar temperatury pokojowej CO1",
+        "state": {
+          "sensor": "Czujnik temperatury (NTC5K)",
+          "thermostat_open_heats": "Termostat: rozwarcie grzanie, zwarcie chłodzenie",
+          "thermostat_closed_heats": "Termostat: zwarcie grzanie, rozwarcie chłodzenie",
+          "thermostat_open_both": "Termostat: rozwarcie grzanie lub chłodzenie",
+          "thermostat_closed_both": "Termostat: zwarcie grzanie lub chłodzenie"
+        }
+      },
+      "controller_clock": {
+        "name": "Czas sterownika"
+      },
+      "operating_state": {
+        "name": "Stan pracy",
+        "state": {
+          "ready": "Gotowość",
+          "heating": "Grzanie CO",
+          "hot_water": "Grzanie CWU",
+          "off": "Pompa ciepła wyłączona"
+        }
+      }
     }
   },
   "exceptions": {

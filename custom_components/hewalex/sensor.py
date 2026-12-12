@@ -1,90 +1,64 @@
-"""Sensors read from controller registers / sensory odczytywane z rejestrów sterownika.
+"""Sensors: numeric and enum registers, operating state, controller clock.
 
-Stage 3 (skeleton) exposes a few basic values; the full set comes in stage 4.
-Etap 3 (szkielet) wystawia kilka podstawowych wartości; pełny zestaw przyjdzie w etapie 4.
+Sensory: rejestry liczbowe i enum, stan pracy, zegar sterownika.
+
+Which register becomes which entity, and its names, come from catalog.py.
+Który rejestr staje się którą encją i jakie ma nazwy, określa catalog.py.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass,
-    SensorEntity,
-    SensorEntityDescription,
-    SensorStateClass,
-)
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import (
+    PERCENTAGE,
+    REVOLUTIONS_PER_MINUTE,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfFrequency,
+    UnitOfPressure,
     UnitOfTemperature,
+    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import HewalexConfigEntry
-from .coordinator import HewalexCoordinator
-from .entity import HewalexRegisterEntity
-from .geco.registers import NO_SENSOR_RAW
-
-
-@dataclass(frozen=True, kw_only=True)
-class HewalexSensorDescription(SensorEntityDescription):
-    """Sensor bound to one register / sensor powiązany z jednym rejestrem."""
-
-    address: int
-
-
-def _temperature(key: str, address: int) -> HewalexSensorDescription:
-    return HewalexSensorDescription(
-        key=key,
-        translation_key=key,
-        address=address,
-        device_class=SensorDeviceClass.TEMPERATURE,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        suggested_display_precision=1,
-    )
-
-
-SENSORS: tuple[HewalexSensorDescription, ...] = (
-    _temperature("dhw_temperature", 130),  # T1
-    _temperature("buffer_temperature", 132),  # T2
-    _temperature("outdoor_temperature", 156),  # T14
-    _temperature("air_inlet_temperature", 300),  # PC1 Ta
-    HewalexSensorDescription(
-        key="compressor_gear",
-        translation_key="compressor_gear",
-        address=200,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
-    HewalexSensorDescription(
-        key="compressor_frequency",
-        translation_key="compressor_frequency",
-        address=322,
-        device_class=SensorDeviceClass.FREQUENCY,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfFrequency.HERTZ,
-    ),
-    HewalexSensorDescription(
-        key="compressor_current",
-        translation_key="compressor_current",
-        address=318,
-        device_class=SensorDeviceClass.CURRENT,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
-        suggested_display_precision=1,
-    ),
-    HewalexSensorDescription(
-        key="supply_voltage",
-        translation_key="supply_voltage",
-        address=320,
-        device_class=SensorDeviceClass.VOLTAGE,
-        state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
-    ),
+from .catalog import (
+    BITS,
+    CLOCK_REGISTERS,
+    CONTACT_CAPABLE,
+    OPERATING_STATE_REGISTER,
+    OPERATING_STATES,
+    ROOM_INPUTS,
+    SENSOR,
+    SPECS,
+    STATE_SETS,
+    T15_INPUT,
+    Spec,
 )
+from .const import CONF_T15_CONTACT
+from .coordinator import HewalexCoordinator
+from .entity import HewalexEntity
+from .geco.registers import NO_SENSOR_RAW, Register
+
+SHORT_CIRCUIT_RAW = 1300  # 130.0 °C: short circuit or closed contact / zwarcie albo zwarty styk
+
+# Register unit -> (device class, HA unit) / jednostka rejestru -> (klasa, jednostka HA)
+UNITS: dict[str, tuple[SensorDeviceClass | None, str]] = {
+    "°C": (SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS),
+    "A": (SensorDeviceClass.CURRENT, UnitOfElectricCurrent.AMPERE),
+    "V": (SensorDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT),
+    "Hz": (SensorDeviceClass.FREQUENCY, UnitOfFrequency.HERTZ),
+    "bar": (SensorDeviceClass.PRESSURE, UnitOfPressure.BAR),
+    "s": (SensorDeviceClass.DURATION, UnitOfTime.SECONDS),
+    "min": (SensorDeviceClass.DURATION, UnitOfTime.MINUTES),
+    "rpm": (None, REVOLUTIONS_PER_MINUTE),
+    "%": (None, PERCENTAGE),
+}
 
 
 async def async_setup_entry(
@@ -93,26 +67,135 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(HewalexSensor(coordinator, description) for description in SENSORS)
+    t15_contact = entry.options.get(CONF_T15_CONTACT, False)
+    registers = coordinator.store.registers
+    entities: list[SensorEntity] = [
+        HewalexOperatingStateSensor(coordinator),
+        HewalexClockSensor(coordinator),
+    ]
+    for spec in SPECS.values():
+        if spec.platform != SENSOR or (spec.address == T15_INPUT and t15_contact):
+            continue
+        register = registers[spec.address]
+        if spec.states:
+            entities.append(HewalexEnumSensor(coordinator, spec, register))
+        else:
+            entities.append(HewalexRegisterSensor(coordinator, spec, register))
+    coordinator.add_unique_ids(entity.unique_id for entity in entities)
+    async_add_entities(entities)
 
 
-class HewalexSensor(HewalexRegisterEntity, SensorEntity):
-    """Numeric register sensor / sensor rejestru liczbowego."""
+def _diagnostic(spec: Spec, register: Register) -> bool:
+    return register.writable if spec.diagnostic is None else spec.diagnostic
 
-    entity_description: HewalexSensorDescription
 
-    def __init__(
-        self, coordinator: HewalexCoordinator, description: HewalexSensorDescription
-    ) -> None:
-        super().__init__(coordinator, description.address)
-        self.entity_description = description
+class HewalexRegisterSensor(HewalexEntity, SensorEntity):
+    """Numeric register / rejestr liczbowy."""
+
+    def __init__(self, coordinator: HewalexCoordinator, spec: Spec, register: Register) -> None:
+        self.address = spec.address
+        self._mode_register = ROOM_INPUTS.get(spec.address)
+        watch = {spec.address} | ({self._mode_register} if self._mode_register else set())
+        diagnostic = _diagnostic(spec, register)
+        super().__init__(
+            coordinator, spec.key, watch=watch, required={spec.address},
+            enabled=spec.enabled, diagnostic=diagnostic,
+        )  # fmt: skip
+        device_class, unit = UNITS.get(register.unit or "", (None, None))
+        self._attr_device_class = device_class
+        self._attr_native_unit_of_measurement = unit
+        if not diagnostic:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+        self._attr_suggested_display_precision = 1 if register.scale < 1 else 0
+
+    @property
+    def available(self) -> bool:
+        if not super().available:
+            return False
+        # A room input used as a thermostat has no temperature
+        # Wejście pokojowe użyte jako termostat nie ma temperatury
+        mode = self.store.value(self._mode_register) if self._mode_register else None
+        return not mode
 
     @property
     def native_value(self) -> int | float | None:
-        store = self.coordinator.store
-        if (
-            self.entity_description.device_class is SensorDeviceClass.TEMPERATURE
-            and store.raw(self.address) == NO_SENSOR_RAW
+        if self.address in CONTACT_CAPABLE and self.store.raw(self.address) in (
+            NO_SENSOR_RAW,
+            SHORT_CIRCUIT_RAW,
         ):
-            return None  # -50.0 °C = no sensor / brak czujnika
-        return store.value(self.address)
+            return None  # open or short circuit, not a temperature / rozwarcie albo zwarcie
+        return self.store.value(self.address)
+
+
+class HewalexEnumSensor(HewalexEntity, SensorEntity):
+    """Register with named values / rejestr z nazwanymi wartościami."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, coordinator: HewalexCoordinator, spec: Spec, register: Register) -> None:
+        self.address = spec.address
+        super().__init__(
+            coordinator, spec.key, watch={spec.address}, enabled=spec.enabled,
+            diagnostic=_diagnostic(spec, register),
+        )  # fmt: skip
+        assert spec.states is not None
+        self._states = {raw: key for raw, (key, _en, _pl) in STATE_SETS[spec.states].items()}
+        self._attr_options = list(self._states.values())
+
+    @property
+    def native_value(self) -> str | None:
+        return self._states.get(self.store.raw(self.address))  # type: ignore[arg-type]
+
+
+class HewalexOperatingStateSensor(HewalexEntity, SensorEntity):
+    """Main state from the algorithm bits p196 / główny stan z bitów algorytmu p196.
+
+    Hot water heating wins over heating, then "heat pump off", otherwise "ready".
+    Grzanie CWU ma pierwszeństwo przed CO, potem „pompa wyłączona”, w innym razie „gotowość”.
+    """
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, coordinator: HewalexCoordinator) -> None:
+        super().__init__(coordinator, "operating_state", watch={OPERATING_STATE_REGISTER})
+        self._attr_options = list(OPERATING_STATES)
+
+    @property
+    def native_value(self) -> str | None:
+        raw = self.store.raw(OPERATING_STATE_REGISTER)
+        if raw is None:
+            return None
+        for bit, state in ((1, "hot_water"), (0, "heating"), (4, "off")):
+            if raw >> bit & 1:
+                return state
+        return "ready"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        raw = self.store.raw(OPERATING_STATE_REGISTER) or 0
+        bits = BITS[OPERATING_STATE_REGISTER].bits
+        return {"flags": [bit.en for number, bit in enumerate(bits) if raw >> number & 1]}
+
+
+class HewalexClockSensor(HewalexEntity, SensorEntity):
+    """Date and time of the controller / data i czas sterownika."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator: HewalexCoordinator) -> None:
+        super().__init__(
+            coordinator, "controller_clock", watch=CLOCK_REGISTERS, enabled=False, diagnostic=True
+        )
+
+    @property
+    def native_value(self) -> datetime | None:
+        year, month, day, _weekday, hour, minute, second = (
+            self.store.raw(address) for address in CLOCK_REGISTERS
+        )
+        try:
+            return datetime(
+                2000 + year, month, day, hour, minute, second,  # type: ignore[operator,arg-type]
+                tzinfo=dt_util.get_default_time_zone(),
+            )  # fmt: skip
+        except TypeError, ValueError:
+            return None

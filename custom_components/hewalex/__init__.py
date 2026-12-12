@@ -15,6 +15,7 @@ from homeassistant.const import CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 
 from .const import CONF_SOURCE_HOST, DOMAIN, MANUFACTURER, MODEL, SILENCE_CHECK_INTERVAL
@@ -58,9 +59,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> b
     coordinator.device_id = device.id
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _remove_stale_entities(hass, entry, coordinator.unique_ids)
     return True
 
 
+def _remove_stale_entities(
+    hass: HomeAssistant, entry: HewalexConfigEntry, unique_ids: set[str]
+) -> None:
+    """Remove entities this version no longer creates, e.g. after changing the T15 option.
+
+    Usuwa encje, których ta wersja już nie tworzy, np. po zmianie opcji T15.
+    """
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id not in unique_ids:
+            registry.async_remove(entity.entity_id)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> bool:
-    """Stop listening / koniec nasłuchu (the socket closes in async_on_unload)."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Stop listening and wait until the port is free / koniec nasłuchu, port znów wolny."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.listener.async_stop()
+    return unloaded

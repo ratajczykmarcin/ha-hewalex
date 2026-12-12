@@ -181,6 +181,19 @@ def test_udp_listener_never_sends() -> None:
     asyncio.run(scenario())
 
 
+def test_async_stop_frees_the_port() -> None:
+    async def scenario() -> None:
+        listener = GecoListener()
+        await listener.start("127.0.0.1", 0)
+        port = listener.port
+        await listener.async_stop()
+        again = GecoListener()
+        await again.start("127.0.0.1", port)  # no "address in use" / bez „adres zajęty”
+        await again.async_stop()
+
+    asyncio.run(scenario())
+
+
 def test_start_twice_fails() -> None:
     async def scenario() -> None:
         listener = GecoListener()

@@ -13,6 +13,7 @@ bez danych ze sterownika.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from datetime import datetime
 from time import monotonic
 from typing import TYPE_CHECKING
@@ -45,6 +46,8 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         self.timeout = 60 * entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
         self.data = frozenset()
         self.device_id: str | None = None  # set by async_setup_entry
+        # Unique IDs of the entities created by the platforms / encje utworzone przez platformy
+        self.unique_ids: set[str] = set()
         self._started = monotonic()
         listener.on_update = self._handle_changes
 
@@ -52,6 +55,10 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
     def store(self) -> RegisterStore:
         """Register values / wartości rejestrów."""
         return self.listener.store
+
+    def add_unique_ids(self, unique_ids: Iterable[str | None]) -> None:
+        """Remember created entities / zapamiętuje utworzone encje."""
+        self.unique_ids.update(uid for uid in unique_ids if uid)
 
     @callback
     def _handle_changes(self, changed: set[int]) -> None:

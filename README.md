@@ -11,8 +11,7 @@ data from the RS485 bus through an RS485-to-Ethernet converter and shows it in H
 
 **[Polski opis niżej](#polski)**
 
-> **Status: early development (0.1.x).** Only a few basic sensors are exposed now; the full set of
-> values (all temperatures, states, alarms, schedules) is coming. Read-only: no settings can be changed.
+> **Status: testing (0.x).** All known values are available. Read-only: no settings can be changed yet.
 
 ## How it works
 
@@ -117,19 +116,33 @@ flow that already listens on the same port).
 
 ## Entities
 
-| Entity | Register |
-|---|---|
-| Hot water temperature (T1) | 130 |
-| Buffer temperature (T2) | 132 |
-| Outdoor temperature (T14) | 156 |
-| Air inlet temperature (Ta) | 300 |
-| Compressor gear | 200 |
-| Compressor frequency | 322 |
-| Compressor current | 318 |
-| Supply voltage | 320 |
-| Connection (diagnostic) | on while data arrives |
+Every one of the 354 known controller registers is available, with English and Polish names. About
+60 entities are enabled by default (the values most people use); the rest are created disabled and can
+be enabled in Home Assistant (entity settings → Enabled).
 
-A temperature of −50.0 °C from the controller means "no sensor" and is shown as unknown.
+**Enabled by default:** temperatures T1–T14, outdoor unit values (air inlet Ta, evaporator, discharge
+and suction temperatures, expansion valve, current, voltage, compressor frequency, pressures,
+defrosting), compressor and condenser pump gear, controller and operating state, set temperatures and
+the main hot water and heating settings, PV cooperation, heat storage, guest mode, pumps, valve and
+heaters, high tariff, the heat storage program, a summary **Alarm**, and a diagnostic **Connection**.
+
+**Disabled by default:** all other settings, sensor statuses, every single alarm and protection bit,
+the other hourly programs, the second outdoor unit, the controller clock and unknown registers.
+
+Good to know:
+
+- **Settings are read-only for now** (shown as diagnostic sensors). Changing them is planned later.
+- **Room inputs T12 and T13** can be wired to a thermostat. The integration reads the controller's
+  setting (room measurement of circuit 1 and 2): in thermostat mode the temperature entity becomes
+  unavailable and a *Room thermostat* sensor shows the heating demand instead.
+- **Input T15** can be wired to a contact, for example a flow switch. Turn on *Input T15 is a contact*
+  in the integration options to get a contact sensor instead of the T15 temperature.
+- A temperature of −50.0 °C or 130.0 °C from the controller means an open or short circuit (no
+  sensor) and is shown as unknown.
+- **Hourly programs** (hot water, circuits 1–3, heat storage, silent mode, heat pump) are *on* when the
+  program is active now, by the controller's clock. Their attributes list the active hours for
+  Monday–Friday, Saturday and Sunday.
+- **Alarm** is on when any alarm bit is set; its `active` attribute lists them.
 
 ## Diagnostics
 
@@ -168,8 +181,7 @@ all decoded values (the serial number is removed). Counters worth checking:
 Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje dane pompy z magistrali
 RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant.
 
-> **Wczesna wersja (0.1.x).** Na razie tylko kilka podstawowych sensorów; pełny zestaw wartości
-> (temperatury, stany, alarmy, harmonogramy) będzie później. Tylko odczyt: nie zmienia ustawień.
+> **Wersja testowa (0.x).** Dostępne są wszystkie znane wartości. Tylko odczyt: nie zmienia jeszcze ustawień.
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
@@ -247,6 +259,27 @@ jest w fazie testów i nazwy encji mogą się zmienić.
 Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta (np. przepływ Node-RED, który
 już słucha na tym samym porcie). W opcjach ustawisz, po ilu minutach bez danych encje stają się
 niedostępne (domyślnie 5).
+
+### Encje
+
+Dostępny jest każdy z 354 znanych rejestrów sterownika, z nazwami po polsku i angielsku. Około 60 encji
+jest domyślnie włączonych (najczęściej używane wartości); pozostałe są utworzone jako wyłączone i można je
+włączyć w Home Assistant (ustawienia encji → Włączona).
+
+- **Domyślnie włączone:** temperatury T1–T14, wartości jednostki zewnętrznej, bieg sprężarki i pompy
+  skraplacza, stan sterownika i stan pracy, temperatury zadane i główne ustawienia CWU i CO, współpraca z PV,
+  magazyn ciepła, tryb gości, pompy, zawór i grzałki, wysoka taryfa, program magazynu ciepła, zbiorczy
+  **Alarm** i diagnostyczne **Połączenie**.
+- **Ustawienia są na razie tylko do odczytu** (sensory diagnostyczne).
+- **Wejścia T12 i T13** mogą być termostatami. Integracja odczytuje ustawienie sterownika (pomiar
+  temperatury pokojowej CO1 i CO2): w trybie termostatu temperatura jest niedostępna, a czujnik *Termostat
+  pokojowy* pokazuje żądanie grzania.
+- **Wejście T15** może być stykiem, np. czujnikiem przepływu: włącz w opcjach integracji *Wejście T15 to
+  styk*, a zamiast temperatury T15 pojawi się czujnik styku.
+- −50,0 °C albo 130,0 °C ze sterownika to rozwarcie albo zwarcie (brak czujnika), pokazywane jako nieznane.
+- **Programy godzinowe** są *włączone*, gdy program jest aktywny teraz (według zegara sterownika); atrybuty
+  podają aktywne godziny dla Pn–Pt, soboty i niedzieli.
+- **Alarm** jest włączony, gdy ustawiony jest jakikolwiek bit alarmu; atrybut `active` je wymienia.
 
 **Diagnostyka:** **Ustawienia → Urządzenia oraz usługi → Hewalex → ⋮ → Pobierz diagnostykę** (bez numeru
 seryjnego). `repeated_requests` powinno być 0; większa wartość zwykle oznacza, że na magistrali nadaje

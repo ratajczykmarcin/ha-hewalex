@@ -64,6 +64,7 @@ class GecoListener:
         self._clock = clock
         self._parser = FrameParser()
         self._transport: asyncio.DatagramTransport | None = None
+        self._closed: asyncio.Future[None] | None = None
         self.last_data_at: float | None = None  # last controller data / ostatnie dane sterownika
 
     @property
@@ -90,13 +91,31 @@ class GecoListener:
             lambda: _GecoProtocol(self), local_addr=(host, port)
         )
         self._transport = transport
+        self._closed = loop.create_future()
         _LOGGER.debug("Listening on %s:%s", host, self.port)
 
     def stop(self) -> None:
-        """Close the socket / zamyka gniazdo."""
+        """Start closing the socket; it is closed on the next loop iteration.
+
+        Zaczyna zamykać gniazdo; zamyka się w kolejnym obiegu pętli.
+        """
         if self._transport is not None:
             self._transport.close()
             self._transport = None
+
+    async def async_stop(self) -> None:
+        """Close the socket and wait until the port is free again.
+
+        Zamyka gniazdo i czeka, aż port będzie znów wolny (ważne przy przeładowaniu).
+        """
+        closed = self._closed
+        self.stop()
+        if closed is not None:
+            await closed
+
+    def _socket_closed(self) -> None:
+        if self._closed is not None and not self._closed.done():
+            self._closed.set_result(None)
 
     def seconds_since_data(self, now: float | None = None) -> float | None:
         """Seconds since the last controller data, None if none yet.
@@ -162,3 +181,4 @@ class _GecoProtocol(asyncio.DatagramProtocol):
     def connection_lost(self, exc: Exception | None) -> None:
         if exc is not None:
             _LOGGER.warning("UDP socket closed with error: %s", exc)
+        self._listener._socket_closed()

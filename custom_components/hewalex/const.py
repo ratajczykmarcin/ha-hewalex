@@ -12,6 +12,7 @@ MODEL: Final = "PCCO"
 # Config entry keys / klucze wpisu konfiguracji
 CONF_SOURCE_HOST: Final = "source_host"  # optional converter IP filter / opcjonalny filtr IP
 CONF_TIMEOUT: Final = "timeout"  # minutes without data -> unavailable / minuty bez danych
+CONF_T15_CONTACT: Final = "t15_contact"  # input T15 is a contact / wejście T15 to styk
 
 DEFAULT_PORT: Final = 4196
 DEFAULT_TIMEOUT: Final = 5  # minutes / minuty

@@ -1,8 +1,14 @@
 {
   "entity": {
+    "binary_sensor": {
+      "p152_thermostat": { "default": "mdi:thermostat" },
+      "p154_thermostat": { "default": "mdi:thermostat" },
+      "schedule_heat_storage": { "default": "mdi:calendar-clock" }
+    },
     "sensor": {
-      "compressor_gear": { "default": "mdi:speedometer" },
-      "air_inlet_temperature": { "default": "mdi:fan" }
+      "p200": { "default": "mdi:speedometer" },
+      "p300": { "default": "mdi:fan" },
+      "operating_state": { "default": "mdi:heat-pump" }
     }
   }
 }
