@@ -22,7 +22,7 @@
       "cannot_bind": "Cannot listen on this port. It may be used by another program or integration.",
       "no_data": "Nothing arrived on this port. Check the converter's destination IP and port, and the firewall.",
       "wrong_source": "Data arrived, but from a different address than the converter IP you entered.",
-      "no_frames": "Data arrived, but it contains no Hewalex frames. Check the converter's serial settings.",
+      "no_frames": "Data arrived, but it contains no Hewalex frames. Check the converter's serial settings (38400 8N1) and that its protocol is None.",
       "no_controller_data": "Hewalex frames arrived, but no answer with the controller's serial number. Make sure ekontrol is connected and working."
     },
     "abort": {

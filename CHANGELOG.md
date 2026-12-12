@@ -6,6 +6,14 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- The integration is shown as "Hewalex (custom integration)". The domain stays `hewalex`, so existing
+  installations keep working.
+- README: notice that this is an unofficial project, not affiliated with Hewalex; installation through
+  the Marketplace (HACS); full converter settings (framing rule, multi-host timing).
+- Setup error "no Hewalex frames" also points to the converter's protocol setting.
+
 ## [0.1.0] - 2026-12-10
 
 First test release.

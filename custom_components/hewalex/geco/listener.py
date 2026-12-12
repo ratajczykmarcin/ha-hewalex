@@ -30,8 +30,8 @@ _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PORT = 4196
 
-# A pause after which unfinished frame bytes are dropped (a 70 B frame takes ~20 ms on the bus)
-# Przerwa, po której niedokończona ramka jest odrzucana (ramka 70 B trwa ok. 20 ms na magistrali)
+# A pause after which unfinished frame bytes are dropped (the longest frame, 80 B, takes ~21 ms)
+# Przerwa, po której niedokończona ramka jest odrzucana (najdłuższa ramka, 80 B, trwa ok. 21 ms)
 FLUSH_GAP = 0.25
 
 UpdateCallback = Callable[[set[int]], None]

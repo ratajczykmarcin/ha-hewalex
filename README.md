@@ -1,6 +1,10 @@
-# Hewalex heat pump for Home Assistant
+# Hewalex heat pump: custom integration for Home Assistant
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ratajczykmarcin&repository=ha-hewalex&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ratajczykmarcin&repository=ha-hewalex&category=integration)
+
+> **Unofficial project.** This is a community-made custom integration. It is not affiliated with,
+> endorsed, supported or authorized by Hewalex. "Hewalex" and "PCCO" are trademarks of their owner and
+> are used here only to identify the devices this integration works with. Use it at your own risk.
 
 Custom integration for **Hewalex PCCO heat pumps with the G-426 controller**. It reads the heat pump's
 data from the RS485 bus through an RS485-to-Ethernet converter and shows it in Home Assistant.
@@ -25,7 +29,8 @@ G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller,
 
 ## Requirements
 
-- Home Assistant 2026.3 or newer, with [HACS](https://hacs.xyz/).
+- Home Assistant 2026.3 or newer, with the **Marketplace** (built in since Home Assistant 2026.11) or
+  [HACS](https://hacs.xyz/) on older versions.
 - An RS485-to-Ethernet converter on the bus between the controller and ekontrol. Tested with
   **Waveshare RS485 TO ETH (B)**.
 - A working **ekontrol** module. Without it nobody asks the controller for data, so there is nothing
@@ -33,42 +38,75 @@ G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller,
 
 ## Converter settings
 
-Tested settings for Waveshare RS485 TO ETH (B), set in its web page or the Vircom tool:
+Settings of a working installation with **Waveshare RS485 TO ETH (B)** (firmware V1.452). Most of them
+are on the converter's web page; the framing rule and a few options only in the Vircom tool.
+
+**Required**
 
 | Setting | Value |
 |---|---|
-| Work mode | UDP |
-| Serial port | 38400 baud, 8 data bits, no parity, 1 stop bit (8N1), no flow control |
-| Destination IP | the IP address of your Home Assistant |
-| Destination port | 4196 (or the port you set in the integration) |
+| Work Mode | UDP |
+| Destination IP (Vircom: Dest. IP) | the IP address of your Home Assistant |
+| Destination Port (Vircom: Dest. Port) | 4196, or the port you set in the integration |
+| Baud Rate, Databits, Parity, Stopbits | 38400, 8, None, 1 (8N1) |
+| Flow control | None |
+| Protocol (web: Multi-Host Settings; Vircom: Transfer Protocol) | None: bytes are passed unchanged, no Modbus conversion |
+
+**Framing rule** (Vircom → Framing Rule): when the converter closes a UDP datagram.
+
+| Setting | Value | Why |
+|---|---|---|
+| Max Interval | 3 ms | a datagram goes out after 3 ms of silence on the bus, so each frame usually gets its own datagram; shorter is better |
+| Max Frame Length | 1300 bytes | more than any frame (the longest is 80 bytes) |
+
+The integration also copes with frames glued together or split between datagrams.
+
+**Multi-host** (web: Multi-Host Settings; Vircom: More Advanced Settings → RS485 Multi-Host Support
+Settings). These only matter when something *transmits* through the converter, for example a Node-RED
+flow that polls the controller. This integration never transmits, so they do not affect it.
+
+| Setting | Value |
+|---|---|
+| Enable Multi-host | Yes |
+| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms (a multiple of 32) |
+| RS485 Conflict Time Gap (Vircom: RS485 bus conflict detection) | on, 20 ms: send only after the bus has been idle for 20 ms |
+
+Even with conflict detection, a second device that transmits collides with ekontrol, because ekontrol
+does not wait for a free bus. We measured about 800 repeated ekontrol requests per hour while Node-RED was
+polling the controller, and none without it. The integration's diagnostics show this as
+`repeated_requests`.
+
+**Other settings of the tested installation:** IP mode Static (a fixed converter address, useful for
+the integration's IP filter), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, Keep Alive Time 60 s.
 
 ## Installation
 
-1. Click the **Open in HACS** button above, or in HACS open the menu ⋮ → **Custom repositories**,
-   add `https://github.com/ratajczykmarcin/ha-hewalex` with type **Integration**.
-2. Open **Hewalex** in HACS and click **Download**.
+1. Click the **Open in Marketplace** button above, or add `https://github.com/ratajczykmarcin/ha-hewalex`
+   as a custom repository of type **Integration** in the Marketplace (HACS).
+2. Open **Hewalex (custom integration)** in the Marketplace and click **Download**.
 3. Restart Home Assistant.
 
 ## Versions and updates
 
-Each version is a GitHub release (`vX.Y.Z`, see the [changelog](CHANGELOG.md)). HACS checks for new
-releases by itself: a new version shows up in **Settings → Updates** and can be installed from there
-(then restart Home Assistant). To check right away: HACS → **Hewalex** → ⋮ → **Update information**.
-Until version 1.0 the integration is in testing and entities may still be renamed.
+Each version is a GitHub release (`vX.Y.Z`, see the [changelog](CHANGELOG.md)). The Marketplace checks
+for new releases by itself: a new version shows up in **Settings → Updates** and can be installed from
+there (then restart Home Assistant). To check right away, open the integration in the Marketplace and
+refresh its information from the ⋮ menu. Until version 1.0 the integration is in testing and entities
+may still be renamed.
 
 ## Configuration
 
 [![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hewalex)
 
 1. Click the button above, or go to **Settings → Devices & services → Add integration** and choose
-   **Hewalex**.
+   **Hewalex (custom integration)**.
 2. Enter the **UDP port** (4196 by default) and, optionally, the **converter IP address** to accept
    data only from it.
 3. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
    then creates the device. If nothing usable arrives, the form says what it saw:
    - *Nothing arrived*: check the converter's destination IP and port, and any firewall.
    - *Data came from a different address*: check the converter IP you entered.
-   - *No Hewalex frames*: check the converter's serial settings.
+   - *No Hewalex frames*: check the converter's serial settings and Protocol None.
    - *No answer with the serial number*: check that ekontrol is connected and working.
 
 The UDP port must not be used by anything else on the Home Assistant host (for example a Node-RED
@@ -122,6 +160,11 @@ all decoded values (the serial number is removed). Counters worth checking:
 
 ## Polski
 
+> **Projekt nieoficjalny.** To integracja stworzona przez społeczność. Nie jest powiązana z firmą Hewalex
+> ani przez nią autoryzowana, popierana czy wspierana. Nazwy „Hewalex” i „PCCO” są znakami towarowymi ich
+> właściciela i służą tu wyłącznie do wskazania urządzeń, z którymi integracja współpracuje. Używasz jej
+> na własne ryzyko.
+
 Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje dane pompy z magistrali
 RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant.
 
@@ -133,28 +176,69 @@ wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez 
 magistrali. Integracja **tylko słucha** i nigdy nic nie wysyła, więc nie zakłóca pracy ekontrol ani pompy.
 Bez działającego ekontrol nie ma czego słuchać.
 
-**Wymagania:** Home Assistant 2026.3 lub nowszy z HACS, konwerter RS485-Ethernet (sprawdzony:
-Waveshare RS485 TO ETH (B)) i działający moduł ekontrol.
+**Wymagania:** Home Assistant 2026.3 lub nowszy z **Marketplace** (wbudowany od Home Assistant 2026.11)
+albo z HACS w starszych wersjach, konwerter RS485-Ethernet (sprawdzony: Waveshare RS485 TO ETH (B))
+i działający moduł ekontrol.
 
-**Ustawienia konwertera:** tryb UDP; port szeregowy 38400, 8N1, bez kontroli przepływu; docelowy adres IP
-to adres Home Assistanta; docelowy port 4196 (albo ten ustawiony w integracji).
+### Ustawienia konwertera
 
-**Instalacja:**
+Ustawienia działającej instalacji z **Waveshare RS485 TO ETH (B)** (firmware V1.452). Większość jest na
+stronie WWW konwertera; reguła ramkowania i kilka opcji tylko w programie Vircom.
 
-1. Kliknij przycisk **Open in HACS** na górze strony albo w HACS wybierz menu ⋮ → **Custom repositories**
-   i dodaj `https://github.com/ratajczykmarcin/ha-hewalex` jako **Integration**.
-2. Otwórz **Hewalex** w HACS i kliknij **Download**.
+**Wymagane**
+
+| Ustawienie | Wartość |
+|---|---|
+| Work Mode | UDP |
+| Destination IP (Vircom: Dest. IP) | adres IP Home Assistanta |
+| Destination Port (Vircom: Dest. Port) | 4196 albo port ustawiony w integracji |
+| Baud Rate, Databits, Parity, Stopbits | 38400, 8, None, 1 (8N1) |
+| Flow control | None |
+| Protocol (WWW: Multi-Host Settings; Vircom: Transfer Protocol) | None: bajty bez zmian, bez konwersji Modbus |
+
+**Reguła ramkowania** (Vircom → Framing Rule), czyli kiedy konwerter zamyka datagram UDP:
+
+| Ustawienie | Wartość | Dlaczego |
+|---|---|---|
+| Max Interval | 3 ms | datagram wychodzi po 3 ms ciszy na magistrali, więc zwykle każda ramka ma własny datagram; im krócej, tym lepiej |
+| Max Frame Length | 1300 bajtów | więcej niż jakakolwiek ramka (najdłuższa ma 80 bajtów) |
+
+Integracja radzi sobie też z ramkami sklejonymi albo podzielonymi między datagramy.
+
+**Multi-host** (WWW: Multi-Host Settings; Vircom: More Advanced Settings → RS485 Multi-Host Support
+Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez konwerter, np. przepływ
+Node-RED odpytujący sterownik. Ta integracja nigdy nie nadaje, więc jej nie dotyczą.
+
+| Ustawienie | Wartość |
+|---|---|
+| Enable Multi-host | Yes |
+| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms (wielokrotność 32) |
+| RS485 Conflict Time Gap (Vircom: RS485 bus conflict detection) | włączone, 20 ms: nadawanie dopiero po 20 ms ciszy na magistrali |
+
+Nawet z wykrywaniem konfliktów drugie urządzenie, które nadaje, koliduje z ekontrol, bo ekontrol nie czeka
+na wolną magistralę. Zmierzyliśmy ok. 800 powtórzonych zapytań ekontrol na godzinę, gdy Node-RED odpytywał
+sterownik, i zero bez niego. W diagnostyce integracji widać to jako `repeated_requests`.
+
+**Pozostałe ustawienia sprawdzonej instalacji:** IP mode Static (stały adres konwertera, przydatny do
+filtra IP w integracji), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, Keep Alive Time 60 s.
+
+### Instalacja
+
+1. Kliknij przycisk **Open in Marketplace** na górze strony albo dodaj w Marketplace (HACS)
+   `https://github.com/ratajczykmarcin/ha-hewalex` jako własne repozytorium typu **Integration**.
+2. Otwórz **Hewalex (custom integration)** w Marketplace i kliknij **Download**.
 3. Uruchom ponownie Home Assistanta.
 
 **Wersje i aktualizacje:** każda wersja to wydanie na GitHubie (`vX.Y.Z`, zmiany w
-[CHANGELOG.md](CHANGELOG.md)). HACS sam sprawdza nowe wydania: nowa wersja pojawi się w **Ustawienia →
-Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Od razu: HACS → **Hewalex**
-→ ⋮ → **Aktualizuj informacje**. Do wersji 1.0 integracja jest w fazie testów i nazwy encji mogą się zmienić.
+[CHANGELOG.md](CHANGELOG.md)). Marketplace sam sprawdza nowe wydania: nowa wersja pojawi się w
+**Ustawienia → Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Żeby
+sprawdzić od razu, otwórz integrację w Marketplace i odśwież informacje z menu ⋮. Do wersji 1.0 integracja
+jest w fazie testów i nazwy encji mogą się zmienić.
 
-**Konfiguracja:**
+### Konfiguracja
 
 1. Kliknij przycisk **Add integration** w sekcji Configuration albo wybierz **Ustawienia → Urządzenia
-   oraz usługi → Dodaj integrację → Hewalex**.
+   oraz usługi → Dodaj integrację → Hewalex (custom integration)**.
 2. Podaj **port UDP** (domyślnie 4196) i opcjonalnie **adres IP konwertera**.
 3. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
    Jeśli nic użytecznego nie przyjdzie, formularz pokaże, co było widać (brak danych, inny nadawca,

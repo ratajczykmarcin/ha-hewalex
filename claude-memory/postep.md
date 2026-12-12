@@ -217,3 +217,30 @@
 - Decyzja użytkownika: w etapie 4 **wszystkie** encje z nazwami PL i EN (ok. 555 tekstów: 354 nazwy,
   61 stanów enum, 140 bitów). Projekt encji zapisany w plan.md (do potwierdzenia na starcie sesji 5).
 - Koniec dnia: replay na RPi zatrzymany.
+
+### 2026-12-12, sesja 5
+- Użytkownik wkleił odpowiedź innego czatu o nazwie „Hewalex” (znak towarowy). Analiza: używanie nazwy
+  producenta do wskazania zgodności jest typowe (większość integracji HA nazywa się jak marka) i co do zasady
+  dozwolone, o ile nie sugeruje oficjalności; nie znaleziono reguły HA/Marketplace o nazwach (jedyna
+  potwierdzona: integracje spoza HA nie mogą używać grafik Home Assistant). Rada „domena ha-hewalex /
+  hewalex-heatpump” jest błędna: HA nie dopuszcza „-” w domenie (sprawdzone `valid_domain`), a zmiana domeny
+  psuje instalacje. Rekomendacja: domena `hewalex` bez zmian; nazwa wyświetlana „Hewalex (unofficial)”
+  (manifest + hacs.json); zastrzeżenie w README (EN i PL); ikona neutralna (już jest); opis repo na GitHubie
+  z „unofficial” (robi użytkownik). Czeka na decyzję użytkownika.
+- Ikona w HACS przed instalacją: potwierdzone w kodzie HA (`components/brands`): katalog `brand/` jest czytany
+  tylko dla zainstalowanej integracji; przed instalacją obraz idzie z CDN `home-assistant/brands`, gdzie nie ma
+  `hewalex` → zaślepka. Normalne dla integracji spoza HA. Ewentualnie PR do `home-assistant/brands`
+  (`custom_integrations/hewalex/`), nie wiadomo, czy nadal przyjmują; rekomendacja: nie teraz.
+- Do sprawdzenia: od HA 2026.11 HACS jest wbudowany jako „Marketplace” (źródła prasowe); README mówi „HACS”.
+- **Decyzje użytkownika (sesja 5):** nazwa wyświetlana **„Hewalex (custom integration)”** (manifest + hacs.json;
+  domena `hewalex` bez zmian); zastrzeżenie „projekt nieoficjalny” na górze README (EN i PL). Na RPi jest
+  **Marketplace** (HACS wbudowany) → README mówi „Marketplace (HACS)”, bez dokładnych ścieżek menu (nieznane).
+- README: pełne ustawienia konwertera Waveshare RS485 TO ETH (B) fw V1.452 z prywatnych zrzutów
+  (`HA Istniejące/Konwerter/`, bez IP/MAC): UDP, 38400 8N1, flow None, Protocol None; Framing Rule (Vircom):
+  Max Interval 3 ms, Max Frame Length 1300 B; Multi-host: Enable Yes, Instruction Time out 224 ms (×32),
+  RS485 Conflict Time Gap 20 ms (wykrywanie konfliktu); IP mode Static, Dest. Mode Dynamic, No-Data-Restart
+  Disable, Keep Alive 60 s. Znaczenia Dest. Mode i Multi Dest-IP nie potwierdzono w dokumentacji Waveshare
+  (pomysł do sprawdzenia: Multi Dest-IP jako drugi odbiorca, np. RPi, bez przekazywania przez Node-RED).
+- Najdłuższa ramka w nagraniach: 80 B (najdłuższy datagram 94 B); poprawione w README i listener.py.
+- Komunikat no_frames wskazuje też Protocol None. CHANGELOG [Unreleased] uzupełniony. Zacommitowane i wypchnięte
+  za zgodą użytkownika; **nowa nazwa trafi do użytkowników z wydaniem v0.2.0** (decyzja użytkownika).

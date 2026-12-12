@@ -22,7 +22,7 @@
       "cannot_bind": "Nie można nasłuchiwać na tym porcie. Może go używać inny program albo integracja.",
       "no_data": "Na ten port nic nie przyszło. Sprawdź docelowy adres IP i port w konwerterze oraz zaporę.",
       "wrong_source": "Dane przyszły, ale z innego adresu niż podany adres IP konwertera.",
-      "no_frames": "Dane przyszły, ale nie ma w nich ramek Hewalex. Sprawdź ustawienia portu szeregowego konwertera.",
+      "no_frames": "Dane przyszły, ale nie ma w nich ramek Hewalex. Sprawdź ustawienia portu szeregowego konwertera (38400 8N1) i czy protokół to None.",
       "no_controller_data": "Ramki Hewalex przyszły, ale bez odpowiedzi z numerem seryjnym sterownika. Sprawdź, czy ekontrol jest podłączony i działa."
     },
     "abort": {

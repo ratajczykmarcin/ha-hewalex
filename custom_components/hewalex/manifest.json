@@ -1,6 +1,6 @@
 {
   "domain": "hewalex",
-  "name": "Hewalex",
+  "name": "Hewalex (custom integration)",
   "codeowners": ["@ratajczykmarcin"],
   "config_flow": true,
   "documentation": "https://github.com/ratajczykmarcin/ha-hewalex",
