@@ -8,7 +8,7 @@ Który rejestr staje się którą encją i jakie ma nazwy, określa catalog.py.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
@@ -22,8 +22,9 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import HewalexConfigEntry
 from .catalog import (
@@ -71,6 +72,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         HewalexOperatingStateSensor(coordinator),
         HewalexClockSensor(coordinator),
+        HewalexLastDataSensor(coordinator),
     ]
     for spec in SPECS.values():
         if spec.platform != SENSOR or (spec.address == T15_INPUT and t15_contact):
@@ -147,6 +149,12 @@ class HewalexEnumSensor(HewalexEntity, SensorEntity):
     def native_value(self) -> str | None:
         return self._states.get(self.store.raw(self.address))  # type: ignore[arg-type]
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        # The number behind the state, as the old "... - wartość" sensors showed it
+        # Liczba stojąca za stanem, jak w dawnych sensorach „... - wartość”
+        return {"value": self.store.raw(self.address)}
+
 
 class HewalexVersionSensor(HewalexEntity, SensorEntity):
     """Version shown like in the ekontrol portal, e.g. "2u" / wersja jak w portalu, np. „2u”."""
@@ -215,3 +223,39 @@ class HewalexClockSensor(HewalexEntity, SensorEntity):
         except TypeError, ValueError:
             return None
         return moment.strftime("%Y-%m-%d %H:%M")
+
+
+class HewalexLastDataSensor(HewalexEntity, SensorEntity):
+    """When controller data last arrived, to the minute, e.g. "2026-12-13 10:15".
+
+    Kiedy ostatnio przyszły dane sterownika, co do minuty, np. „2026-12-13 10:15”.
+
+    Always available, so during an outage it shows when the data stopped.
+    Zawsze dostępny, więc podczas przerwy pokazuje, kiedy dane przestały przychodzić.
+    """
+
+    def __init__(self, coordinator: HewalexCoordinator) -> None:
+        super().__init__(coordinator, "last_data", diagnostic=True)
+        self._written: str | None = None
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> str | None:
+        silent = self.coordinator.listener.seconds_since_data()
+        if silent is None:
+            return None
+        return (dt_util.now() - timedelta(seconds=silent)).strftime("%Y-%m-%d %H:%M")
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        value = self.native_value
+        if value != self._written:
+            self._written = value
+            self.async_write_ha_state()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self._written = self.native_value

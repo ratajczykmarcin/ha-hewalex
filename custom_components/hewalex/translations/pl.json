@@ -651,6 +651,9 @@
       "p104": {
         "name": "Wersja sprzętu"
       },
+      "p106": {
+        "name": "Numer seryjny"
+      },
       "p110": {
         "name": "ID modułu"
       },
@@ -945,7 +948,8 @@
         }
       },
       "p316": {
-        "name": "Stopień otwarcia zaworu rozprężnego EV1"
+        "name": "Stopień otwarcia zaworu rozprężnego EV1",
+        "unit_of_measurement": "kroki"
       },
       "p318": {
         "name": "Prąd sprężarki"
@@ -1026,7 +1030,8 @@
         }
       },
       "p366": {
-        "name": "PC2 stopień otwarcia zaworu rozprężnego EV2"
+        "name": "PC2 stopień otwarcia zaworu rozprężnego EV2",
+        "unit_of_measurement": "kroki"
       },
       "p368": {
         "name": "PC2 prąd sprężarki"
@@ -1417,7 +1422,12 @@
         "name": "Bufor EKO"
       },
       "p1162": {
-        "name": "Zawór mieszający (konfiguracja)"
+        "name": "Zawór mieszający (konfiguracja)",
+        "state": {
+          "none": "Brak",
+          "circuit": "CO",
+          "installation": "Instalacja CO"
+        }
       },
       "p1164": {
         "name": "Współpraca z PV (konfiguracja)"
@@ -1675,6 +1685,9 @@
       },
       "controller_clock": {
         "name": "Czas sterownika"
+      },
+      "last_data": {
+        "name": "Ostatnie dane"
       },
       "operating_state": {
         "name": "Stan pracy",

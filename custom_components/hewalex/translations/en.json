@@ -651,6 +651,9 @@
       "p104": {
         "name": "Hardware version"
       },
+      "p106": {
+        "name": "Serial number"
+      },
       "p110": {
         "name": "Module ID"
       },
@@ -945,7 +948,8 @@
         }
       },
       "p316": {
-        "name": "Expansion valve EV1 opening"
+        "name": "Expansion valve EV1 opening",
+        "unit_of_measurement": "steps"
       },
       "p318": {
         "name": "Compressor current"
@@ -1026,7 +1030,8 @@
         }
       },
       "p366": {
-        "name": "HP2 expansion valve EV2 opening"
+        "name": "HP2 expansion valve EV2 opening",
+        "unit_of_measurement": "steps"
       },
       "p368": {
         "name": "HP2 compressor current"
@@ -1417,7 +1422,12 @@
         "name": "Eco buffer"
       },
       "p1162": {
-        "name": "Mixing valve (configuration)"
+        "name": "Mixing valve (configuration)",
+        "state": {
+          "none": "None",
+          "circuit": "Heating circuit (CO)",
+          "installation": "Heating installation"
+        }
       },
       "p1164": {
         "name": "PV cooperation (configuration)"
@@ -1675,6 +1685,9 @@
       },
       "controller_clock": {
         "name": "Controller time"
+      },
+      "last_data": {
+        "name": "Last data"
       },
       "operating_state": {
         "name": "Operating state",

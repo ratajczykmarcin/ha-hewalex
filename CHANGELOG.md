@@ -6,6 +6,17 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b1] - 2026-12-13
+
+First beta of version 1.0: every entity of the old Node-RED and MQTT setup has a counterpart.
+
+### Added
+
+- Serial number sensor (diagnostic) and "Last data": when controller data last arrived, to the minute.
+- Mixing valve configuration shown as none, heating circuit or heating installation.
+- Enum sensors have a `value` attribute with the number behind the state.
+- The expansion valve opening is shown in steps.
+
 ### Changed
 
 - Controller time is shown as date and time to the minute (for example "2026-12-13 10:15") instead of
@@ -64,7 +75,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...HEAD
+[1.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0b1
 [0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ratajczykmarcin/ha-hewalex/releases/tag/v0.1.0

@@ -306,3 +306,16 @@
   zmienia się najwyżej raz na minutę (test: sama zmiana sekund nie zgłasza stanu). 478 testów zielonych.
   CHANGELOG [Unreleased] i README uzupełnione. **Zacommitowane lokalnie, NIE wypchnięte (decyzja
   użytkownika); bez podbicia wersji i tagu.** Wydanie (np. v0.2.2) i push dopiero na prośbę użytkownika.
+- **Porównanie ze starym YAML (prośba użytkownika, 2026-12-13):** 56 encji pompy (bez 4 statusów zapisu
+  Node-RED): 50 z pełnym odpowiednikiem; „Stan” p196 → „Stan pracy” + atrybut flags; S15 → styk T15 (opcja).
+  Uzupełnione braki: sensor numeru seryjnego p106 (diagnostyczny, włączony), „Ostatnie dane” (`last_data`,
+  czas ostatnich danych co do minuty, zawsze dostępny; odpowiednik „Last update”), p1162 jako enum
+  (brak / CO / inst. CO, jak w starym YAML), atrybut `value` w sensorach enum (zamiast „... - wartość”),
+  jednostka EV1/EV2 tłumaczona („kroki”/„steps”, `Spec.unit` → `unit_of_measurement` w tłumaczeniach).
+  Różnice zostawione: termostat T12 bez device_class (stary: cold), nastawy bez state_class.
+  **Pytanie otwarte:** T7 (p142) stary YAML: „powrót z instalacji CO”, alarm S07: „powrotu obiegu CO1”,
+  nazwa rejestru: „wlot wody CWU do skraplacza” → u nas wg rejestru; zapytać użytkownika.
+- Wydanie **1.0.0b1** (beta, decyzja użytkownika): test na głównym HA obok starych encji MQTT; Node-RED
+  przekaże ramki na port 4198 (adres HA); w integracji pole IP konwertera puste; opcja T15 = styk.
+  Commit „Release v1.0.0b1” + tag `v1.0.0b1` wypchnięte (z nim lokalny commit z czasem sterownika);
+  wydanie na GitHubie jako pre-release tworzy użytkownik.

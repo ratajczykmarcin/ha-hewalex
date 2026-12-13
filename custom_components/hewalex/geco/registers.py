@@ -375,7 +375,8 @@ PCCO_REGISTERS: tuple[Register, ...] = (
     R(1156, T.I16, 'Włączenie pracy obiegu CO3', writable=True),
     R(1158, T.I16, 'Bufor EKO', writable=True),
     R(1160, T.I16, 'Włączenie grzania CWU', kind=K.ENUM, options=NO_YES, writable=True),
-    R(1162, T.I16, 'Zawór mieszający (konfiguracja)', writable=True),
+    # Values as in the user's old YAML (2026-12-13) / wartości jak w starym YAML użytkownika
+    R(1162, T.I16, 'Zawór mieszający (konfiguracja)', kind=K.ENUM, options={0: 'brak', 1: 'CO', 2: 'inst. CO'}, writable=True),
     R(1164, T.I16, 'Współpraca z PV (konfiguracja)', writable=True),
     R(1166, T.I16, 'Korekta temperatury wody grzewczej w trybie komfort', scale=0.1, unit='°C', writable=True),
     R(1168, T.I16, 'Bieg Pompy Obiegowej Skraplacza 1', writable=True),

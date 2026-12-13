@@ -38,6 +38,7 @@ class Spec:
     diagnostic: bool | None = None  # None: settings and unknown registers / ustawienia i nieznane
     problem: bool = False  # binary sensor with the problem class / klasa „problem”
     version: bool = False  # number + letter, e.g. "2u" / liczba + litera, np. „2u”
+    unit: tuple[str, str] | None = None  # translated unit (EN, PL) / tłumaczona jednostka
 
     @property
     def key(self) -> str:
@@ -105,6 +106,11 @@ STATE_SETS: Final[dict[str, StateSet]] = {
         0: ("t14", "Sensor T14", "Czujnik T14"),
         1: ("ta", "Sensor Ta (outdoor unit)", "Czujnik Ta (jednostka zewnętrzna)"),
     },
+    "mixing_valve": {
+        0: ("none", "None", "Brak"),
+        1: ("circuit", "Heating circuit (CO)", "CO"),
+        2: ("installation", "Heating installation", "Instalacja CO"),
+    },
     "heating_control": {
         0: ("manual", "Manual", "Ręczne"),
         1: ("curve", "Heating curve", "Według krzywej grzania"),
@@ -152,7 +158,7 @@ _UNIT1: list[Spec] = [
     _enum(310, "Evaporator sensor status (Tp)", "Status czujnika parownika (Tp)", _UNIT_STATUS, diagnostic=True),
     _enum(312, "Discharge sensor status (Td)", "Status czujnika tłoczenia (Td)", _UNIT_STATUS, diagnostic=True),
     _enum(314, "Suction sensor status (Ts)", "Status czujnika ssania (Ts)", _UNIT_STATUS, diagnostic=True),
-    _s(316, "Expansion valve EV1 opening", "Stopień otwarcia zaworu rozprężnego EV1", enabled=True),
+    _s(316, "Expansion valve EV1 opening", "Stopień otwarcia zaworu rozprężnego EV1", enabled=True, unit=("steps", "kroki")),
     _s(318, "Compressor current", "Prąd sprężarki", enabled=True),
     _s(320, "Supply voltage", "Napięcie zasilania", enabled=True),
     _s(322, "Compressor frequency", "Częstotliwość sprężarki", enabled=True),
@@ -175,6 +181,7 @@ def _unit2(spec: Spec) -> Spec:
         en, pl = f"HP2 {en[0].lower()}{en[1:]}", f"PC2 {pl[0].lower()}{pl[1:]}"
     return Spec(
         address=spec.address + 50, en=en, pl=pl, platform=spec.platform, states=spec.states,
+        unit=spec.unit,
         diagnostic=spec.diagnostic,
     )  # fmt: skip
 
@@ -186,7 +193,7 @@ _SPECS: list[Spec] = [
     _s(100, "Controller ID", "ID sterownika", diagnostic=True, enabled=True),
     _s(102, "Software version", "Wersja oprogramowania", diagnostic=True, version=True),
     _s(104, "Hardware version", "Wersja sprzętu", diagnostic=True, version=True),
-    *_hidden(106),  # serial number: in the device info / numer seryjny: w danych urządzenia
+    _s(106, "Serial number", "Numer seryjny", diagnostic=True, enabled=True),
     _s(110, "Module ID", "ID modułu", diagnostic=True, enabled=True),
     _s(112, "Update trigger", "Wyzwalacz aktualizacji", diagnostic=True),
     _s(114, "Update result", "Wynik aktualizacji", diagnostic=True),
@@ -342,7 +349,7 @@ _SETTINGS: list[Spec] = [
     _on(1156, "Circuit 3 enabled", "Obieg CO3 włączony"),
     _s(1158, "Eco buffer", "Bufor EKO"),
     _on(1160, "Hot water heating enabled", "Grzanie CWU włączone", enabled=True),
-    _s(1162, "Mixing valve (configuration)", "Zawór mieszający (konfiguracja)", enabled=True),
+    _enum(1162, "Mixing valve (configuration)", "Zawór mieszający (konfiguracja)", "mixing_valve", enabled=True),
     _s(1164, "PV cooperation (configuration)", "Współpraca z PV (konfiguracja)"),
     _s(1166, "Heating water correction in comfort mode", "Korekta temperatury wody grzewczej w trybie komfort"),
     _s(1168, "Condenser circulation pump 1 gear", "Bieg pompy obiegowej skraplacza 1"),
@@ -695,6 +702,7 @@ EXTRA: Final[dict[str, dict[str, tuple[str, str]]]] = {
     "sensor": {
         "operating_state": ("Operating state", "Stan pracy"),
         "controller_clock": ("Controller time", "Czas sterownika"),
+        "last_data": ("Last data", "Ostatnie dane"),
     },
     "binary_sensor": {
         "connection": ("Connection", "Połączenie"),
@@ -727,6 +735,8 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
         if spec.platform == HIDDEN:
             continue
         entry: dict[str, object] = {"name": spec.en if index == 0 else spec.pl}
+        if spec.unit:
+            entry["unit_of_measurement"] = spec.unit[index]
         if spec.states:
             entry["state"] = {key: texts[index] for key, *texts in STATE_SETS[spec.states].values()}
         (binary if spec.platform == BINARY else sensor)[spec.key] = entry

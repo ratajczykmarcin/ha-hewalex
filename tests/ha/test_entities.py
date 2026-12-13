@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -44,7 +46,8 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 def _expected_entities(t15_contact: bool = False) -> dict[str, bool]:
     """unique_id suffix -> enabled by default / sufiks unique_id -> domyślnie włączona."""
     expected = {
-        "operating_state": True, "controller_clock": True, "connection": True, "alarm": True,
+        "operating_state": True, "controller_clock": True, "last_data": True,
+        "connection": True, "alarm": True,
         "p152_thermostat": True, "p154_thermostat": False,
     }  # fmt: skip
     for spec in SPECS.values():
@@ -87,6 +90,15 @@ async def test_values_from_capture(
     assert _state(hass, "sensor", "p1450").state == "thermostat_closed_heats"
     assert _state(hass, "sensor", "p102").state == "2u"  # like the ekontrol portal / jak w portalu
     assert _state(hass, "sensor", "p104").state == "3a"
+    assert _state(hass, "sensor", "p106").state == SERIAL
+    # Parity with the old YAML sensors / zgodność ze starymi sensorami YAML
+    valve = _state(hass, "sensor", "p1162")
+    assert (valve.state, valve.attributes["value"]) == ("circuit", 1)
+    installation = _state(hass, "sensor", "p1002")
+    assert installation.state == f"configuration_{installation.attributes['value'] + 1}"
+    assert _state(hass, "sensor", "p316").attributes["unit_of_measurement"] == "steps"
+    last = _state(hass, "sensor", "last_data").state
+    assert datetime.strptime(last, "%Y-%m-%d %H:%M")  # minute resolution / co do minuty
 
     # T12 is a thermostat (p1450 = 2): contact closed = heating demand
     # T12 to termostat (p1450 = 2): zwarty styk = żądanie grzania

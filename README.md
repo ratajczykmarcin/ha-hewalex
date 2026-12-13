@@ -147,6 +147,9 @@ Good to know:
   program is active now, by the controller's clock. Their attributes list the active hours for
   Monday–Friday, Saturday and Sunday.
 - **Alarm** is on when any alarm bit is set; its `active` attribute lists them.
+- Sensors with named states (for example the installation configuration) also have a `value`
+  attribute with the number behind the state.
+- **Last data** shows when controller data last arrived, also during an outage.
 
 ## Diagnostics
 
@@ -290,6 +293,8 @@ włączyć w Home Assistant (ustawienia encji → Włączona).
 - **Programy godzinowe** są *włączone*, gdy program jest aktywny teraz (według zegara sterownika); atrybuty
   podają aktywne godziny dla Pn–Pt, soboty i niedzieli.
 - **Alarm** jest włączony, gdy ustawiony jest jakikolwiek bit alarmu; atrybut `active` je wymienia.
+- Sensory z nazwanymi stanami (np. konfiguracja instalacji) mają też atrybut `value` z liczbą.
+- **Ostatnie dane** pokazują, kiedy ostatnio przyszły dane sterownika, także podczas przerwy.
 
 **Diagnostyka:** **Ustawienia → Urządzenia oraz usługi → Hewalex → ⋮ → Pobierz diagnostykę** (bez numeru
 seryjnego). `repeated_requests` powinno być 0; większa wartość zwykle oznacza, że na magistrali nadaje
