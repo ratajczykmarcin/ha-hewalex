@@ -79,13 +79,15 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         self._busy_until = 0.0
         self._transport: asyncio.DatagramTransport | None = None
         self._ekontrol: asyncio.Task[None] | None = None
+        self.port = 0  # converter port after start() / port konwertera po start()
 
     # --- network / sieć ---
     async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
         loop = asyncio.get_running_loop()
         transport, _ = await loop.create_datagram_endpoint(lambda: self, local_addr=(host, port))
         self._transport = transport
-        return transport.get_extra_info("sockname")[1]
+        self.port = transport.get_extra_info("sockname")[1]
+        return self.port
 
     async def stop(self) -> None:
         if self._ekontrol is not None:

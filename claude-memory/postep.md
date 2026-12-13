@@ -412,5 +412,16 @@
   **Następny:** próba na symulatorze, potem pomiar na żywo nr 4 (za zgodą), commit lokalny.
 - **Pomiar na żywo nr 4 (18:00–18:10): sukces.** 19 cykli, 266/266, magistrala czysta, powtórzenia ekontrol ~234/h,
   odczyty ~19 s i ~38 s po serii. Poprawka `request_time` (wysłanie→wysłanie) po jednym cyklu w 2 odstępach;
-  test scenariusza sprawdza, że szacunek pokrywa rzeczywisty odczyt. 497 testów. Wszystko niezacommitowane.
-  **Następny:** commit lokalny (za zgodą), potem punkt 4 (tryb bez ekontrol) i punkt 5 (README, beta 1.0.0b2).
+  test scenariusza sprawdza, że szacunek pokrywa rzeczywisty odczyt. 497 testów. **Zacommitowane lokalnie
+  (b2fe78a), bez push; main wyprzedza origin o 4 commity** (79a1e2d, ac37448, f22b8d1, b2fe78a).
+  **Następny: punkt 4** (tryb bez ekontrol: integracja jedynym masterem), potem punkt 5 (README z trybami,
+  ustawieniami i objaśnieniem diagnostyki, uwaga o Multi-host konwertera; beta 1.0.0b2).
+- **Punkt 4 (tryb B „bez ekontrol”) zrobiony, niezacommitowany (2026-12-13):** użytkownik nie może go
+  sprawdzić na prawdziwym urządzeniu, więc tylko testy i adnotacja „nie testowane na prawdziwym urządzeniu”
+  (wybór trybu, opisy pól, postęp w config flow, README EN/PL „Modes”/„Tryby pracy”, CHANGELOG Unreleased).
+  Config flow: pole trybu w kroku `user`, krok `converter` (IP i port konwertera) dla trybów z odpytywaniem,
+  w trybie B `_async_query_serial` (10 s nasłuchu → `ekontrol_present` bez nadawania, inaczej odczyt bloku
+  100, `no_answer` wraca do kroku konwertera). `__init__`: odpytywanie w obu trybach, ostrzeżenie w logu,
+  gdy w trybie B słychać ekontrol. Opcje: `interval_too_long`. Diagnostyka: `mode`;
+  `reads_between_series` = None, gdy serii nie słychać. README: opis diagnostyki i Multi-host zaktualizowany.
+  505 testów. **Następny:** commit lokalny (za zgodą), potem punkt 5 (reszta README, beta 1.0.0b2).

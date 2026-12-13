@@ -138,8 +138,18 @@ tools/   capture.py  replay.py
 - Kolejność (punkt po punkcie): 1) wspólny mechanizm nadawania w `geco` + symulator sterownika (bez
   magistrali); 2) test konwertera na żywo: dokąd wysyła dane, gdy HA nadaje (Dest. Mode „Dynamic”);
   3) tryb A z pomiarem kolizji na żywo (zapytania Node-RED wyłączone); 4) tryb B; 5) README, beta.
-- Adres integracji jako mastera: fiz. 3, log. 3 (jak Node-RED). Sterownik: 4/2. Konwerter nie odsyła
-  własnego nadawania, więc naszych zapytań nie widać w nasłuchu, tylko odpowiedzi do 3/3.
+- Adres integracji jako mastera: domyślnie fiz. 5, log. 4 („numer dalej” niż Node-RED 3/3; fiz. 1 i 4
+  zajęte). Sterownik: 4/2. Konwerter nie odsyła własnego nadawania, więc naszych zapytań nie widać
+  w nasłuchu, tylko odpowiedzi do 5/4.
+- Tryb A, harmonogram (2026-12-13, pomysł użytkownika): pełny odczyt w jednym odstępie między odczytami
+  rej. 76; interwał liczony od ostatniego pełnego odczytu (naszego lub serii ekontrol), odczyty równo
+  między seriami ekontrol. Powtórzenia ekontrol ~2 na nasz odczyt to jego reakcja, nie kolizje.
+- Tryb B (2026-12-13): **użytkownik nie może go sprawdzić na prawdziwym urządzeniu** — tylko testy, a w UI
+  (wybór trybu, opisy), README i CHANGELOG adnotacja „nie testowane na prawdziwym urządzeniu”. Wybór trybu
+  już przy dodawaniu integracji (krok „converter” dla trybów z odpytywaniem); config flow bez ekontrol
+  słucha 10 s i nic nie wysyła, jeśli usłyszy ekontrol (błąd ekontrol_present). W pracy oba tryby używają
+  `EkontrolSync` (bez ekontrol: cicha magistrala + zwykły interwał; gdy ekontrol się pojawi, jego okna
+  i ostrzeżenie w logu). Opcje: w trybie B interwał < czas do niedostępności (błąd interval_too_long).
 
 **Etap 5: jakość i publikacja**
 - GitHub Actions (hassfest, HACS action, pytest, ruff), README (PL i EN, konfiguracja Waveshare i

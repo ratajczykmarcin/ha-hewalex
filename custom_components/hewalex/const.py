@@ -22,6 +22,10 @@ CONF_POLL_PHYS: Final = "poll_phys"  # our physical address / nasz adres fizyczn
 CONF_POLL_LOG: Final = "poll_log"  # our logical address / nasz adres logiczny
 POLLING_OFF: Final = "off"  # listen only / tylko nasłuch
 POLLING_WITH_EKONTROL: Final = "with_ekontrol"  # extra requests next to ekontrol
+# The integration is the only master (no ekontrol); NOT tested on a real device yet
+# Integracja jest jedynym masterem (bez ekontrol); jeszcze NIE testowane na prawdziwym urządzeniu
+POLLING_WITHOUT_EKONTROL: Final = "without_ekontrol"
+POLLING_MODES: Final = (POLLING_OFF, POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKONTROL)
 
 DEFAULT_PORT: Final = 4196
 DEFAULT_TIMEOUT: Final = 5  # minutes / minuty
@@ -36,6 +40,12 @@ RESERVED_PHYS: Final = frozenset({1, 4})  # ekontrol, controller / ekontrol, ste
 # The config flow waits for the serial number (block 100), which ekontrol reads every ~57 s
 # Config flow czeka na numer seryjny (blok 100), który ekontrol czyta co ok. 57 s
 WAIT_FOR_DATA_SECONDS: Final = 90
+# Without ekontrol the config flow first listens whether ekontrol is there after all (it polls
+# every ~3 s), and only then asks the controller for the serial number itself
+# Bez ekontrol config flow najpierw słucha, czy ekontrol jednak jest (pyta co ok. 3 s), i dopiero
+# potem sam pyta sterownik o numer seryjny
+EKONTROL_CHECK_SECONDS: Final = 10
+SERIAL_QUERY_ATTEMPTS: Final = 3
 
 # How often silence on the bus is checked / jak często sprawdzana jest cisza na magistrali
 SILENCE_CHECK_INTERVAL: Final = timedelta(seconds=10)

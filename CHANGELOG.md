@@ -6,6 +6,18 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- Mode setting, during setup and in the options. The default is still listen only.
+  - **Polling next to ekontrol**: the integration also reads all values itself, only in the quiet
+    moments between ekontrol's requests and spread between ekontrol's own full reads. Tested on the
+    real bus.
+  - **Without ekontrol** (**not tested on a real device yet**): the integration is the only device
+    asking the controller for data; during setup it asks for the serial number itself, and sends
+    nothing if ekontrol is heard.
+- Polling settings: converter IP address and port, interval, the integration's own bus address.
+- Diagnostics: the mode and the integration's own requests, answers and timeouts.
+
 ### Changed
 
 - Sensor T7 is called "Heating return temperature (T7)", as on the controller and in the ekontrol

@@ -6,6 +6,7 @@ Testy aktywnego odpytywania w Home Assistant, z symulowanym sterownikiem.
 from __future__ import annotations
 
 import asyncio
+import socket
 from collections.abc import Generator
 from pathlib import Path
 from unittest.mock import patch
@@ -24,6 +25,7 @@ from custom_components.hewalex.const import (
     CONF_TIMEOUT,
     DOMAIN,
     POLLING_WITH_EKONTROL,
+    POLLING_WITHOUT_EKONTROL,
 )
 from custom_components.hewalex.diagnostics import async_get_config_entry_diagnostics
 from custom_components.hewalex.geco.poller import EkontrolSync
@@ -128,3 +130,66 @@ async def test_polling_next_to_ekontrol(hass: HomeAssistant, port: int, fast_syn
         assert coordinator.listener.sent_datagrams == sent  # no more requests / bez zapytań
     finally:
         await simulator.stop()
+
+
+def _without_ekontrol(port: int, converter_port: int) -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={CONF_PORT: port},
+        options={
+            CONF_TIMEOUT: 5, CONF_T15_CONTACT: False, CONF_POLLING: POLLING_WITHOUT_EKONTROL,
+            CONF_CONVERTER_HOST: "127.0.0.1", CONF_CONVERTER_PORT: converter_port,
+            CONF_POLL_INTERVAL: 10,
+        },
+    )  # fmt: skip
+
+
+async def test_polling_without_ekontrol(
+    hass: HomeAssistant, port: int, fast_sync: None, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The integration is the only master: after a quiet start it reads everything itself
+    # Integracja jest jedynym masterem: po cichym starcie sama odczytuje wszystko
+    simulator = ControllerSimulator(
+        memory_from_capture(FIXTURE), ("127.0.0.1", port), answer_delay=0.008, answer_time=0.01
+    )
+    entry = _without_ekontrol(port, await simulator.start())
+    entry.add_to_hass(hass)
+    try:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        coordinator = entry.runtime_data
+        poller = coordinator.poller
+        assert poller is not None
+        await _wait(lambda: poller.stats.cycles >= 1)
+        assert poller.stats.last_cycle_complete
+        assert poller.stats.responses == len(PCCO_READ_BLOCKS)
+        assert simulator.collisions == 0
+        assert coordinator.store.raw(1072) is not None
+        polling = (await async_get_config_entry_diagnostics(hass, entry))["polling"]
+        assert polling["mode"] == POLLING_WITHOUT_EKONTROL
+        assert polling["ekontrol"]["present"] is False
+        assert polling["reads_between_series"] is None  # no ekontrol series / brak serii
+        assert "ekontrol is on the bus" not in caplog.text
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
+    finally:
+        await simulator.stop()
+
+
+async def test_without_ekontrol_warns_when_ekontrol_heard(
+    hass: HomeAssistant, port: int, fast_sync: None, send_capture, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Wrong mode chosen: the user is told, and ekontrol's windows are kept
+    # Wybrany zły tryb: użytkownik dostaje ostrzeżenie, a okna ekontrol są zachowane
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as mute:
+        mute.bind(("127.0.0.1", 0))
+        entry = _without_ekontrol(port, mute.getsockname()[1])
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        coordinator = entry.runtime_data
+        await send_capture(port, coordinator.listener)
+        assert caplog.text.count("ekontrol is on the bus") == 1
+        assert coordinator.poller is not None and coordinator.poller.sync is not None
+        assert coordinator.poller.sync.last_poll_at is not None  # ekontrol tracked / śledzony
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()

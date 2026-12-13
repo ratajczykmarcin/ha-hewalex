@@ -180,6 +180,8 @@ def test_schedule_without_reads_when_ekontrol_reads_often_enough() -> None:
 def test_schedule_without_ekontrol() -> None:
     poller = Poller(GecoListener(), ("127.0.0.1", 1), interval=20.0)
     assert poller.reads_between_series() is None
+    unheard = Poller(GecoListener(), ("127.0.0.1", 1), interval=20.0, sync=EkontrolSync())
+    assert unheard.reads_between_series() is None  # no series heard / serii nie słychać
     assert poller.next_poll_at(5.0) == 5.0  # first read at once / pierwszy odczyt od razu
     poller._last_cycle_at = 5.0
     assert poller.next_poll_at(6.0) == 25.0

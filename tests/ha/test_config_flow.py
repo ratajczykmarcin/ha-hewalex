@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import socket
-from collections.abc import Generator
+from collections.abc import AsyncGenerator, Generator
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -19,8 +20,11 @@ from custom_components.hewalex.const import (
     CONF_TIMEOUT,
     DOMAIN,
 )
+from custom_components.hewalex.geco import GecoListener
 from replay import replay
+from simulator import ControllerSimulator, memory_from_capture
 
+FIXTURE = Path(__file__).parents[1] / "fixtures" / "capture_20261209_cwu_change.jsonl"
 SERIAL = "1234567"
 REQ_76 = bytes.fromhex("6904018400000c0c02000100408000024c00f758")
 
@@ -34,8 +38,45 @@ def no_setup() -> Generator[None]:
 
 @pytest.fixture(autouse=True)
 def short_wait() -> Generator[None]:
-    with patch("custom_components.hewalex.config_flow.WAIT_FOR_DATA_SECONDS", 1):
+    with (
+        patch("custom_components.hewalex.config_flow.WAIT_FOR_DATA_SECONDS", 1),
+        patch("custom_components.hewalex.config_flow.EKONTROL_CHECK_SECONDS", 0.5),
+        patch("custom_components.hewalex.config_flow.SERIAL_QUERY_ATTEMPTS", 1),
+    ):
         yield
+
+
+@pytest.fixture
+def sent() -> Generator[list]:
+    """Datagrams sent by any listener / datagramy wysłane przez dowolny odbiornik."""
+    datagrams: list = []
+    original = GecoListener.send
+
+    def send(self: GecoListener, data: bytes, addr: tuple[str, int]) -> None:
+        datagrams.append((data, addr))
+        original(self, data, addr)
+
+    with patch.object(GecoListener, "send", send):
+        yield datagrams
+
+
+@pytest.fixture
+async def controller(port: int) -> AsyncGenerator[ControllerSimulator]:
+    """Simulated converter and controller without ekontrol / symulacja bez ekontrol."""
+    simulator = ControllerSimulator(
+        memory_from_capture(FIXTURE), ("127.0.0.1", port), answer_delay=0.008, answer_time=0.01
+    )
+    await simulator.start()
+    yield simulator
+    await simulator.stop()
+
+
+@pytest.fixture
+def mute_converter() -> Generator[int]:
+    """A converter port that receives but never answers / port, który odbiera i milczy."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        yield sock.getsockname()[1]
 
 
 async def _start(hass: HomeAssistant, user_input: dict) -> dict:
@@ -50,6 +91,20 @@ async def _finish(hass: HomeAssistant, result: dict) -> dict:
     assert result["progress_action"] == "wait_for_data"
     await hass.async_block_till_done()
     return await hass.config_entries.flow.async_configure(result["flow_id"])
+
+
+async def _finish_query(hass: HomeAssistant, result: dict) -> dict:
+    assert result["type"] is FlowResultType.SHOW_PROGRESS
+    assert result["progress_action"] == "query_serial"
+    await hass.async_block_till_done()
+    return await hass.config_entries.flow.async_configure(result["flow_id"])
+
+
+async def _to_converter(hass: HomeAssistant, port: int, mode: str) -> dict:
+    result = await _start(hass, {CONF_PORT: port, "polling": mode})
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "converter"
+    return result
 
 
 def _port_free(port: int) -> bool:
@@ -188,3 +243,106 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         CONF_TIMEOUT: 10, CONF_T15_CONTACT: True, "polling": "off", "converter_port": 4196,
         "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
     }  # fmt: skip
+
+
+async def test_flow_with_ekontrol_mode(hass: HomeAssistant, port: int, records: list, sent) -> None:
+    # Polling next to ekontrol: the flow itself still only listens
+    # Odpytywanie przy ekontrol: sam flow dalej tylko słucha
+    result = await _to_converter(hass, port, "with_ekontrol")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"converter_host": " 127.0.0.1 ", "converter_port": 4196}
+    )
+    await replay(records, "127.0.0.1", port, speed=0)
+    result = await _finish(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL
+    assert result["options"] == {
+        CONF_TIMEOUT: 5, CONF_T15_CONTACT: False, "polling": "with_ekontrol",
+        "converter_host": "127.0.0.1", "converter_port": 4196, "poll_interval": 20,
+        "poll_phys": 5, "poll_log": 4,
+    }  # fmt: skip
+    assert sent == []
+
+
+async def test_flow_converter_invalid_host(hass: HomeAssistant, port: int) -> None:
+    result = await _to_converter(hass, port, "with_ekontrol")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"converter_host": "converter", "converter_port": 4196}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"converter_host": "invalid_host"}
+    assert _port_free(port)
+
+
+async def test_flow_without_ekontrol(
+    hass: HomeAssistant, port: int, controller: ControllerSimulator, sent
+) -> None:
+    # The integration asks for the serial number itself / integracja sama pyta o numer seryjny
+    result = await _to_converter(hass, port, "without_ekontrol")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": controller.port}
+    )
+    result = await _finish_query(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL
+    assert result["options"]["polling"] == "without_ekontrol"
+    assert result["options"]["converter_port"] == controller.port
+    assert len(sent) == 1  # one read of block 100 / jeden odczyt bloku 100
+    assert sent[0][1] == ("127.0.0.1", controller.port)
+    assert controller.requests == controller.answered == 1
+    assert _port_free(port)
+
+
+async def test_flow_without_ekontrol_but_ekontrol_heard(
+    hass: HomeAssistant, port: int, records: list, mute_converter: int, sent
+) -> None:
+    # ekontrol on the bus: nothing is sent / ekontrol na magistrali: nic nie jest wysyłane
+    result = await _to_converter(hass, port, "without_ekontrol")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": mute_converter}
+    )
+    await replay(records[:20], "127.0.0.1", port, speed=0)
+    result = await _finish_query(hass, result)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": "ekontrol_present"}
+    assert sent == []
+    assert _port_free(port)
+
+
+async def test_flow_without_ekontrol_no_answer(
+    hass: HomeAssistant, port: int, mute_converter: int, sent
+) -> None:
+    result = await _to_converter(hass, port, "without_ekontrol")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": mute_converter}
+    )
+    result = await _finish_query(hass, result)
+    # Back to the converter step, where the address can be fixed / powrót do kroku konwertera
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "converter"
+    assert result["errors"] == {"base": "no_answer"}
+    assert len(sent) == 2  # one request and its retry / zapytanie i jego ponowienie
+    assert _port_free(port)
+
+
+async def test_options_without_ekontrol_interval(hass: HomeAssistant) -> None:
+    # Without ekontrol our reads are the only data / bez ekontrol nasze odczyty to jedyne dane
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={CONF_PORT: 1}, options={CONF_TIMEOUT: 5}
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    base = {
+        CONF_TIMEOUT: 1, CONF_T15_CONTACT: False, "polling": "without_ekontrol",
+        "converter_host": "192.168.1.20",
+    }  # fmt: skip
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**base, "poll_interval": 60}
+    )
+    assert result["errors"] == {"poll_interval": "interval_too_long"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**base, "poll_interval": 30}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["polling"] == "without_ekontrol"

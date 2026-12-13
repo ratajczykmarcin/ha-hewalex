@@ -465,11 +465,11 @@ class Poller:
         return complete
 
     def reads_between_series(self) -> int | None:
-        """How many of our reads fit between two ekontrol series, None without ekontrol.
+        """How many of our reads fit between two ekontrol series, None if no series was heard.
 
-        Ile naszych odczytów wypada między dwiema seriami ekontrol, None bez ekontrol.
+        Ile naszych odczytów wypada między dwiema seriami ekontrol, None, gdy serii nie słychać.
         """
-        if self.sync is None:
+        if self.sync is None or self.sync.series_start is None:
             return None
         return max(0, math.ceil(self.sync.cycle_period / self.interval - 1e-6) - 1)
 

@@ -23,8 +23,11 @@ G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller,
 
 - The **ekontrol** module is the bus master: about once a minute it reads all values from the controller.
 - The converter only taps the bus and forwards everything it hears to Home Assistant over UDP.
-- The integration **only listens**. It never sends anything to the bus, so it cannot disturb ekontrol
-  or the heat pump. Values update as soon as ekontrol reads them (most values about once a minute).
+- By default the integration **only listens**. It never sends anything to the bus, so it cannot disturb
+  ekontrol or the heat pump. Values update as soon as ekontrol reads them (most values about once a
+  minute).
+- Optionally the integration can also ask the controller for data itself: next to ekontrol, or without
+  ekontrol (**not tested on a real device yet**). See [Modes](#modes).
 
 ## Requirements
 
@@ -33,7 +36,7 @@ G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller,
 - An RS485-to-Ethernet converter on the bus between the controller and ekontrol. Tested with
   **Waveshare RS485 TO ETH (B)**.
 - A working **ekontrol** module. Without it nobody asks the controller for data, so there is nothing
-  to listen to.
+  to listen to, unless you choose the mode without ekontrol (**not tested on a real device yet**).
 
 ## Converter settings
 
@@ -61,8 +64,9 @@ are on the converter's web page; the framing rule and a few options only in the 
 The integration also copes with frames glued together or split between datagrams.
 
 **Multi-host** (web: Multi-Host Settings; Vircom: More Advanced Settings → RS485 Multi-Host Support
-Settings). These only matter when something *transmits* through the converter, for example a Node-RED
-flow that polls the controller. This integration never transmits, so they do not affect it.
+Settings). These only matter when something *transmits* through the converter: the integration in one
+of its polling modes, or for example a Node-RED flow that polls the controller. In the default listen-only
+mode the integration never transmits, so they do not affect it.
 
 | Setting | Value |
 |---|---|
@@ -100,10 +104,14 @@ where the repository's pre-release switch is turned on.
 
 1. Click the button above, or go to **Settings → Devices & services → Add integration** and choose
    **Hewalex (custom integration)**.
-2. Enter the **UDP port** (4196 by default) and, optionally, the **converter IP address** to accept
-   data only from it.
-3. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
-   then creates the device. If nothing usable arrives, the form says what it saw:
+2. Enter the **UDP port** (4196 by default), optionally the **converter IP address** to accept data
+   only from it, and choose the **mode** (see [Modes](#modes); listen only by default).
+3. In the polling modes, enter the converter's **IP address and port** (its Device Port, 4196 by
+   default): the integration sends its requests there.
+4. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
+   then creates the device. In the mode without ekontrol it first listens for 10 s whether ekontrol is
+   there after all (if so, it sends nothing and asks you to choose another mode), then asks the
+   controller for the serial number itself. If nothing usable arrives, the form says what it saw:
    - *Nothing arrived*: check the converter's destination IP and port, and any firewall.
    - *Data came from a different address*: check the converter IP you entered.
    - *No Hewalex frames*: check the converter's serial settings and Protocol None.
@@ -113,7 +121,21 @@ The UDP port must not be used by anything else on the Home Assistant host (for e
 flow that already listens on the same port).
 
 **Options:** the number of minutes without data after which the entities become unavailable
-(5 by default).
+(5 by default), the mode and the polling settings: converter IP address and port, interval (20 s) and
+the integration's own bus address (physical 5, logical 4; 1 is ekontrol and 4 the controller).
+
+### Modes
+
+| Mode | What the integration does |
+|---|---|
+| **Listen only** (default) | Only listens; ekontrol polls the controller. Nothing is sent to the bus. |
+| **Polling next to ekontrol** | Also reads all values itself, only in the quiet moments between ekontrol's requests, and spread between ekontrol's own full reads (about once a minute), so the data is never older than the interval. Tested on the real bus. |
+| **Without ekontrol** (**not tested on a real device yet**) | Only the converter is connected to the controller: the integration is the only device asking for data and reads all values every interval. If ekontrol is heard after all, the integration keeps to its quiet moments and writes a warning to the log. |
+
+In both polling modes turn off every other system that polls the controller (for example a Node-RED
+flow): two systems asking at once collide. Next to ekontrol, ekontrol reacts to another device on the bus
+by repeating its next request, about twice per read of the integration. This shows in the diagnostics as
+`repeated_requests` and is not a collision as long as `unanswered_requests` stays at 0.
 
 ## Entities
 
@@ -156,10 +178,13 @@ Good to know:
 **Settings → Devices & services → Hewalex → ⋮ → Download diagnostics** gives the bus statistics and
 all decoded values (the serial number is removed). Counters worth checking:
 
-- `repeated_requests`: ekontrol repeating its requests. It should be 0. Higher values usually mean
-  another device is transmitting on the bus at the same time (collisions).
-- `responses_by_dst`: who received the controller's answers. Address 1 is ekontrol; any other address
-  means another master is polling the controller.
+- `repeated_requests`: ekontrol repeating its requests. In the listen-only mode it should be 0; higher
+  values usually mean another device is transmitting on the bus at the same time (collisions). In the
+  polling mode next to ekontrol about two per read of the integration are normal (see [Modes](#modes)).
+- `unanswered_requests`: requests without an answer. It should stay at 0.
+- `responses_by_dst`: who received the controller's answers. Address 1 is ekontrol and 5 the
+  integration in a polling mode; any other address means another master is polling the controller.
+- `polling`: in the polling modes, the integration's own requests, answers, timeouts and the mode.
 
 ## Development
 
@@ -195,12 +220,15 @@ RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant.
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
-magistrali. Integracja **tylko słucha** i nigdy nic nie wysyła, więc nie zakłóca pracy ekontrol ani pompy.
-Bez działającego ekontrol nie ma czego słuchać.
+magistrali. Domyślnie integracja **tylko słucha** i nic nie wysyła, więc nie zakłóca pracy ekontrol ani
+pompy. Opcjonalnie może też sama pytać sterownik o dane: przy ekontrol albo bez ekontrol (**jeszcze nie
+testowane na prawdziwym urządzeniu**), zob. [Tryby pracy](#tryby-pracy). Bez działającego ekontrol i bez
+trybu „bez ekontrol” nie ma czego słuchać.
 
 **Wymagania:** Home Assistant 2026.3 lub nowszy z **Marketplace** (wbudowany od Home Assistant 2026.11)
 albo z HACS w starszych wersjach, konwerter RS485-Ethernet (sprawdzony: Waveshare RS485 TO ETH (B))
-i działający moduł ekontrol.
+i działający moduł ekontrol (chyba że wybierzesz tryb bez ekontrol, **jeszcze nie testowany na prawdziwym
+urządzeniu**).
 
 ### Ustawienia konwertera
 
@@ -228,8 +256,9 @@ stronie WWW konwertera; reguła ramkowania i kilka opcji tylko w programie Virco
 Integracja radzi sobie też z ramkami sklejonymi albo podzielonymi między datagramy.
 
 **Multi-host** (WWW: Multi-Host Settings; Vircom: More Advanced Settings → RS485 Multi-Host Support
-Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez konwerter, np. przepływ
-Node-RED odpytujący sterownik. Ta integracja nigdy nie nadaje, więc jej nie dotyczą.
+Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez konwerter: integracja w
+jednym z trybów z odpytywaniem albo np. przepływ Node-RED odpytujący sterownik. W domyślnym trybie
+„tylko nasłuch” integracja nigdy nie nadaje, więc jej nie dotyczą.
 
 | Ustawienie | Wartość |
 |---|---|
@@ -262,14 +291,33 @@ jest w fazie testów i nazwy encji mogą się zmienić.
 
 1. Kliknij przycisk **Add integration** w sekcji Configuration albo wybierz **Ustawienia → Urządzenia
    oraz usługi → Dodaj integrację → Hewalex (custom integration)**.
-2. Podaj **port UDP** (domyślnie 4196) i opcjonalnie **adres IP konwertera**.
-3. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
+2. Podaj **port UDP** (domyślnie 4196), opcjonalnie **adres IP konwertera** i wybierz **tryb pracy**
+   (zob. [Tryby pracy](#tryby-pracy); domyślnie tylko nasłuch).
+3. W trybach z odpytywaniem podaj **adres IP i port konwertera** (jego Device Port, domyślnie 4196):
+   tam integracja wysyła zapytania.
+4. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
+   W trybie bez ekontrol najpierw przez 10 s sprawdza, czy ekontrol jednak jest (jeśli tak, nic nie wysyła
+   i prosi o wybór innego trybu), a potem sama pyta sterownik o numer seryjny.
    Jeśli nic użytecznego nie przyjdzie, formularz pokaże, co było widać (brak danych, inny nadawca,
    brak ramek Hewalex, brak odpowiedzi z numerem seryjnym).
 
 Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta (np. przepływ Node-RED, który
 już słucha na tym samym porcie). W opcjach ustawisz, po ilu minutach bez danych encje stają się
-niedostępne (domyślnie 5).
+niedostępne (domyślnie 5), tryb pracy i ustawienia odpytywania: adres IP i port konwertera, interwał
+(20 s) i własny adres integracji na magistrali (fizyczny 5, logiczny 4; 1 to ekontrol, 4 sterownik).
+
+### Tryby pracy
+
+| Tryb | Co robi integracja |
+|---|---|
+| **Tylko nasłuch** (domyślny) | Tylko słucha; sterownik odpytuje ekontrol. Nic nie jest wysyłane na magistralę. |
+| **Odpytywanie przy ekontrol** | Dodatkowo sama odczytuje wszystkie wartości, wyłącznie w chwilach ciszy między zapytaniami ekontrol i pomiędzy jego własnymi pełnymi odczytami (mniej więcej raz na minutę), tak żeby dane nie były starsze niż interwał. Sprawdzone na prawdziwej magistrali. |
+| **Bez ekontrol** (**jeszcze nie testowane na prawdziwym urządzeniu**) | Do sterownika jest podłączony tylko konwerter: integracja jako jedyna pyta o dane i odczytuje wszystko co interwał. Jeśli jednak usłyszy ekontrol, trzyma się jego chwil ciszy i zapisuje ostrzeżenie w logu. |
+
+W obu trybach z odpytywaniem wyłącz odpytywanie w innych systemach (np. w przepływie Node-RED): dwa
+systemy pytające naraz kolidują. Przy ekontrol moduł reaguje na drugie urządzenie na magistrali,
+powtarzając swoje najbliższe zapytanie, mniej więcej dwa razy na każdy odczyt integracji. W diagnostyce
+widać to jako `repeated_requests` i nie jest to kolizja, dopóki `unanswered_requests` wynosi 0.
 
 ### Encje
 
@@ -297,5 +345,8 @@ włączyć w Home Assistant (ustawienia encji → Włączona).
 - **Ostatnie dane** pokazują, kiedy ostatnio przyszły dane sterownika, także podczas przerwy.
 
 **Diagnostyka:** **Ustawienia → Urządzenia oraz usługi → Hewalex → ⋮ → Pobierz diagnostykę** (bez numeru
-seryjnego). `repeated_requests` powinno być 0; większa wartość zwykle oznacza, że na magistrali nadaje
-jeszcze inne urządzenie (kolizje).
+seryjnego). W trybie „tylko nasłuch” `repeated_requests` powinno być 0; większa wartość zwykle oznacza,
+że na magistrali nadaje jeszcze inne urządzenie (kolizje). W trybie odpytywania przy ekontrol mniej więcej
+dwa powtórzenia na każdy odczyt integracji są normalne (zob. [Tryby pracy](#tryby-pracy)).
+`unanswered_requests` powinno zostać 0. Sekcja `polling` pokazuje tryb oraz zapytania, odpowiedzi
+i timeouty samej integracji.

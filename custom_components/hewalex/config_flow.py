@@ -1,11 +1,17 @@
-"""Config flow: port, optional converter IP, then wait for data from the heat pump.
+"""Config flow: port, optional converter IP and mode, then wait for the serial number.
 
-Config flow: port, opcjonalny adres IP konwertera, potem czekanie na dane z pompy ciepła.
+Config flow: port, opcjonalny adres IP konwertera i tryb, potem czekanie na numer seryjny.
 
-The flow listens (never sends) until the controller's serial number appears on the bus;
-it becomes the unique ID. If nothing usable arrives, the form explains what was seen.
-Flow słucha (nic nie wysyła), aż na magistrali pojawi się numer seryjny sterownika; staje
-się on unikalnym ID. Jeśli nic użytecznego nie przyjdzie, formularz wyjaśnia, co było widać.
+With ekontrol the flow only listens (never sends) until the controller's serial number appears
+on the bus; it becomes the unique ID. In the mode without ekontrol (not tested on a real device)
+the flow first listens whether ekontrol is there after all and, if the bus is silent, asks the
+controller for the block with the serial number itself. If nothing usable arrives, the form
+explains what was seen.
+Przy ekontrol flow tylko słucha (nic nie wysyła), aż na magistrali pojawi się numer seryjny
+sterownika; staje się on unikalnym ID. W trybie bez ekontrol (nie testowanym na prawdziwym
+urządzeniu) flow najpierw słucha, czy ekontrol jednak jest, a gdy magistrala milczy, sam pyta
+sterownik o blok z numerem seryjnym. Jeśli nic użytecznego nie przyjdzie, formularz wyjaśnia,
+co było widać.
 """
 
 from __future__ import annotations
@@ -46,15 +52,29 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_TIMEOUT,
     DOMAIN,
+    EKONTROL_CHECK_SECONDS,
     MANUFACTURER,
     MODEL,
+    POLLING_MODES,
     POLLING_OFF,
-    POLLING_WITH_EKONTROL,
+    POLLING_WITHOUT_EKONTROL,
     REG_SERIAL_NUMBER,
     RESERVED_PHYS,
+    SERIAL_QUERY_ATTEMPTS,
     WAIT_FOR_DATA_SECONDS,
 )
 from .geco import GecoListener
+from .geco.frame import Frame, Function
+from .geco.poller import EKONTROL_PHYS, Poller
+from .geco.registers import PCCO_READ_BLOCKS
+
+MODE_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=list(POLLING_MODES),
+        translation_key="polling",
+        mode=SelectSelectorMode.LIST,
+    )
+)
 
 USER_SCHEMA = vol.Schema(
     {
@@ -62,6 +82,16 @@ USER_SCHEMA = vol.Schema(
             vol.Coerce(int), vol.Range(min=1, max=65535)
         ),
         vol.Optional(CONF_SOURCE_HOST): str,
+        vol.Required(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
+    }
+)
+
+CONVERTER_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_CONVERTER_HOST): str,
+        vol.Required(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=65535)
+        ),
     }
 )
 
@@ -71,13 +101,7 @@ OPTIONS_SCHEMA = vol.Schema(
             vol.Coerce(int), vol.Range(min=1, max=60)
         ),
         vol.Required(CONF_T15_CONTACT, default=False): bool,
-        vol.Required(CONF_POLLING, default=POLLING_OFF): SelectSelector(
-            SelectSelectorConfig(
-                options=[POLLING_OFF, POLLING_WITH_EKONTROL],
-                translation_key="polling",
-                mode=SelectSelectorMode.LIST,
-            )
-        ),
+        vol.Required(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
         vol.Optional(CONF_CONVERTER_HOST): str,
         vol.Required(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): vol.All(
             vol.Coerce(int), vol.Range(min=1, max=65535)
@@ -93,6 +117,9 @@ OPTIONS_SCHEMA = vol.Schema(
         ),
     }
 )
+
+SERIAL_BLOCK = PCCO_READ_BLOCKS[0]  # (100, 60): holds the serial number 106-109 / numer seryjny
+NO_ANSWER = "no_answer"
 
 
 def _valid_ip(text: str) -> bool:
@@ -111,10 +138,13 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._mode: str = POLLING_OFF
+        self._converter: dict[str, Any] = {}
         self._listener: GecoListener | None = None
         self._wait_task: asyncio.Task[int | None] | None = None
         self._serial: int | None = None
         self._errors: dict[str, str] = {}
+        self._query_error: str | None = None
 
     @staticmethod
     @callback
@@ -122,70 +152,121 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         return HewalexOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the port and the optional converter IP / pytanie o port i IP konwertera."""
+        """Ask for the port, the optional converter IP and the mode / port, IP i tryb."""
         errors, self._errors = self._errors, {}
         if user_input is not None:
             port: int = user_input[CONF_PORT]
             source = (user_input.get(CONF_SOURCE_HOST) or "").strip()
             self._async_abort_entries_match({CONF_PORT: port})
-            if source:
-                try:
-                    ipaddress.ip_address(source)
-                except ValueError:
-                    errors[CONF_SOURCE_HOST] = "invalid_host"
+            if source and not _valid_ip(source):
+                errors[CONF_SOURCE_HOST] = "invalid_host"
             if not errors:
-                listener = GecoListener(source_host=source or None)
-                try:
-                    await listener.start(port=port)
-                except OSError:
-                    errors["base"] = "cannot_bind"
-                else:
-                    self._listener = listener
-                    self._data = {CONF_PORT: port}
-                    if source:
-                        self._data[CONF_SOURCE_HOST] = source
+                self._data = {CONF_PORT: port}
+                if source:
+                    self._data[CONF_SOURCE_HOST] = source
+                self._mode = user_input.get(CONF_POLLING, POLLING_OFF)
+                if self._mode != POLLING_OFF:
+                    return await self.async_step_converter()
+                if await self._async_bind():
                     return await self.async_step_wait()
+                errors["base"] = "cannot_bind"
 
+        suggested = user_input or {**self._data, CONF_POLLING: self._mode}
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input or self._data),
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
             errors=errors,
             description_placeholders={"seconds": str(WAIT_FOR_DATA_SECONDS)},
         )
 
+    async def async_step_converter(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Where the requests go: the converter's IP and port / dokąd idą zapytania."""
+        errors, self._errors = self._errors, {}
+        if user_input is not None:
+            host = (user_input.get(CONF_CONVERTER_HOST) or "").strip()
+            if not _valid_ip(host):
+                errors[CONF_CONVERTER_HOST] = "invalid_host"
+            else:
+                self._converter = {
+                    CONF_CONVERTER_HOST: host,
+                    CONF_CONVERTER_PORT: user_input[CONF_CONVERTER_PORT],
+                }
+                if await self._async_bind():
+                    return await self.async_step_wait()
+                errors["base"] = "cannot_bind"
+
+        # The converter IP filter from the first step is a good first guess
+        # Filtr IP konwertera z pierwszego kroku to dobra pierwsza podpowiedź
+        suggested = user_input or self._converter
+        if not suggested and self._data.get(CONF_SOURCE_HOST):
+            suggested = {CONF_CONVERTER_HOST: self._data[CONF_SOURCE_HOST]}
+        return self.async_show_form(
+            step_id="converter",
+            data_schema=self.add_suggested_values_to_schema(CONVERTER_SCHEMA, suggested),
+            errors=errors,
+        )
+
     async def async_step_wait(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Listen until the serial number arrives / słuchaj aż przyjdzie numer seryjny."""
+        """Listen (or ask) until the serial number arrives / słuchaj (lub pytaj) o numer."""
+        querying = self._mode == POLLING_WITHOUT_EKONTROL
         if self._wait_task is None:
-            self._wait_task = self.hass.async_create_task(self._async_wait_for_serial())
+            self._query_error = None
+            self._wait_task = self.hass.async_create_task(
+                self._async_query_serial() if querying else self._async_wait_for_serial()
+            )
         if not self._wait_task.done():
             return self.async_show_progress(
                 step_id="wait",
-                progress_action="wait_for_data",
+                progress_action="query_serial" if querying else "wait_for_data",
                 progress_task=self._wait_task,
-                description_placeholders={"seconds": str(WAIT_FOR_DATA_SECONDS)},
+                description_placeholders={
+                    "seconds": str(WAIT_FOR_DATA_SECONDS),
+                    "check": str(EKONTROL_CHECK_SECONDS),
+                },
             )
 
         task, self._wait_task = self._wait_task, None
         self._serial = task.result()
         if self._serial is None:
-            self._errors = {"base": self._diagnose()}
+            self._errors = {"base": self._query_error or self._diagnose()}
         if self._listener is not None:
             # Free the port before the entry starts listening / zwolnij port przed startem wpisu
             await self._listener.async_stop()
             self._listener = None
         if self._serial is None:
-            return self.async_show_progress_done(next_step_id="user")
+            # A wrong converter address is fixed in its own step / zły adres konwertera: jego krok
+            back = "converter" if self._errors["base"] == NO_ANSWER else "user"
+            return self.async_show_progress_done(next_step_id=back)
         return self.async_show_progress_done(next_step_id="finish")
 
     async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Create the entry / utworzenie wpisu."""
         await self.async_set_unique_id(str(self._serial))
         self._abort_if_unique_id_configured()
+        options: dict[str, Any] = {CONF_TIMEOUT: DEFAULT_TIMEOUT, CONF_T15_CONTACT: False}
+        if self._mode != POLLING_OFF:
+            options |= {
+                CONF_POLLING: self._mode,
+                **self._converter,
+                CONF_POLL_INTERVAL: DEFAULT_POLL_INTERVAL,
+                CONF_POLL_PHYS: DEFAULT_POLL_PHYS,
+                CONF_POLL_LOG: DEFAULT_POLL_LOG,
+            }
         return self.async_create_entry(
-            title=f"{MANUFACTURER} {MODEL}",
-            data=self._data,
-            options={CONF_TIMEOUT: DEFAULT_TIMEOUT, CONF_T15_CONTACT: False},
+            title=f"{MANUFACTURER} {MODEL}", data=self._data, options=options
         )
+
+    async def _async_bind(self) -> bool:
+        """Start listening on the chosen port / start nasłuchu na wybranym porcie."""
+        listener = GecoListener(source_host=self._data.get(CONF_SOURCE_HOST))
+        try:
+            await listener.start(port=self._data[CONF_PORT])
+        except OSError:
+            return False
+        self._listener = listener
+        return True
 
     async def _async_wait_for_serial(self) -> int | None:
         listener = self._listener
@@ -203,6 +284,50 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         except TimeoutError:
             return None
         return listener.store.raw(REG_SERIAL_NUMBER)
+
+    async def _async_query_serial(self) -> int | None:
+        """Without ekontrol: ask the controller for the serial number (sends frames).
+
+        Bez ekontrol: zapytaj sterownik o numer seryjny (wysyła ramki).
+
+        Nothing is sent if ekontrol is heard: two masters would collide.
+        Nic nie jest wysyłane, jeśli słychać ekontrol: dwa mastery by kolidowały.
+        """
+        listener = self._listener
+        assert listener is not None
+        ekontrol_seen = False
+
+        def watch(frame: Frame, _now: float) -> None:
+            nonlocal ekontrol_seen
+            if frame.src_phys == EKONTROL_PHYS and frame.function in (
+                Function.READ_REQUEST,
+                Function.WRITE_REQUEST,
+            ):
+                ekontrol_seen = True
+
+        remove = listener.add_frame_handler(watch)
+        poller = Poller(
+            listener,
+            (self._converter[CONF_CONVERTER_HOST], self._converter[CONF_CONVERTER_PORT]),
+            address=(DEFAULT_POLL_PHYS, DEFAULT_POLL_LOG),
+        )
+        try:
+            await asyncio.sleep(EKONTROL_CHECK_SECONDS)
+            for attempt in range(SERIAL_QUERY_ATTEMPTS):
+                if ekontrol_seen:
+                    self._query_error = "ekontrol_present"
+                    return None
+                if attempt:
+                    await asyncio.sleep(1.0)
+                frame = await poller.read(*SERIAL_BLOCK)
+                serial = listener.store.raw(REG_SERIAL_NUMBER)
+                if frame is not None and not frame.is_error and serial is not None:
+                    return serial
+        finally:
+            poller.close()
+            remove()
+        self._query_error = NO_ANSWER
+        return None
 
     def _diagnose(self) -> str:
         """Explain why no serial number arrived / dlaczego nie przyszedł numer seryjny."""
@@ -228,9 +353,9 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HewalexOptionsFlow(OptionsFlowWithReload):
-    """Options: unavailability time, input T15, active polling.
+    """Options: unavailability time, input T15, mode and polling.
 
-    Opcje: czas do niedostępności, wejście T15, aktywne odpytywanie.
+    Opcje: czas do niedostępności, wejście T15, tryb i odpytywanie.
     """
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -241,11 +366,19 @@ class HewalexOptionsFlow(OptionsFlowWithReload):
                 user_input[CONF_CONVERTER_HOST] = host
             else:
                 user_input.pop(CONF_CONVERTER_HOST, None)
-            if user_input[CONF_POLLING] != POLLING_OFF:
+            mode = user_input[CONF_POLLING]
+            if mode != POLLING_OFF:
                 if not _valid_ip(host):
                     errors[CONF_CONVERTER_HOST] = "invalid_host"
                 if user_input[CONF_POLL_PHYS] in RESERVED_PHYS:
                     errors[CONF_POLL_PHYS] = "address_taken"
+            if (
+                mode == POLLING_WITHOUT_EKONTROL
+                and user_input[CONF_POLL_INTERVAL] >= user_input[CONF_TIMEOUT] * 60
+            ):
+                # Our reads are the only data: the entities would go unavailable between them
+                # Nasze odczyty to jedyne dane: encje stawałyby się niedostępne między nimi
+                errors[CONF_POLL_INTERVAL] = "interval_too_long"
             if not errors:
                 return self.async_create_entry(data=user_input)
 

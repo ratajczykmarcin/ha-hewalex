@@ -1,17 +1,23 @@
-"""Hewalex heat pumps (PCCO, G-426 controller): passive RS485 listener over UDP.
+"""Hewalex heat pumps (PCCO, G-426 controller): RS485 over UDP.
 
-Pompy ciepła Hewalex (PCCO, sterownik G-426): pasywny nasłuch RS485 przez UDP.
+Pompy ciepła Hewalex (PCCO, sterownik G-426): RS485 przez UDP.
 
-The integration only listens to the traffic between the controller and the ekontrol module,
-forwarded by an RS485-to-Ethernet converter. It never sends anything to the bus.
-Integracja tylko słucha ruchu między sterownikiem a modułem ekontrol, przesyłanego przez
-konwerter RS485-Ethernet. Nigdy nic nie wysyła na magistralę.
+By default the integration only listens to the traffic between the controller and the ekontrol
+module, forwarded by an RS485-to-Ethernet converter, and never sends anything to the bus. Only
+in a polling mode chosen by the user does it send its own read requests: next to ekontrol in
+its quiet windows, or without ekontrol as the only master (not tested on a real device).
+Domyślnie integracja tylko słucha ruchu między sterownikiem a modułem ekontrol, przesyłanego
+przez konwerter RS485-Ethernet, i nic nie wysyła na magistralę. Własne zapytania odczytu wysyła
+tylko w trybie odpytywania wybranym przez użytkownika: obok ekontrol w jego oknach ciszy albo
+bez ekontrol jako jedyny master (nie testowane na prawdziwym urządzeniu).
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
+from collections.abc import Callable
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PORT, Platform
@@ -37,11 +43,15 @@ from .const import (
     MANUFACTURER,
     MODEL,
     POLLING_WITH_EKONTROL,
+    POLLING_WITHOUT_EKONTROL,
     SILENCE_CHECK_INTERVAL,
 )
 from .coordinator import HewalexCoordinator
 from .geco import GecoListener
-from .geco.poller import EkontrolSync, Poller
+from .geco.frame import Frame, Function
+from .geco.poller import EKONTROL_PHYS, EkontrolSync, Poller
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
@@ -79,7 +89,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> b
     )
     coordinator.device_id = device.id
 
-    if entry.options.get(CONF_POLLING) == POLLING_WITH_EKONTROL:
+    if entry.options.get(CONF_POLLING) in (POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKONTROL):
         _start_polling(hass, entry, coordinator)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -98,9 +108,12 @@ def make_sync() -> EkontrolSync:
 def _start_polling(
     hass: HomeAssistant, entry: HewalexConfigEntry, coordinator: HewalexCoordinator
 ) -> None:
-    """Send our own read requests in ekontrol's quiet windows (user's choice).
+    """Send our own read requests (user's choice) / wysyłaj własne zapytania (wybór użytkownika).
 
-    Wysyłaj własne zapytania odczytu w oknach ciszy ekontrol (wybór użytkownika).
+    Both modes use the same ekontrol tracker: without ekontrol it only waits for a quiet bus,
+    and if ekontrol shows up after all, requests go only into its quiet windows.
+    Oba tryby używają tego samego śledzenia ekontrol: bez ekontrol czeka tylko na cichą
+    magistralę, a gdy ekontrol jednak się pojawi, zapytania idą tylko w jego okna ciszy.
     """
     options = entry.options
     poller = Poller(
@@ -118,6 +131,31 @@ def _start_polling(
         hass, poller.run(), f"{DOMAIN} polling"
     )
     entry.async_on_unload(poller.close)
+    if options.get(CONF_POLLING) == POLLING_WITHOUT_EKONTROL:
+        entry.async_on_unload(coordinator.listener.add_frame_handler(_ekontrol_warning()))
+
+
+def _ekontrol_warning() -> Callable[[Frame, float], None]:
+    """Warn once when ekontrol is heard in the mode without ekontrol.
+
+    Ostrzeż raz, gdy w trybie bez ekontrol słychać ekontrol.
+    """
+    warned = False
+
+    def watch(frame: Frame, _now: float) -> None:
+        nonlocal warned
+        if (
+            not warned
+            and frame.src_phys == EKONTROL_PHYS
+            and frame.function in (Function.READ_REQUEST, Function.WRITE_REQUEST)
+        ):
+            warned = True
+            _LOGGER.warning(
+                "ekontrol is on the bus although the mode without ekontrol is set; requests "
+                "go only into its quiet windows. Choose the mode with ekontrol in the options"
+            )
+
+    return watch
 
 
 def _remove_stale_entities(
