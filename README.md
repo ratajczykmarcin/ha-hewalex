@@ -91,7 +91,8 @@ Each version is a GitHub release (`vX.Y.Z`, see the [changelog](CHANGELOG.md)). 
 for new releases by itself: a new version shows up in **Settings → Updates** and can be installed from
 there (then restart Home Assistant). To check right away, open the integration in the Marketplace and
 refresh its information from the ⋮ menu. Until version 1.0 the integration is in testing and entities
-may still be renamed.
+may still be renamed. Beta versions (`X.Y.ZbN`) are marked as pre-releases and only reach installations
+where the repository's pre-release switch is turned on.
 
 ## Configuration
 
@@ -166,6 +167,9 @@ all decoded values (the serial number is removed). Counters worth checking:
 - Releases: add changes under `[Unreleased]` in `CHANGELOG.md`, run `tools/release.py X.Y.Z` (bumps
   `manifest.json` and the changelog), commit, tag `vX.Y.Z`, push, then create the GitHub release from
   the tag with the text from `tools/release.py --notes X.Y.Z`.
+- Betas: `tools/release.py X.Y.ZbN` (also `aN`, `rcN`), and tick "Set as a pre-release" on GitHub.
+  Only installations with the repository's pre-release switch turned on get them. The stable `X.Y.Z`
+  gathers the changelog sections of all its betas.
 
 ## License
 
@@ -244,7 +248,8 @@ filtra IP w integracji), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, K
 3. Uruchom ponownie Home Assistanta.
 
 **Wersje i aktualizacje:** każda wersja to wydanie na GitHubie (`vX.Y.Z`, zmiany w
-[CHANGELOG.md](CHANGELOG.md)). Marketplace sam sprawdza nowe wydania: nowa wersja pojawi się w
+[CHANGELOG.md](CHANGELOG.md)). Wersje beta (`X.Y.ZbN`) są oznaczone jako pre-release i trafiają tylko tam,
+gdzie przy repozytorium Hewalex włączono przełącznik pre-release. Marketplace sam sprawdza nowe wydania: nowa wersja pojawi się w
 **Ustawienia → Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Żeby
 sprawdzić od razu, otwórz integrację w Marketplace i odśwież informacje z menu ⋮. Do wersji 1.0 integracja
 jest w fazie testów i nazwy encji mogą się zmienić.

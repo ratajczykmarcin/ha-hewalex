@@ -293,3 +293,10 @@
   istniejących instalacjach, jeśli wyłączyła go integracja (nie użytkownik). Testy: 475 zielonych.
   README i CHANGELOG uzupełnione. **Wydanie v0.2.1: commit „Release v0.2.1” i tag `v0.2.1` wypchnięte za
   zgodą użytkownika (2026-12-13); wydanie na GitHubie tworzy użytkownik.**
+- Wersje beta (decyzja użytkownika: dodać obsługę): `tools/release.py` przyjmuje `X.Y.ZaN/bN/rcN`
+  (porządek a < b < rc < stabilna), beta ma własną sekcję w CHANGELOG, a wersja stabilna łączy sekcje
+  wszystkich swoich bet (+ „Unreleased”) i usuwa je; odnośniki: stabilna vs poprzednia stabilna, beta vs
+  poprzednie wydanie. Parser `Changelog` (test: prawdziwy plik bez zmian po parse/render). Na GitHubie
+  beta = „Set as a pre-release”; w HA trafia tylko przy włączonym przełączniku pre-release repozytorium
+  (encja switch HACS, domyślnie wyłączona). Proponowany podział: RPi z betami, produkcja tylko stabilne.
+  README zaktualizowane. Zacommitowane i wypchnięte za zgodą użytkownika (bez nowego tagu).
