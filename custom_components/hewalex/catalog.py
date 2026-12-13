@@ -207,7 +207,11 @@ _SPECS: list[Spec] = [
     _s(136, "Refrigerant temperature after condenser (T4)", "Temperatura czynnika za skraplaczem (T4)", enabled=True),
     _s(138, "Refrigerant temperature after second condenser (T5)", "Temperatura czynnika za drugim skraplaczem (T5)"),
     _s(140, "Condenser outlet water temperature (T6)", "Temperatura wody na wylocie ze skraplacza (T6)", enabled=True),
-    _s(142, "Hot water inlet temperature to condenser (T7)", "Temperatura wlotu wody CWU do skraplacza (T7)", enabled=True),
+    # T7: the controller says "Temp. powrotu z CO1 / wlot DZ z GEO", the portal chart "powrót z instalacji
+    # CO"; the register name ("wlot wody CWU do skraplacza") is not used (user's decision, 2026-12-13)
+    # T7: sterownik „Temp. powrotu z CO1 / wlot DZ z GEO”, wykres portalu „powrót z instalacji CO”;
+    # nazwy rejestru („wlot wody CWU do skraplacza”) nie używamy (decyzja użytkownika, 2026-12-13)
+    _s(142, "Heating return temperature (T7)", "Temperatura powrotu z instalacji CO (T7)", enabled=True),
     _s(144, "Heat pump outlet water temperature (T8)", "Temperatura wody na wylocie z pompy ciepła (T8)", enabled=True),
     _s(146, "Circulation return temperature (T9)", "Temperatura powrotu cyrkulacji (T9)", enabled=True),
     _s(148, "Temperature T10", "Temperatura T10"),

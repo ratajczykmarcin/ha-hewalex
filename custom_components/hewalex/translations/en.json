@@ -697,7 +697,7 @@
         "name": "Condenser outlet water temperature (T6)"
       },
       "p142": {
-        "name": "Hot water inlet temperature to condenser (T7)"
+        "name": "Heating return temperature (T7)"
       },
       "p144": {
         "name": "Heat pump outlet water temperature (T8)"

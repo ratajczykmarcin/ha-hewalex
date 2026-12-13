@@ -319,3 +319,7 @@
   przekaże ramki na port 4198 (adres HA); w integracji pole IP konwertera puste; opcja T15 = styk.
   Commit „Release v1.0.0b1” + tag `v1.0.0b1` wypchnięte (z nim lokalny commit z czasem sterownika);
   wydanie na GitHubie jako pre-release tworzy użytkownik.
+- T7 (p142): na sterowniku „Temp. powrotu z CO1 / wlot DZ z GEO”, w portalu name_chart „temp. powrót z
+  instalacji CO- T7”. **Decyzja użytkownika: nazwy jak w wersji podstawowej** → „Temperatura powrotu z
+  instalacji CO (T7)” / „Heating return temperature (T7)”. Inne nazwy porównane: różnice tylko stylistyczne.
+  CHANGELOG [Unreleased]. Zacommitowane lokalnie, NIE wypchnięte (decyzja użytkownika); do bety 1.0.0b2.

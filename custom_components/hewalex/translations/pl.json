@@ -697,7 +697,7 @@
         "name": "Temperatura wody na wylocie ze skraplacza (T6)"
       },
       "p142": {
-        "name": "Temperatura wlotu wody CWU do skraplacza (T7)"
+        "name": "Temperatura powrotu z instalacji CO (T7)"
       },
       "p144": {
         "name": "Temperatura wody na wylocie z pompy ciepła (T8)"

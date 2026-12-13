@@ -6,6 +6,11 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- Sensor T7 is called "Heating return temperature (T7)", as on the controller and in the ekontrol
+  portal, instead of the register name "hot water inlet to condenser".
+
 ## [1.0.0b1] - 2026-12-13
 
 First beta of version 1.0: every entity of the old Node-RED and MQTT setup has a counterpart.
