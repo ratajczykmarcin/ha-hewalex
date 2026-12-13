@@ -394,3 +394,23 @@
 - **Pomiar na żywo nr 2 (16:44–16:59, 15 min): sukces.** 610/610 odpowiedzi, 0 timeoutów, zero kolizji
   (0 zniekształceń, 0 NAK, 0 CRC). 132 powtórzenia ekontrol = jego reakcja na drugiego mastera (ponawia najbliższe
   zapytanie), nie kolizje. Szczegóły: protokol-geco.md. **Punkt 3 zakończony**, zacommitowany lokalnie (bez push).
+- **Pełny odczyt w jednym odstępie (decyzja użytkownika 2026-12-13, kod niezacommitowany):** ekontrol ponawia
+  najbliższe zapytanie po każdym odstępie z obcym ruchem (≈ 2 powtórzenia na zajęty odstęp), więc cykl ma zajmować
+  jeden odstęp. `Poller.request_time` (średnia krocząca czasu zapytanie→odpowiedź + quiet_gap), `poll_once()`
+  czeka na okno z czasem ≥ bloki × request_time + transaction (max 0,95 × `EkontrolSync.window_length`),
+  `PollerStats.last_cycle_windows` (też w diagnostyce i w `listen.py`: „in N gap(s)”), diagnostyka
+  `request_time_s`. Test skalowany: każdy odczyt w 1 odstępie. 493 testy. Symulator w prawdziwym rytmie:
+  cykl 1,3 s w 1 odstępie, 0 kolizji. **Następny: pomiar na żywo nr 3** (Node-RED: wysyłanie wyłączone,
+  ~10 min); oczekiwane ~2 powtórzenia ekontrol na cykl (~360/h przy 20 s zamiast ~528/h), 1 odstęp na cykl.
+- **Pomiar na żywo nr 3 (17:27–17:37): sukces.** 406/406, 0 timeoutów, każdy cykl w 1 odstępie (1,4–1,5 s),
+  powtórzenia ekontrol ~360/h (było ~528/h). Szczegóły i 3 zdublowane odpowiedzi (podejrzenie: Multi-host
+  konwertera): protokol-geco.md.
+- **Harmonogram względem serii ekontrol (pomysł użytkownika, kod niezacommitowany):** `EkontrolSync.last_full_read`
+  (start serii, gdy ostatni blok dostał odpowiedź), `Poller.reads_between_series()`, `Poller.next_poll_at(now)`,
+  `run()` bez odejmowania czasu nauki (naprawia podwójny cykl po starcie). Diagnostyka: `reads_between_series`;
+  `listen.py` pokazuje plan. Test HA: interwał 1,5 s (przy serii co 3 s: 1 odczyt między seriami). 497 testów.
+  **Następny:** próba na symulatorze, potem pomiar na żywo nr 4 (za zgodą), commit lokalny.
+- **Pomiar na żywo nr 4 (18:00–18:10): sukces.** 19 cykli, 266/266, magistrala czysta, powtórzenia ekontrol ~234/h,
+  odczyty ~19 s i ~38 s po serii. Poprawka `request_time` (wysłanie→wysłanie) po jednym cyklu w 2 odstępach;
+  test scenariusza sprawdza, że szacunek pokrywa rzeczywisty odczyt. 497 testów. Wszystko niezacommitowane.
+  **Następny:** commit lokalny (za zgodą), potem punkt 4 (tryb bez ekontrol) i punkt 5 (README, beta 1.0.0b2).

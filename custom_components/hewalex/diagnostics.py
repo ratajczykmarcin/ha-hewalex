@@ -36,6 +36,8 @@ async def async_get_config_entry_diagnostics(
             "stats": poller.stats.as_dict(),
             "address": list(poller.address),
             "interval_s": poller.interval,
+            "reads_between_series": poller.reads_between_series(),
+            "request_time_s": round(poller.request_time, 3),
             "ekontrol": None
             if sync is None
             else {

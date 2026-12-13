@@ -94,7 +94,7 @@ async def test_polling_next_to_ekontrol(hass: HomeAssistant, port: int, fast_syn
         options={
             CONF_TIMEOUT: 5, CONF_T15_CONTACT: False, CONF_POLLING: POLLING_WITH_EKONTROL,
             CONF_CONVERTER_HOST: "127.0.0.1", CONF_CONVERTER_PORT: converter_port,
-            CONF_POLL_INTERVAL: 10,
+            CONF_POLL_INTERVAL: 1.5,  # 1 read between series / 1 odczyt między seriami
         },
     )  # fmt: skip
     entry.add_to_hass(hass)

@@ -122,6 +122,74 @@ def test_sync_waits_for_ekontrol_series_and_write() -> None:
     assert sync.can_send(0.12, now=116.9)
 
 
+SERIES_END = _frame(CONTROLLER, EKONTROL, 0x50, 1416, bytes(72))
+
+
+def _scheduled(interval: float) -> tuple[EkontrolSync, Poller]:
+    """A poller next to ekontrol whose series (start 100.0) was heard in full.
+
+    Poller obok ekontrol, którego seria (start 100,0) została usłyszana w całości.
+    """
+    sync = EkontrolSync(clock=lambda: 0.0)
+    sync.observe(SERIES_START, 100.0)
+    sync.observe(SERIES_END, 104.0)
+    return sync, Poller(GecoListener(), ("127.0.0.1", 1), interval=interval, sync=sync)
+
+
+def test_schedule_counts_from_ekontrol_series() -> None:
+    # The series already read everything: no read right after it, and 2 reads spread evenly
+    # before the next one / seria już odczytała wszystko: bez odczytu zaraz po niej, potem
+    # 2 odczyty równo rozłożone przed następną
+    sync, poller = _scheduled(20.0)
+    assert sync.last_full_read == 100.0
+    assert poller.reads_between_series() == 2
+    sync.observe(POLL_76, 102.0)
+    assert poller.next_poll_at(102.0) == pytest.approx(105.5)  # series + guard / seria + margines
+    sync.observe(POLL_76, 106.0)
+    assert poller.next_poll_at(106.0) == pytest.approx(100.0 + 56.6 / 3)
+    poller._last_cycle_at = 119.5  # our read started late (window) / nasz odczyt zaczął się później
+    sync.observe(POLL_76, 120.0)
+    # On the grid from the series, the delay does not add up / na siatce od serii, bez sumowania
+    assert poller.next_poll_at(120.0) == pytest.approx(100.0 + 2 * 56.6 / 3)
+    poller._last_cycle_at = 139.0
+    sync.observe(POLL_76, 140.0)
+    # The third read would come shortly before the next series: left to ekontrol
+    # Trzeci odczyt wypadłby tuż przed następną serią: zostaje dla ekontrol
+    assert poller.next_poll_at(140.0) == pytest.approx(156.6 + 4.5 + 1.0)
+    sync.observe(SERIES_START, 156.6)
+    sync.observe(SERIES_END, 160.6)
+    sync.observe(POLL_76, 162.2)
+    assert poller.next_poll_at(162.2) == pytest.approx(156.6 + 56.6 / 3)
+
+
+def test_schedule_reads_when_the_series_does_not_come() -> None:
+    sync, poller = _scheduled(20.0)
+    poller._last_cycle_at = 139.0
+    sync.observe(POLL_76, 162.0)
+    # The series expected at 156.6 did not come: read now / oczekiwanej serii nie było: odczyt
+    assert poller.next_poll_at(162.2) == pytest.approx(156.6)
+
+
+def test_schedule_without_reads_when_ekontrol_reads_often_enough() -> None:
+    sync, poller = _scheduled(60.0)
+    assert poller.reads_between_series() == 0
+    sync.observe(POLL_76, 110.0)
+    assert poller.next_poll_at(110.0) == pytest.approx(156.6 + 4.5 + 1.0)
+
+
+def test_schedule_without_ekontrol() -> None:
+    poller = Poller(GecoListener(), ("127.0.0.1", 1), interval=20.0)
+    assert poller.reads_between_series() is None
+    assert poller.next_poll_at(5.0) == 5.0  # first read at once / pierwszy odczyt od razu
+    poller._last_cycle_at = 5.0
+    assert poller.next_poll_at(6.0) == 25.0
+    sync, poller = _scheduled(20.0)
+    poller._last_cycle_at = 110.0
+    sync.observe(POLL_76, 105.0)
+    # ekontrol silent for 10 s: plain interval / ekontrol milczy 10 s: zwykły interwał
+    assert poller.next_poll_at(116.0) == 130.0
+
+
 def test_sync_learns_poll_period() -> None:
     sync = EkontrolSync()
     for second in (0.0, 3.0, 6.0, 9.0, 12.0):
@@ -196,38 +264,43 @@ def test_gives_up_after_retries(memory: dict) -> None:
 
 
 def test_polling_next_to_ekontrol_causes_no_collisions(memory: dict, expected: dict) -> None:
-    """Time scaled down: register 76 every 0.8 s, full series every 3 s, write every 2.2 s.
+    """Time scaled down: register 76 every 1.6 s, full series every 6 s, write every 4.4 s.
 
-    Czas przeskalowany: rejestr 76 co 0,8 s, pełna seria co 3 s, zapis co 2,2 s.
+    Czas przeskalowany: rejestr 76 co 1,6 s, pełna seria co 6 s, zapis co 4,4 s.
     """
 
     async def scenario() -> None:
         listener, simulator = await _start(memory, answer_delay=0.008, answer_time=0.01)
         simulator.start_ekontrol(
-            poll_period=0.8, cycle_period=3.0, series_spacing=0.03, first_series_after=0.1,
-            write_period=2.2, quiet_after=0.12,
+            poll_period=1.6, cycle_period=6.0, series_spacing=0.03, first_series_after=0.1,
+            write_period=4.4, quiet_after=0.12,
         )  # fmt: skip
         sync = EkontrolSync(
-            poll_period=0.8, after_poll=0.2, guard=0.12, cycle_period=3.0, series_length=0.7,
-            write_period=2.2, write_length=0.05, event_guard=0.2, activity_hold=0.15,
-            quiet_gap=0.01,
-            presence_timeout=2.0, events_timeout=5.0,
+            poll_period=1.6, after_poll=0.2, guard=0.15, cycle_period=6.0, series_length=0.7,
+            write_period=4.4, write_length=0.05, event_guard=0.2, activity_hold=0.15,
+            quiet_gap=0.01, presence_timeout=4.0, events_timeout=8.0,
         )  # fmt: skip
         poller = Poller(
             listener, _target(simulator), sync=sync, timeout=0.15, transaction=0.05,
             quiet_gap=0.01,
         )  # fmt: skip
+        windows = []
         try:
-            await asyncio.sleep(0.9)  # let the sync see one series / niech sync zobaczy serię
-            assert sync.series_start is not None
-            assert await poller.poll_once()
-            assert await poller.poll_once()  # crosses the next series / zahacza o następną serię
+            for _ in range(2):
+                assert await poller.poll_once()
+                windows.append(poller.stats.last_cycle_windows)
         finally:
             await poller.stop()
             await simulator.stop()
             await listener.async_stop()
         assert simulator.collisions == 0
         assert simulator.ekontrol_repeats == 0  # never right after ekontrol's answer
+        assert windows == [1, 1]  # each full read in one gap / każdy odczyt w jednym odstępie
+        # The estimate used to pick a window covers the real read (measured 2026-12-13: it did
+        # not, and a read spilled into the next gap) / szacunek do wyboru okna pokrywa
+        # rzeczywisty odczyt (pomiar 2026-12-13: nie pokrywał i odczyt wszedł w następny odstęp)
+        estimate = len(PCCO_READ_BLOCKS) * poller.request_time + poller.transaction
+        assert poller.stats.last_cycle_seconds <= estimate
         assert poller.stats.timeouts == 0
         assert poller.stats.responses == 2 * len(PCCO_READ_BLOCKS)
         values = listener.store.values()

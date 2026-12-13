@@ -255,3 +255,41 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
   zniekształceń. **Prawdziwe kolizje wyeliminowane.** Mniej dodatkowych odczytów ekontrol = rzadsze odpytywanie.
 - Diagnostyka: `repeated_requests` > 0 przy `unanswered_requests` = 0, `junk_bytes` = 0 i `crc_errors` = 0
   oznacza reakcję ekontrol na drugiego mastera, nie kolizje (do opisania w README).
+- **Analiza odstępów (po pomiarze nr 2):** powtórzenie ekontrol pojawia się po 78 z 79 odstępów między odczytami
+  rej. 76, w których był nasz ruch, i po 0 ze 194 odstępów bez naszego ruchu. Liczba powtórzeń ≈ 2 × liczba
+  odstępów, w których nadawaliśmy, niezależnie od liczby naszych zapytań w odstępie. Cykl trwał ~3,2 s i zajmował
+  2 odstępy, bo zaczynał się w środku okna. Odpowiedzi na nasze zapytania co ~0,11 s (p90 0,13 s), więc 14 bloków
+  to ~1,7 s i mieszczą się w jednym oknie (2,1 s). **Decyzja użytkownika: pełny odczyt w jednym odstępie**
+  (nie po 2 bloki na odstęp jak Node-RED): poller czeka na okno z czasem ≥ 14 × uczony czas zapytania.
+
+## Odpytywanie obok ekontrol: pomiar nr 3, 2026-12-13 17:27–17:37 (`captures/poll-20261213-live3.jsonl`)
+
+- Ustawienia jak w nr 2, ale pełny odczyt w jednym odstępie; co 20 s od początku naszego cyklu; Node-RED nie nadawał.
+- **Wynik:** 29 cykli, 406/406 odpowiedzi, 0 timeoutów, cykl 1,4–1,5 s, zawsze 1 odstęp. **Powtórzenia ekontrol: 60
+  w 10 min ≈ 360/h (było ~528/h), ≈ 2,07 na cykl**, zgodnie z przewidywaniem.
+- Raz seria ekontrol zaczęła się ~1 s wcześniej, niż przewidywał `EkontrolSync`, w środku naszego cyklu: ostatni blok
+  (1416) poczekał do końca serii, bez kolizji. Seria wchodzi w miejsce zwykłego odczytu rej. 76; ekontrol ponowił
+  blok 100 dwa razy (reakcja na nasz odstęp).
+- 1 zniekształcona ramka: odpowiedź sterownika do ekontrol na rej. 76 z pierwszym bajtem 0x79 zamiast 0x69
+  (jeden bit), w odstępie bez naszego ruchu (nasz ostatni ruch 5 s wcześniej): zakłócenie linii/konwertera, nie my.
+- **3 zdublowane odpowiedzi do nas** (w nr 2 też 3 na 613): sterownik odpowiedział dwa razy na jedno nasze
+  zapytanie (wysłaliśmy dokładnie 406). Dwa duplikaty identyczne (po 63 ms i po 1,16 s), jeden ze świeżymi danymi
+  po 1,11 s. Podejrzenie: konwerter w trybie Multi-host (Instruction Time out 224 ms) powtarza nasze zapytanie.
+  Nieszkodliwe (0 kolizji); do sprawdzenia później (np. Multi-host wyłączony, gdy nadaje tylko integracja).
+- Błąd startu: dwa cykle 4 s po sobie zaraz po nauce (`run()` odejmował czas nauki od interwału). Naprawione
+  nowym harmonogramem.
+- **Wniosek użytkownika:** odczyt tuż przed serią ekontrol lub po niej nic nie daje, bo seria czyta te same bloki.
+  **Harmonogram od 2026-12-13:** interwał liczy się od ostatniego pełnego odczytu, naszego albo ukończonej serii
+  ekontrol; nasze odczyty równo między seriami (`ceil(okres/interwał) − 1`, przy 20 s: 2 co ~18,9 s, ~127/h zamiast
+  180/h), odczyt wypadający < ½ odstępu przed serią pomijany; interwał ≥ okres serii = brak odczytów.
+
+## Odpytywanie obok ekontrol: pomiar nr 4, 2026-12-13 18:00–18:10 (`captures/poll-20261213-live4.jsonl`)
+
+- Nowy harmonogram (siatka od serii ekontrol, 2 odczyty między seriami przy 20 s); Node-RED nie nadawał.
+- **Wynik:** 19 cykli (~114/h zamiast 180/h), 266/266, 0 timeoutów, 0 śmieci, 0 CRC, 0 zapytań ekontrol bez
+  odpowiedzi. **Powtórzenia ekontrol: 39 w 10 min ≈ 234/h** (nr 3: ~360/h, nr 2: ~528/h, Node-RED: ~800/h).
+- Odczyty +18,9–21,3 s i +37,7–42,7 s po początku serii, nigdy zaraz po niej (pierwszy po starcie +29,6 s).
+- 1 cykl w 2 odstępach: zaczął się 1,25 s po oknie, bo `request_time` (zapytanie→odpowiedź + przerwa, ~0,09 s)
+  zaniżał rzeczywisty odstęp między zapytaniami (~0,11 s). Poprawka: `request_time` uczony z odstępu
+  wysłanie→wysłanie w jednym odczycie (tylko gdy < timeout). Rzeczywisty cykl 14 bloków: 1,4–1,5 s.
+- 1 zdublowana odpowiedź do nas (267 na 266 zapytań), jak w nr 2 i 3.

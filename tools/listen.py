@@ -98,7 +98,9 @@ def health(listener: GecoListener, poller: Poller | None) -> str:
         ours = poller.stats
         line += (
             f" | ours: cycles {ours.cycles}, requests {ours.requests}, answers {ours.responses}, "
-            f"timeouts {ours.timeouts}, last cycle {ours.last_cycle_seconds or 0:.1f} s"
+            f"timeouts {ours.timeouts}, last cycle {ours.last_cycle_seconds or 0:.1f} s "
+            f"in {ours.last_cycle_windows} gap(s), "
+            f"{poller.reads_between_series()} read(s) between ekontrol series"
         )
     return line
 

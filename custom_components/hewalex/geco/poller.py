@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -146,6 +147,10 @@ class EkontrolSync:
         self.last_activity_at: float | None = None  # any other ekontrol request / inne zapytanie
         self.window_from: float | None = None
         self.window_until: float | None = None
+        # Start of ekontrol's last series whose last block was answered: every block was read
+        # then, and the listener heard it / początek ostatniej serii ekontrol, w której ostatni
+        # blok dostał odpowiedź: wtedy odczytano wszystkie bloki, a odbiornik to usłyszał
+        self.last_full_read: float | None = None
         self._window_event = asyncio.Event()
 
     # Compatibility names used by diagnostics / nazwy używane przez diagnostykę
@@ -200,6 +205,7 @@ class EkontrolSync:
             ):
                 # Only during the series that is going on / tylko w trakcie bieżącej serii
                 self.series.length = max(self.series.length, now - self.series.last)
+                self.last_full_read = self.series.last
 
     def ekontrol_present(self, now: float) -> bool:
         return self.last_poll_at is not None and now - self.last_poll_at < self.presence_timeout
@@ -231,6 +237,11 @@ class EkontrolSync:
 
     # Older name / starsza nazwa
     in_series = busy
+
+    @property
+    def window_length(self) -> float:
+        """Usable part of one gap between register 76 polls / użyteczna część odstępu."""
+        return self.poll_period - self.after_poll - self.guard
 
     def window_remaining(self, now: float) -> float:
         """Seconds left in the current window, 0 if none / sekundy do końca okna, 0 gdy brak."""
@@ -288,6 +299,11 @@ class PollerStats:
     retries: int = 0
     last_cycle_seconds: float | None = None
     last_cycle_complete: bool | None = None
+    # Gaps between ekontrol's register 76 polls used by the last cycle: ekontrol repeats its
+    # next poll after every gap with our traffic, so 1 is best (measured 2026-12-13)
+    # Odstępy między odczytami rej. 76 zużyte przez ostatni odczyt: ekontrol powtarza następny
+    # odczyt po każdym odstępie z naszym ruchem, więc najlepiej 1
+    last_cycle_windows: int | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -301,6 +317,7 @@ class PollerStats:
             if self.last_cycle_seconds is None
             else round(self.last_cycle_seconds, 2),
             "last_cycle_complete": self.last_cycle_complete,
+            "last_cycle_windows": self.last_cycle_windows,
         }
 
 
@@ -343,12 +360,19 @@ class Poller:
         self.transaction = transaction
         self.quiet_gap = quiet_gap
         self.stats = PollerStats()
+        # Learned time from one request to the next within a read, with the answer and every
+        # wait between them / wyuczony czas od zapytania do następnego w jednym odczycie, razem
+        # z odpowiedzią i wszystkimi przerwami
+        self.request_time = transaction
+        self._prev_sent: float | None = None
         self._clock = clock
         self._pending: tuple[int, asyncio.Future[Frame]] | None = None
         self._removers = [listener.add_frame_handler(self._on_frame)]
         if sync is not None:
             self._removers.append(listener.add_frame_handler(sync.observe))
         self._task: asyncio.Task[None] | None = None
+        self._windows: set[float] = set()
+        self._last_cycle_at: float | None = None  # start of our last read / początek odczytu
 
     def close(self) -> None:
         """Stop listening for frames / koniec obserwowania ramek."""
@@ -389,6 +413,14 @@ class Poller:
                 await self._wait_quiet()
             future: asyncio.Future[Frame] = loop.create_future()
             self._pending = (start, future)
+            if self.sync is not None and self.sync.window_from is not None:
+                self._windows.add(self.sync.window_from)
+            sent = self._clock()
+            if self._prev_sent is not None and sent - self._prev_sent < self.timeout:
+                # Only after a prompt answer, not after a timeout or a wait for the next window
+                # Tylko po szybkiej odpowiedzi, nie po timeoucie ani czekaniu na następne okno
+                self.request_time += 0.2 * (sent - self._prev_sent - self.request_time)
+            self._prev_sent = sent
             try:
                 self.listener.send(request, self.target)
                 self.stats.requests += 1
@@ -407,8 +439,21 @@ class Poller:
         return None
 
     async def poll_once(self) -> bool:
-        """Read every block once; True if all answered / odczyt wszystkich bloków raz."""
-        started = self._clock()
+        """Read every block once; True if all answered / odczyt wszystkich bloków raz.
+
+        Next to ekontrol the whole read starts only in a fresh window long enough for all
+        blocks, so it stays in one gap (ekontrol repeats its next poll after every gap with
+        our traffic). If the estimate is too short, the rest goes into the next window.
+        Przy ekontrol cały odczyt zaczyna się dopiero w świeżym oknie, w którym zmieszczą się
+        wszystkie bloki, żeby został w jednym odstępie (ekontrol powtarza następny odczyt po
+        każdym odstępie z naszym ruchem). Gdy szacunek jest za krótki, reszta idzie w następnym.
+        """
+        self._windows = set()
+        self._prev_sent = None
+        if self.sync is not None:
+            needed = len(self.blocks) * self.request_time + self.transaction
+            await self.sync.wait_for_window(min(needed, 0.95 * self.sync.window_length))
+        started = self._last_cycle_at = self._clock()
         complete = True
         for start, count in self.blocks:
             frame = await self.read(start, count)
@@ -416,18 +461,74 @@ class Poller:
         self.stats.cycles += 1
         self.stats.last_cycle_seconds = self._clock() - started
         self.stats.last_cycle_complete = complete
+        self.stats.last_cycle_windows = len(self._windows) if self.sync is not None else None
         return complete
 
+    def reads_between_series(self) -> int | None:
+        """How many of our reads fit between two ekontrol series, None without ekontrol.
+
+        Ile naszych odczytów wypada między dwiema seriami ekontrol, None bez ekontrol.
+        """
+        if self.sync is None:
+            return None
+        return max(0, math.ceil(self.sync.cycle_period / self.interval - 1e-6) - 1)
+
+    def next_poll_at(self, now: float) -> float:
+        """When the next full read is due / kiedy wypada następny pełny odczyt.
+
+        ekontrol's full series reads the same blocks every ~56.6 s and the listener hears it,
+        so the interval counts from the last full read by anyone: our reads are spread evenly
+        between ekontrol's series (2 reads ~18.9 s apart for 20 s), on a grid from the series
+        start, so waiting for a window does not add up, and a read that would come shortly
+        before the next series is left to ekontrol. An interval not shorter than the
+        series period means no reads at all. Without ekontrol (or its series): every
+        ``interval`` seconds from our last read.
+        Pełna seria ekontrol co ok. 56,6 s czyta te same bloki, a odbiornik ją słyszy, więc
+        interwał liczy się od ostatniego pełnego odczytu, czyjegokolwiek: nasze odczyty
+        rozkładają się równo między seriami ekontrol (przy 20 s 2 odczyty co ok. 18,9 s), na
+        siatce od początku serii, więc czekanie na okno się nie sumuje, a odczyt, który
+        wypadłby tuż przed następną serią, zostawiamy ekontrol. Interwał nie krótszy niż okres
+        serii oznacza brak odczytów. Bez ekontrol (lub bez jego serii): co ``interval`` sekund
+        od naszego ostatniego odczytu.
+        """
+        last = self._last_cycle_at
+        sync = self.sync
+        if sync is None or sync.series_start is None or not sync.ekontrol_present(now):
+            return now if last is None else last + self.interval
+        period = sync.cycle_period
+        spacing = period / ((self.reads_between_series() or 0) + 1)
+        grid = sync.last_full_read
+        if grid is None:
+            due = now if last is None else last + spacing
+        elif last is None or last < grid:
+            due = grid + spacing
+        else:
+            # The first grid point at least half a spacing after our last read
+            # Pierwszy punkt siatki co najmniej pół odstępu po naszym ostatnim odczycie
+            due = grid + spacing * (math.floor((last + spacing / 2 - grid) / spacing) + 1)
+        for expected in (sync.series_start, sync.series_start + period):
+            end = expected + sync.series_length + sync.event_guard
+            if due > expected - spacing / 2 and now < end:
+                return end  # ekontrol reads everything then / wtedy ekontrol odczyta wszystko
+        return due
+
     async def run(self) -> None:
-        """Poll every ``interval`` seconds until cancelled / odpytuj co ``interval`` sekund."""
+        """Poll on schedule until cancelled / odpytuj według harmonogramu do przerwania."""
         while True:
-            started = self._clock()
+            now = self._clock()
+            if self.sync is not None and self.sync.learning(now):
+                await asyncio.sleep(0.2)  # its series must be known first / najpierw jego seria
+                continue
+            due = self.next_poll_at(now)
+            if now < due:
+                # Re-check now and then: ekontrol may come or go / co jakiś czas od nowa
+                await asyncio.sleep(min(due - now, 1.0))
+                continue
             try:
                 await self.poll_once()
             except RuntimeError as err:  # listener stopped / odbiornik zatrzymany
                 _LOGGER.debug("Polling stopped: %s", err)
                 return
-            await asyncio.sleep(max(0.0, self.interval - (self._clock() - started)))
 
     def start(self) -> asyncio.Task[None]:
         """Start polling in the background / start odpytywania w tle."""
