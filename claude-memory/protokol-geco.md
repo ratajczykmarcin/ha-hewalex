@@ -293,3 +293,14 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
   zaniżał rzeczywisty odstęp między zapytaniami (~0,11 s). Poprawka: `request_time` uczony z odstępu
   wysłanie→wysłanie w jednym odczycie (tylko gdy < timeout). Rzeczywisty cykl 14 bloków: 1,4–1,5 s.
 - 1 zdublowana odpowiedź do nas (267 na 266 zapytań), jak w nr 2 i 3.
+
+## Integracja 1.0.0b2 na RPi, odpytywanie przy ekontrol: nagranie 2026-12-13 19:00–19:05 (`captures/rpi-20261213-poll.jsonl`)
+
+- Nagrane biernie z VM (Node-RED przekazuje ramki). RPi (HA testowy) w trybie „odpytywanie przy ekontrol”, adres
+  5/4, interwał 20 s. Node-RED: odpytywanie bloków wyłączone, została tylko zmiana parametrów (zapis na żądanie).
+- **Wynik:** 11 cykli, 154/154 odpowiedzi (bez zdublowanych), cykl 1,15–1,23 s (szybciej niż z VM: 1,4–1,5 s),
+  każdy w 1 odstępie. Odczyty +18,8–20,9 s i +38,0–39,9 s po początku serii ekontrol, nigdy zaraz po niej.
+  Powtórzenia ekontrol 22 w 295 s (2,0 na cykl, ~270/h przy tym oknie nagrania), 0 zapytań ekontrol bez
+  odpowiedzi, 0 śmieci, 0 CRC, 0 odpowiedzi z błędem. Node-RED (adres 3) w tym czasie nic nie nadał.
+- Zapis z Node-RED na żądanie nie jest zsynchronizowany z ekontrol ani z integracją: przy rzadkich zmianach
+  parametrów możliwa pojedyncza kolizja (do sprawdzenia przy okazji; docelowo zapis w integracji, etap 6).

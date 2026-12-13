@@ -63,8 +63,8 @@
         "data_description": {
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
           "t15_contact": "Turn on if a contact, for example a flow switch, is connected to input T15 instead of a temperature sensor. Then a contact sensor is shown instead of the T15 temperature.",
-          "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller. Turn off the polling of any other system (for example Node-RED), two systems polling at once collide.",
-          "converter_host": "The RS485-to-Ethernet converter the requests are sent to.",
+          "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller.",
+          "converter_host": "The RS485-to-Ethernet converter the requests are sent to. Needed in the polling modes.",
           "converter_port": "The port on which the converter receives data, 4196 by default.",
           "poll_interval": "The longest time between two full reads. Next to ekontrol, which reads everything itself about once a minute, the integration only reads in between (about a minute or more: no extra reads). Without ekontrol it must be shorter than the time after which the entities become unavailable.",
           "poll_phys": "Our address on the bus, 5 by default. Must differ from ekontrol (1) and the controller (4).",

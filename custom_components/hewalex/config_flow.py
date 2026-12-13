@@ -30,6 +30,9 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_PORT
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -68,6 +71,24 @@ from .geco.frame import Frame, Function
 from .geco.poller import EKONTROL_PHYS, Poller
 from .geco.registers import PCCO_READ_BLOCKS
 
+
+def _number(minimum: int, maximum: int) -> vol.All:
+    """A whole number typed into a box, not a slider / liczba całkowita w polu, nie suwak.
+
+    Home Assistant shows a plain integer with a range under 256 as a slider.
+    Home Assistant pokazuje zwykłą liczbę z zakresem mniejszym niż 256 jako suwak.
+    """
+    return vol.All(
+        NumberSelector(
+            NumberSelectorConfig(min=minimum, max=maximum, step=1, mode=NumberSelectorMode.BOX)
+        ),
+        vol.Coerce(int),
+    )
+
+
+# Every field has a default (or is checked in the flow), so none is marked as required: the
+# frontend's asterisk would only puzzle / każde pole ma wartość domyślną (albo jest sprawdzane
+# w flow), więc żadne nie jest oznaczone jako wymagane: gwiazdka tylko by myliła
 MODE_SELECTOR = SelectSelector(
     SelectSelectorConfig(
         options=list(POLLING_MODES),
@@ -78,43 +99,29 @@ MODE_SELECTOR = SelectSelector(
 
 USER_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=65535)
-        ),
+        vol.Optional(CONF_PORT, default=DEFAULT_PORT): _number(1, 65535),
         vol.Optional(CONF_SOURCE_HOST): str,
-        vol.Required(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
+        vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
     }
 )
 
 CONVERTER_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_CONVERTER_HOST): str,
-        vol.Required(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=65535)
-        ),
+        vol.Optional(CONF_CONVERTER_HOST): str,  # checked in the step / sprawdzany w kroku
+        vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
     }
 )
 
 OPTIONS_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=60)
-        ),
-        vol.Required(CONF_T15_CONTACT, default=False): bool,
-        vol.Required(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
-        vol.Optional(CONF_CONVERTER_HOST): str,
-        vol.Required(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=65535)
-        ),
-        vol.Required(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): vol.All(
-            vol.Coerce(int), vol.Range(min=10, max=3600)
-        ),
-        vol.Required(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=254)
-        ),
-        vol.Required(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=65535)
-        ),
+        vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): _number(1, 60),
+        vol.Optional(CONF_T15_CONTACT, default=False): bool,
+        vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
+        vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
+        vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
+        vol.Optional(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): _number(10, 3600),
+        vol.Optional(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): _number(1, 254),
+        vol.Optional(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): _number(1, 65535),
     }
 )
 

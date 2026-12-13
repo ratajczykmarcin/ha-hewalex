@@ -63,8 +63,8 @@
         "data_description": {
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
           "t15_contact": "Włącz, jeśli do wejścia T15 jest podłączony styk, na przykład czujnik przepływu, zamiast czujnika temperatury. Wtedy zamiast temperatury T15 pojawi się czujnik styku.",
-          "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik. Wyłącz odpytywanie w innych systemach (np. Node-RED), bo dwa systemy pytające naraz kolidują.",
-          "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania.",
+          "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
+          "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania. Potrzebny w trybach z odpytywaniem.",
           "converter_port": "Port, na którym konwerter odbiera dane, domyślnie 4196.",
           "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami. Przy ekontrol, który sam czyta wszystko mniej więcej raz na minutę, integracja czyta tylko pomiędzy jego odczytami (ok. minuty i więcej: bez dodatkowych odczytów). Bez ekontrol musi być krótszy niż czas, po którym encje stają się niedostępne.",
           "poll_phys": "Nasz adres na magistrali, domyślnie 5. Musi być inny niż ekontrol (1) i sterownik (4).",

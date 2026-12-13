@@ -6,6 +6,13 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- Numbers in the setup and options forms (port, minutes, interval, addresses) are typed into boxes
+  instead of sliders, and no field carries the "required" asterisk any more: every field has a default.
+- The mode description in the options is shorter; the advice to turn off polling in other systems
+  (for example Node-RED) stays in the README.
+
 ## [1.0.0b2] - 2026-12-13
 
 ### Added

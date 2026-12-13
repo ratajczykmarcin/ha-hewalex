@@ -431,5 +431,20 @@
   w obie strony, Device Port w tabeli konwertera, wynik ~230 powtórzeń/h, uwaga o Multi-host i zdublowanych
   odpowiedziach ~1 na 180 zapytań, nowe błędy config flow, narzędzia nadające tylko z
   `--i-know-this-transmits`, simulator.py). `tools/release.py 1.0.0b2`: manifest 1.0.0b2, sekcja CHANGELOG
-  [1.0.0b2] - 2026-12-13. 505 testów. **Następny:** za zgodą użytkownika commit „Release v1.0.0b2”, tag
-  v1.0.0b2, push main + tag; wydanie na GitHubie (pre-release) tworzy użytkownik z tekstu `release.py --notes`.
+  [1.0.0b2] - 2026-12-13. 505 testów. **Wydane: commit 1c85c49 „Release v1.0.0b2”, tag v1.0.0b2, push
+  main + tag (2026-12-13).** Wydanie na GitHubie (pre-release) tworzy użytkownik z tekstu
+  `tools/release.py --notes 1.0.0b2`.
+- **Następne (do ustalenia z użytkownikiem):** test 1.0.0b2 na głównym HA (najpierw tryb „tylko nasłuch”,
+  potem odpytywanie przy ekontrol po wyłączeniu wysyłania w Node-RED i zastąpieniu go integracją);
+  ewentualnie sprawdzenie Multi-host wyłączonego (zdublowane odpowiedzi); podmiana nazw encji ze starej
+  konfiguracji; później stabilne 1.0.0.
+- **Po 1.0.0b2 (uwagi użytkownika ze zrzutu opcji):** adres fizyczny (1–254) i czas do niedostępności (1–60)
+  były suwakami (HA robi suwak z liczby z zakresem < 256), a pola wymagane miały niejasną gwiazdkę. Teraz
+  wszystkie liczby to `NumberSelector` w trybie BOX (`_number()` w config_flow.py), wszystkie pola
+  `vol.Optional` z domyślną wartością (adres IP konwertera sprawdzany w kodzie); test serializuje formularze
+  przez `probatio.to_field_list` (HA 2026.10 nie używa już voluptuous_serialize). CHANGELOG Unreleased.
+  Niezacommitowane.
+- **Test 1.0.0b2 na RPi (19:00–19:05):** tryb przy ekontrol działa w HA tak jak z VM: 11 cykli, 154/154,
+  1 odstęp na cykl, odczyty ~19 s i ~39 s po serii, ~2 powtórzenia ekontrol na cykl, magistrala czysta.
+  Szczegóły: protokol-geco.md. Poprawki formularzy (pola zamiast suwaków, bez gwiazdek, krótszy opis trybu)
+  nadal niezacommitowane.

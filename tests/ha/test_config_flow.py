@@ -7,13 +7,16 @@ from collections.abc import AsyncGenerator, Generator
 from pathlib import Path
 from unittest.mock import patch
 
+import probatio
 import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import config_validation as cv
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.hewalex.config_flow import CONVERTER_SCHEMA, OPTIONS_SCHEMA, USER_SCHEMA
 from custom_components.hewalex.const import (
     CONF_SOURCE_HOST,
     CONF_T15_CONTACT,
@@ -346,3 +349,21 @@ async def test_options_without_ekontrol_interval(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["polling"] == "without_ekontrol"
+
+
+@pytest.mark.parametrize("schema", [USER_SCHEMA, CONVERTER_SCHEMA, OPTIONS_SCHEMA])
+def test_forms_have_boxes_and_no_required_marks(schema) -> None:
+    # As the frontend gets them: an asterisk marks a required field and a plain integer with a
+    # range under 256 becomes a slider; both puzzled the user / tak jak dostaje je frontend:
+    # gwiazdka oznacza pole wymagane, a zwykła liczba z zakresem < 256 staje się suwakiem
+    # The same call Home Assistant makes for the frontend / to samo wywołanie co dla frontendu
+    fields = probatio.to_field_list(schema, custom_serializer=cv.custom_serializer)
+    for field in fields:
+        assert not field.get("required"), field["name"]
+        if field.get("type") == "integer" or "number" in field.get("selector", {}):
+            assert field["selector"]["number"]["mode"] == "box", field["name"]
+    names = {field["name"] for field in fields}
+    if "poll_phys" in names:
+        assert next(f for f in fields if f["name"] == "poll_phys")["selector"]["number"] == {
+            "min": 1.0, "max": 254.0, "step": 1.0, "mode": "box",
+        }  # fmt: skip
