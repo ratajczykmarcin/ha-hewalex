@@ -207,3 +207,7 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
 - **Dzień tygodnia p123: 0 = poniedziałek … 6 = niedziela** (sprawdzone 2026-12-12 na nagraniach: środa
   2026-12-09 → 2, czwartek 2026-12-10 → 3). Lista producenta (0 = niedziela) jest błędna; poprawione
   w registers.py. Ważne dla programów godzinowych (Pn-Pt / So / Nd).
+- **Format wersji (2026-12-13, od użytkownika):** p102 „Wersja oprogramowania” = 0x7502 = młodszy bajt 2,
+  starszy 0x75 = 'u' → **„2u”**, tak jak w portalu ekontrol („Wersja programu: 2u”). p104 „Wersja sprzętu”
+  = 0x6103 → „3a”. Funkcja `geco.format_version()`. Inne rejestry wersji nie mają tego formatu:
+  p448 = 14, p482 „[dzień, miesiąc]” = 808 (może 08.08), p484/p486 = 0.

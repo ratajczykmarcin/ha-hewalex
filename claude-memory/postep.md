@@ -283,3 +283,13 @@
   „Release v0.2.0” + force-push `main` i tagu `v0.2.0` (2026-12-12). Na przyszłość: przed `git commit -F`
   sprawdzić, że plik opisu został zapisany (i czytać go przed nadpisaniem).
 - Koniec dnia 2026-12-12: notatki w commicie wydania.
+
+### 2026-12-13, sesja 6
+- Użytkownik utworzył wydanie v0.2.0 na GitHubie; na RPi działało przez noc. Zauważył brak daty/godziny
+  i zapytał o wersję oprogramowania „2u” z portalu.
+- Zrobione (niezacommitowane): `geco.format_version()` (liczba + litera ASCII; p102 = „2u”, p104 = „3a”)
+  w danych urządzenia i encjach p102/p104 (`Spec.version`, `HewalexVersionSensor`); „Czas sterownika”
+  domyślnie włączony; migracja wpisu 1.1 → 1.2 (`async_migrate_entry`, `MINOR_VERSION = 2`) włącza go w
+  istniejących instalacjach, jeśli wyłączyła go integracja (nie użytkownik). Testy: 475 zielonych.
+  README i CHANGELOG uzupełnione. **Wydanie v0.2.1: commit „Release v0.2.1” i tag `v0.2.1` wypchnięte za
+  zgodą użytkownika (2026-12-13); wydanie na GitHubie tworzy użytkownik.**

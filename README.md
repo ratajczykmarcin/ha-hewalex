@@ -124,10 +124,12 @@ be enabled in Home Assistant (entity settings → Enabled).
 and suction temperatures, expansion valve, current, voltage, compressor frequency, pressures,
 defrosting), compressor and condenser pump gear, controller and operating state, set temperatures and
 the main hot water and heating settings, PV cooperation, heat storage, guest mode, pumps, valve and
-heaters, high tariff, the heat storage program, a summary **Alarm**, and a diagnostic **Connection**.
+heaters, high tariff, the heat storage program, a summary **Alarm**, the **controller time**, and a
+diagnostic **Connection**. The device page shows the software and hardware versions like the ekontrol
+portal does (for example "2u").
 
 **Disabled by default:** all other settings, sensor statuses, every single alarm and protection bit,
-the other hourly programs, the second outdoor unit, the controller clock and unknown registers.
+the other hourly programs, the second outdoor unit and unknown registers.
 
 Good to know:
 
@@ -269,7 +271,8 @@ włączyć w Home Assistant (ustawienia encji → Włączona).
 - **Domyślnie włączone:** temperatury T1–T14, wartości jednostki zewnętrznej, bieg sprężarki i pompy
   skraplacza, stan sterownika i stan pracy, temperatury zadane i główne ustawienia CWU i CO, współpraca z PV,
   magazyn ciepła, tryb gości, pompy, zawór i grzałki, wysoka taryfa, program magazynu ciepła, zbiorczy
-  **Alarm** i diagnostyczne **Połączenie**.
+  **Alarm**, **czas sterownika** i diagnostyczne **Połączenie**. Strona urządzenia pokazuje wersje
+  oprogramowania i sprzętu tak jak portal ekontrol (np. „2u”).
 - **Ustawienia są na razie tylko do odczytu** (sensory diagnostyczne).
 - **Wejścia T12 i T13** mogą być termostatami. Integracja odczytuje ustawienie sterownika (pomiar
   temperatury pokojowej CO1 i CO2): w trybie termostatu temperatura jest niedostępna, a czujnik *Termostat

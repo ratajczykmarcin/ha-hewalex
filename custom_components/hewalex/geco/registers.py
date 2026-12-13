@@ -34,6 +34,24 @@ from enum import StrEnum
 NO_SENSOR_RAW = -500
 
 
+def format_version(raw: int) -> str:
+    """Version stored as a number and a letter, e.g. 0x7502 -> "2u".
+
+    Wersja zapisana jako liczba i litera, np. 0x7502 -> "2u".
+
+    Low byte = number, high byte = ASCII letter (checked 2026-12-13: software 0x7502 is "2u"
+    in the ekontrol portal). Other values are returned as plain numbers.
+    Młodszy bajt = liczba, starszy = litera ASCII (sprawdzone 2026-12-13: oprogramowanie
+    0x7502 to w portalu ekontrol „2u”). Inne wartości są zwracane jako zwykłe liczby.
+    """
+    number, letter = raw & 0xFF, raw >> 8 & 0xFF
+    if letter == 0:
+        return str(number)
+    if chr(letter).isascii() and chr(letter).isalpha():
+        return f"{number}{chr(letter)}"
+    return str(raw)
+
+
 class RegType(StrEnum):
     """Binary type of a register / typ binarny rejestru."""
 

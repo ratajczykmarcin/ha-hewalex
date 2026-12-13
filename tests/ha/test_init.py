@@ -18,7 +18,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hewalex.const import DOMAIN
 from custom_components.hewalex.diagnostics import async_get_config_entry_diagnostics
-from custom_components.hewalex.geco import FrameParser, RegisterStore, build_frame
+from custom_components.hewalex.geco import FrameParser, RegisterStore, build_frame, format_version
 
 SERIAL = "1234567"
 # Numeric sensors enabled by default / sensory liczbowe domyślnie włączone
@@ -89,8 +89,8 @@ async def test_entities_before_and_after_data(
         assert float(state.state) == expected.value(address), entity_id
 
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SERIAL), entry.entry_id)
-    assert device.sw_version == str(expected.value(102))
-    assert device.hw_version == str(expected.value(104))
+    assert device.sw_version == format_version(expected.raw(102)) == "2u"
+    assert device.hw_version == format_version(expected.raw(104)) == "3a"
     await hass.config_entries.async_unload(entry.entry_id)
 
 

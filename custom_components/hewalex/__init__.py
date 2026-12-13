@@ -76,6 +76,29 @@ def _remove_stale_entities(
             registry.async_remove(entity.entity_id)
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> bool:
+    """Update entries from older versions / aktualizacja wpisów ze starszych wersji.
+
+    1.1 -> 1.2 (v0.2.1): the controller time became enabled by default; enable it also where
+    version 0.2.0 created it disabled (unless the user disabled it).
+    1.1 -> 1.2 (v0.2.1): czas sterownika jest domyślnie włączony; włącz go też tam, gdzie
+    wersja 0.2.0 utworzyła go jako wyłączony (chyba że wyłączył go użytkownik).
+    """
+    if entry.version > 1:
+        return False  # downgrade from a future version / powrót z przyszłej wersji
+    if entry.minor_version < 2:
+        registry = er.async_get(hass)
+        clock = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.unique_id}_controller_clock"
+        )
+        if clock is not None:
+            disabled_by = registry.async_get(clock).disabled_by  # type: ignore[union-attr]
+            if disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+                registry.async_update_entity(clock, disabled_by=None)
+        hass.config_entries.async_update_entry(entry, minor_version=2)
+    return True
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> bool:
     """Stop listening and wait until the port is free / koniec nasłuchu, port znów wolny."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

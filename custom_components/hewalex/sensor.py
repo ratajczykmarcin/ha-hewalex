@@ -43,7 +43,7 @@ from .catalog import (
 from .const import CONF_T15_CONTACT
 from .coordinator import HewalexCoordinator
 from .entity import HewalexEntity
-from .geco.registers import NO_SENSOR_RAW, Register
+from .geco.registers import NO_SENSOR_RAW, Register, format_version
 
 SHORT_CIRCUIT_RAW = 1300  # 130.0 °C: short circuit or closed contact / zwarcie albo zwarty styk
 
@@ -79,6 +79,8 @@ async def async_setup_entry(
         register = registers[spec.address]
         if spec.states:
             entities.append(HewalexEnumSensor(coordinator, spec, register))
+        elif spec.version:
+            entities.append(HewalexVersionSensor(coordinator, spec))
         else:
             entities.append(HewalexRegisterSensor(coordinator, spec, register))
     coordinator.add_unique_ids(entity.unique_id for entity in entities)
@@ -147,6 +149,21 @@ class HewalexEnumSensor(HewalexEntity, SensorEntity):
         return self._states.get(self.store.raw(self.address))  # type: ignore[arg-type]
 
 
+class HewalexVersionSensor(HewalexEntity, SensorEntity):
+    """Version shown like in the ekontrol portal, e.g. "2u" / wersja jak w portalu, np. „2u”."""
+
+    def __init__(self, coordinator: HewalexCoordinator, spec: Spec) -> None:
+        self.address = spec.address
+        super().__init__(
+            coordinator, spec.key, watch={spec.address}, enabled=spec.enabled, diagnostic=True
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        raw = self.store.raw(self.address)
+        return None if raw is None else format_version(raw)
+
+
 class HewalexOperatingStateSensor(HewalexEntity, SensorEntity):
     """Main state from the algorithm bits p196 / główny stan z bitów algorytmu p196.
 
@@ -183,9 +200,7 @@ class HewalexClockSensor(HewalexEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: HewalexCoordinator) -> None:
-        super().__init__(
-            coordinator, "controller_clock", watch=CLOCK_REGISTERS, enabled=False, diagnostic=True
-        )
+        super().__init__(coordinator, "controller_clock", watch=CLOCK_REGISTERS, diagnostic=True)
 
     @property
     def native_value(self) -> datetime | None:

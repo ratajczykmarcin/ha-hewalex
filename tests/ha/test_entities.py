@@ -47,7 +47,7 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 def _expected_entities(t15_contact: bool = False) -> dict[str, bool]:
     """unique_id suffix -> enabled by default / sufiks unique_id -> domyślnie włączona."""
     expected = {
-        "operating_state": True, "controller_clock": False, "connection": True, "alarm": True,
+        "operating_state": True, "controller_clock": True, "connection": True, "alarm": True,
         "p152_thermostat": True, "p154_thermostat": False,
     }  # fmt: skip
     for spec in SPECS.values():
@@ -90,6 +90,8 @@ async def test_values_from_capture(
     local = dt_util.get_default_time_zone()
     assert clock == datetime(2026, 12, 9, 21, 47, 33, tzinfo=local)
     assert _state(hass, "sensor", "p1450").state == "thermostat_closed_heats"
+    assert _state(hass, "sensor", "p102").state == "2u"  # like the ekontrol portal / jak w portalu
+    assert _state(hass, "sensor", "p104").state == "3a"
 
     # T12 is a thermostat (p1450 = 2): contact closed = heating demand
     # T12 to termostat (p1450 = 2): zwarty styk = żądanie grzania
@@ -190,6 +192,41 @@ async def test_reload_reuses_the_port(hass: HomeAssistant, entry: MockConfigEntr
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_migration_enables_controller_clock(hass: HomeAssistant, port: int) -> None:
+    # Version 0.2.0 (entry 1.1) created the controller time disabled
+    # Wersja 0.2.0 (wpis 1.1) utworzyła czas sterownika jako wyłączony
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port}, version=1, minor_version=1,
+        options={CONF_TIMEOUT: 5, CONF_T15_CONTACT: False},
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    clock = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_controller_clock", config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+    )  # fmt: skip
+    await _setup(hass, entry)
+    assert entry.minor_version == 2
+    assert registry.async_get(clock.entity_id).disabled_by is None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_migration_keeps_user_choice(hass: HomeAssistant, port: int) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port}, version=1, minor_version=1,
+        options={CONF_TIMEOUT: 5, CONF_T15_CONTACT: False},
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    clock = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_controller_clock", config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )  # fmt: skip
+    await _setup(hass, entry)
+    assert registry.async_get(clock.entity_id).disabled_by is er.RegistryEntryDisabler.USER
     await hass.config_entries.async_unload(entry.entry_id)
 
 

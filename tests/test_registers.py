@@ -9,6 +9,7 @@ from geco.registers import (
     REGISTERS_BY_ADDRESS,
     Kind,
     RegType,
+    format_version,
 )
 
 
@@ -61,3 +62,12 @@ def test_raw_and_scaled_values() -> None:
     assert schedule.raw_from(bytes.fromhex("feffff00")) == 0x00FFFFFE
     with pytest.raises(ValueError):
         temp.raw_from(b"\x00")
+
+
+@pytest.mark.parametrize(
+    ("raw", "text"),
+    [(0x7502, "2u"), (0x6103, "3a"), (2, "2"), (0x0328, "808"), (0, "0")],
+)
+def test_format_version(raw: int, text: str) -> None:
+    # Software 0x7502 is "2u" in the ekontrol portal / oprogramowanie 0x7502 to w portalu „2u”
+    assert format_version(raw) == text

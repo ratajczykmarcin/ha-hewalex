@@ -37,6 +37,7 @@ class Spec:
     states: str | None = None  # STATE_SETS key for enum sensors / klucz STATE_SETS dla enumów
     diagnostic: bool | None = None  # None: settings and unknown registers / ustawienia i nieznane
     problem: bool = False  # binary sensor with the problem class / klasa „problem”
+    version: bool = False  # number + letter, e.g. "2u" / liczba + litera, np. „2u”
 
     @property
     def key(self) -> str:
@@ -183,8 +184,8 @@ _UNIT2 = [_unit2(spec) for spec in _UNIT1]
 _SPECS: list[Spec] = [
     _register(76, "polled every 3 s", "odpytywany co 3 s"),
     _s(100, "Controller ID", "ID sterownika", diagnostic=True, enabled=True),
-    _s(102, "Software version", "Wersja oprogramowania", diagnostic=True),
-    _s(104, "Hardware version", "Wersja sprzętu", diagnostic=True),
+    _s(102, "Software version", "Wersja oprogramowania", diagnostic=True, version=True),
+    _s(104, "Hardware version", "Wersja sprzętu", diagnostic=True, version=True),
     *_hidden(106),  # serial number: in the device info / numer seryjny: w danych urządzenia
     _s(110, "Module ID", "ID modułu", diagnostic=True, enabled=True),
     _s(112, "Update trigger", "Wyzwalacz aktualizacji", diagnostic=True),

@@ -6,6 +6,15 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
+### Changed
+
+- Software and hardware versions are shown like in the ekontrol portal (for example "2u" and "3a"
+  instead of 29954 and 24835), on the device page and in their entities.
+- The controller time is enabled by default, also in existing installations (unless you disabled it
+  yourself).
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
@@ -50,6 +59,7 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ratajczykmarcin/ha-hewalex/releases/tag/v0.1.0

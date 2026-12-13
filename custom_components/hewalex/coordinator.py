@@ -23,7 +23,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_TIMEOUT, DEFAULT_TIMEOUT, DOMAIN, REG_HARDWARE_VERSION, REG_SOFTWARE_VERSION
-from .geco import GecoListener, RegisterStore
+from .geco import GecoListener, RegisterStore, format_version
 
 if TYPE_CHECKING:
     from . import HewalexConfigEntry
@@ -93,10 +93,10 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
     def _update_device_versions(self) -> None:
         if self.device_id is None:
             return
-        software = self.store.value(REG_SOFTWARE_VERSION)
-        hardware = self.store.value(REG_HARDWARE_VERSION)
+        software = self.store.raw(REG_SOFTWARE_VERSION)
+        hardware = self.store.raw(REG_HARDWARE_VERSION)
         dr.async_get(self.hass).async_update_device(
             self.device_id,
-            sw_version=None if software is None else str(software),
-            hw_version=None if hardware is None else str(hardware),
+            sw_version=None if software is None else format_version(software),
+            hw_version=None if hardware is None else format_version(hardware),
         )

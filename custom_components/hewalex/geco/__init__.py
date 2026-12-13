@@ -17,7 +17,14 @@ from .frame import (
     parse_frames,
 )
 from .listener import DEFAULT_PORT, GecoListener
-from .registers import PCCO_REGISTERS, REGISTERS_BY_ADDRESS, Kind, Register, RegType
+from .registers import (
+    PCCO_REGISTERS,
+    REGISTERS_BY_ADDRESS,
+    Kind,
+    Register,
+    RegType,
+    format_version,
+)
 from .stats import BusStats
 from .store import RegisterStore
 
@@ -42,5 +49,6 @@ __all__ = [
     "crc8_dvb_s2",
     "crc16_xmodem",
     "decode_frame",
+    "format_version",
     "parse_frames",
 ]
