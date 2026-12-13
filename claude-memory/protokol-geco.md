@@ -211,3 +211,17 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
   starszy 0x75 = 'u' → **„2u”**, tak jak w portalu ekontrol („Wersja programu: 2u”). p104 „Wersja sprzętu”
   = 0x6103 → „3a”. Funkcja `geco.format_version()`. Inne rejestry wersji nie mają tego formatu:
   p448 = 14, p482 „[dzień, miesiąc]” = 808 (może 08.08), p484/p486 = 0.
+
+## Nadawanie przez drugiego mastera: test 2026-12-13 15:59 (`captures/probe-20261213-155935.jsonl`)
+
+- Zapytanie odczytu bloku 100 jako **adres 5/4** (fiz. 5, log. 4; „numer dalej” niż Node-RED 3/3, fiz. 4 to
+  sterownik) wysłane z VM (192.168.2.89) do konwertera 192.168.2.102:4196, w oknie ciszy po odczycie rej. 76.
+  Wysyłanie Node-RED wyłączone.
+- **Sterownik odpowiada na nieznany adres 5/4** (pełne 60 B bloku 100, ok. 40 ms po wysłaniu, licząc z
+  przekazaniem przez Node-RED).
+- **Konwerter przy Dest. Mode „Dynamic” NIE przełącza się na ostatniego nadawcę**: odpowiedź i cały dalszy ruch
+  szły dalej do HA (192.168.2.122, Node-RED → VM), nic bezpośrednio z konwertera na VM. Node-RED nie stracił
+  danych. Integracja na głównym HA może więc nadawać do konwertera, a odbierać przez przekazanie Node-RED (4198).
+- 1 powtórzenie zapytania ekontrol w 44 s (rej. 76 odczytany 1,8 s po naszym zapytaniu, odpowiedź była, mimo to
+  ponowienie po 0,4 s); nie nakładało się na naszą transakcję. Bez nadawania 2026-12-10: 0 w 15 min. Do
+  zmierzenia na dłuższym odcinku w punkcie 3 (`repeated_requests`).

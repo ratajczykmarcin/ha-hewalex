@@ -1,11 +1,12 @@
-"""Passive UDP listener: receives bus traffic from the RS485-to-Ethernet converter.
+"""UDP listener: receives bus traffic from the RS485-to-Ethernet converter.
 
-Pasywny odbiornik UDP: odbiera ruch z magistrali przesyłany przez konwerter RS485-Ethernet.
+Odbiornik UDP: odbiera ruch z magistrali przesyłany przez konwerter RS485-Ethernet.
 
-THE LISTENER NEVER SENDS ANYTHING. ekontrol is the bus master; a second master causes
-collisions (confirmed 2026-12-10), so the integration only listens.
-ODBIORNIK NIGDY NIC NIE WYSYŁA. Masterem magistrali jest ekontrol; drugi master powoduje
-kolizje (potwierdzone 2026-12-10), więc integracja tylko słucha.
+THE LISTENER DOES NOT SEND ON ITS OWN. Only the poller (poller.py), which the user must turn
+on, sends requests through ``send()``. ekontrol is normally the bus master and a second master
+collides with it (confirmed 2026-12-10).
+ODBIORNIK SAM NIC NIE WYSYŁA. Zapytania wysyła tylko moduł odpytywania (poller.py), który musi
+włączyć użytkownik, przez ``send()``. Masterem jest zwykle ekontrol, a drugi master z nim koliduje.
 
 The converter (e.g. Waveshare RS485 TO ETH in UDP mode) forwards everything it hears on the
 bus to our port. Frames may be glued together or split between datagrams; the stream parser
@@ -22,7 +23,7 @@ import logging
 import time
 from collections.abc import Callable
 
-from .frame import FrameParser
+from .frame import Frame, FrameParser
 from .stats import BusStats
 from .store import RegisterStore
 
@@ -35,6 +36,7 @@ DEFAULT_PORT = 4196
 FLUSH_GAP = 0.25
 
 UpdateCallback = Callable[[set[int]], None]
+FrameHandler = Callable[[Frame, float], None]
 
 
 class GecoListener:
@@ -66,6 +68,8 @@ class GecoListener:
         self._transport: asyncio.DatagramTransport | None = None
         self._closed: asyncio.Future[None] | None = None
         self.last_data_at: float | None = None  # last controller data / ostatnie dane sterownika
+        self._frame_handlers: list[FrameHandler] = []
+        self.sent_datagrams = 0
 
     @property
     def running(self) -> bool:
@@ -117,6 +121,28 @@ class GecoListener:
         if self._closed is not None and not self._closed.done():
             self._closed.set_result(None)
 
+    def add_frame_handler(self, handler: FrameHandler) -> Callable[[], None]:
+        """Call ``handler(frame, now)`` for every valid frame; returns a remover.
+
+        Wywołuje ``handler(frame, now)`` dla każdej poprawnej ramki; zwraca funkcję usuwającą.
+        """
+        self._frame_handlers.append(handler)
+        return lambda: self._frame_handlers.remove(handler)
+
+    def send(self, data: bytes, addr: tuple[str, int]) -> None:
+        """Send a datagram to the converter (used only by the poller).
+
+        Wysyła datagram do konwertera (używane tylko przez moduł odpytywania).
+
+        It goes out from the listening socket, so a converter that answers the last sender
+        answers us. / Wychodzi z gniazda nasłuchu, więc konwerter odpowiadający ostatniemu
+        nadawcy odpowie nam.
+        """
+        if self._transport is None:
+            raise RuntimeError("listener not started / odbiornik nie działa")
+        self._transport.sendto(data, addr)
+        self.sent_datagrams += 1
+
     def seconds_since_data(self, now: float | None = None) -> float | None:
         """Seconds since the last controller data, None if none yet.
 
@@ -152,6 +178,11 @@ class GecoListener:
                 changed |= self.store.apply(frame, now)
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("Frame: %s", frame.describe())
+            for handler in tuple(self._frame_handlers):
+                try:
+                    handler(frame, now)
+                except Exception:
+                    _LOGGER.exception("Error in frame handler / błąd w obsłudze ramki")
         stats.junk_bytes = self._parser.junk_bytes
         stats.crc_errors = self._parser.crc_errors
 

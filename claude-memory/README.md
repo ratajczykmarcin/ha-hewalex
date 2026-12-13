@@ -24,7 +24,7 @@ Ten katalog to pamięć Claude dla tego projektu. Czytaj na starcie sesji.
 - `HA Istniejące/` jest w `.gitignore` (prywatne dane): tylko lokalnie, nie ma go w repozytorium.
 - `captures/` (gitignore): nagrania ruchu z `tools/capture.py` (surowe `*.jsonl`, `*-ref.jsonl` z Node-RED,
   `*-stats.txt`). Podgląd: `.venv\Scripts\python tools\analyze.py`.
-- Narzędzia w `tools/` (wszystkie na bibliotece `geco`, tylko słuchają): `capture.py` (nagrywanie),
+- Narzędzia w `tools/` (na bibliotece `geco`; poza symulatorem tylko słuchają): `capture.py` (nagrywanie),
   `analyze.py` (podsumowanie nagrania), `listen.py` (podgląd zmian rejestrów na żywo), `replay.py`
   (odtwarzanie nagrania na UDP, domyślnie tylko localhost), `make_fixture.py` (zanonimizowane fixtures).
 

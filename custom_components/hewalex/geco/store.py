@@ -107,6 +107,10 @@ class RegisterStore:
             return None
         return min(stamp for stamp in stamps if stamp is not None)
 
+    def snapshot(self) -> dict[int, int]:
+        """Copy of all known bytes by address / kopia wszystkich znanych bajtów według adresu."""
+        return dict(self._bytes)
+
     def values(self) -> dict[int, int | float]:
         """All known scaled values by address / wszystkie znane wartości według adresu."""
         result = {}

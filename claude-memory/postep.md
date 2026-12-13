@@ -2,12 +2,20 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **KONIEC DNIA 2026-12-12. Etap 4 zakończony, v0.2.0 wypchnięta (commit „Release v0.2.0” + tag
-  `v0.2.0`).** Przy następnej sesji: zapytać, czy użytkownik utworzył wydanie v0.2.0 na GitHubie (tekst:
-  `tools/release.py --notes 0.2.0`), i sprawdzić z nim na RPi: powiadomienie o aktualizacji (Ustawienia →
-  Aktualizacje), ok. 57 włączonych encji, nazwa „Hewalex (custom integration)”, termostat T12, opcja T15;
-  dane: replay (polecenie w „Test na RPi”) albo dodatkowy `udp out` w Node-RED na RPi. Potem: decyzja o
-  etapie 5 (jakość, migracja produkcji z Node-RED/MQTT) i etapie 6 (zapis nastaw, osobna analiza kolizji).
+- **KONIEC DNIA 2026-12-13. Etap 5 w toku: beta 1.0.0b1 wypchnięta (commit `c8bd158` „Release
+  v1.0.0b1” + tag `v1.0.0b1`).** Lokalnie, NIE wypchnięty: `79a1e2d` (nazwa T7) → wejdzie do 1.0.0b2.
+  Przy następnej sesji:
+  1. Zapytać, czy użytkownik utworzył wydanie v1.0.0b1 na GitHubie **jako pre-release** (tekst:
+     `tools/release.py --notes 1.0.0b1`) i jak poszedł test na **głównym HA**: Node-RED `udp out` na
+     adres IP HA, port **4198**; integracja z Marketplace (wybór wersji 1.0.0b1 albo przełącznik
+     pre-release repozytorium); w config flow port 4198, pole IP konwertera puste; w opcjach „Wejście T15 to
+     styk”. Stare encje MQTT zostają równolegle (bez podmiany nazw). Na RPi: czy przyszły v0.2.1/beta.
+  2. Zebrać uwagi z testu, poprawić i wydać **1.0.0b2** (`tools/release.py 1.0.0b2`, pre-release).
+  3. Potem decyzje etapu 5: przepięcie automatyzacji i kart na nowe encje (tabela stara → nowa; zachowanie
+     statystyk przez nadanie nowej encji starego `entity_id`), usunięcie sensorów MQTT, czy wyłączyć
+     zapytania Node-RED (kolizje vs dane co ~20 s). Zapis nastaw zostaje w Node-RED do etapu 6.
+- **Stan 2026-12-12:** etap 4 zakończony, v0.2.0 i v0.2.1 wydane (wydania utworzone przez użytkownika),
+  na RPi działało przez noc.
 - **Stan 2026-12-10:** etapy 0–3 zakończone. **v0.1.0 wydana** (tag + wydanie utworzone ręcznie przez
   użytkownika na GitHubie), zainstalowana na RPi z HACS: ikona widoczna, 9 encji (8 sensorów + Połączenie).
   96 testów zielonych, ruff czysty. Replay na RPi zatrzymany; jutro uruchomić ponownie poleceniem
@@ -323,3 +331,38 @@
   instalacji CO- T7”. **Decyzja użytkownika: nazwy jak w wersji podstawowej** → „Temperatura powrotu z
   instalacji CO (T7)” / „Heating return temperature (T7)”. Inne nazwy porównane: różnice tylko stylistyczne.
   CHANGELOG [Unreleased]. Zacommitowane lokalnie, NIE wypchnięte (decyzja użytkownika); do bety 1.0.0b2.
+- Koniec dnia 2026-12-13: notatki zapisane w `claude-memory/` (niezacommitowane); lokalny commit `79a1e2d`
+  czeka na push razem z betą 1.0.0b2.
+
+### 2026-12-13, sesja 6 (cd.): wersja 1.x z nadawaniem
+- Użytkownik chce w 1.x: (A) dodatkowe odpytywanie sterownika przez integrację przy obecnym ekontrol (jak dziś
+  Node-RED) i (B) tryb bez ekontrol (integracja jedynym masterem). Zgoda na zmianę zasady „tylko słucha” na
+  „domyślnie tylko słucha; nadaje wyłącznie w trybie włączonym przez użytkownika” (CLAUDE.md, plan.md).
+  Plan punkt po punkcie w plan.md („Wersja 1.x”). Start: punkt 1 (mechanizm nadawania + symulator).
+- **Punkt 1 (1.x) zrobiony (niezacommitowany):** `geco/poller.py`: `read_request()` (adres 3/3 → 4/2),
+  `EkontrolSync` (okno po odpowiedzi na odczyt rej. 76 do `last_poll + poll_period - guard`; pomijanie serii
+  ekontrol trwającej i przewidywanej (`series_start + cycle_period`); nauka okresów tylko z odstępów ±30%;
+  ekontrol nieobecny po 10 s ciszy → wystarczy cicha magistrala), `Poller` (po jednym zapytaniu, timeout
+  0,3 s, 1 ponowienie, `poll_once`, `run` co `interval`, `PollerStats`). Listener: `add_frame_handler()`,
+  `send()` (z gniazda nasłuchu), `sent_datagrams`. `PCCO_READ_BLOCKS` (14 bloków ekontrol, wszystko poza 76),
+  `RegisterStore.snapshot()`. `tools/simulator.py`: konwerter + sterownik na localhost (odpowiedzi z kopii
+  rejestrów, odgrywanie ekontrol, model zajętości magistrali do końca odpowiedzi, dziennik kolizji).
+  `tests/test_poller.py` (9 testów, w tym 0 kolizji z odgrywanym ekontrol w skali 1:6). pytest `timeout = 120`.
+  487 testów zielonych. Wnioski z debugowania: (1) model symulatora musi zwalniać magistralę po odpowiedzi;
+  (2) okres rej. 76 nie może się uczyć z przerw (za długie okna = kolizje).
+- **Następny: punkt 2** — test konwertera na żywo (za zgodą i pod nadzorem użytkownika): jedno zapytanie
+  odczytu z VM do konwertera; sprawdzić, dokąd idą dane (Dest. Mode „Dynamic”: do ostatniego nadawcy?),
+  czy Node-RED w HA nadal je dostaje. Potrzebne narzędzie `tools/probe.py` (tylko odczyt, jawna flaga).
+- **Punkt 2, pierwsza próba (2026-12-13 15:56):** Node-RED: wysyłanie wyłączone. Probe wysłał 1 zapytanie
+  (blok 100, adres 5/4) do 192.168.2.102:4196, ale na VM nie dochodził żaden ruch (także przed wysłaniem),
+  bo **VM ma teraz adres 192.168.2.89** (interfejs Ethernet2; jest też Ethernet0 192.168.29.133), a Node-RED
+  przekazuje na 192.168.2.210. Wynik niejednoznaczny; poszlaka: po wysłaniu przez 30 s nic nie przyszło też
+  bezpośrednio z konwertera (przy „ostatni nadawca” przyszedłby ruch ekontrol w ~3 s). Probe poprawiony:
+  bez widocznego ruchu nie nadaje (chyba że `--allow-silent`). Adres integracji: 5/4 (decyzja: „numer dalej”
+  niż Node-RED 3/3; fiz. 4 zajęty przez sterownik). Port konwertera (Device Port 4196) ma być w konfiguracji.
+- **Punkt 2 zrobiony (2026-12-13 15:59):** VM 192.168.2.89 dostaje ruch od Node-RED; probe (adres 5/4):
+  sterownik odpowiada; konwerter („Dynamic”) dalej wysyła do HA, nie do nadawcy. 1 powtórzenie ekontrol w 44 s,
+  1,8 s po naszym zapytaniu (do sprawdzenia w punkcie 3). Szczegóły: protokol-geco.md. CLAUDE.md: nowy adres VM.
+  Wysyłanie w Node-RED użytkownik może włączyć z powrotem. **Następny: punkt 3** (tryb A w integracji:
+  opcje tryb / IP i port konwertera / interwał / adres 5/4; poller zsynchronizowany z ekontrol; diagnostyka;
+  potem długi pomiar na żywo przy wyłączonym wysyłaniu Node-RED).

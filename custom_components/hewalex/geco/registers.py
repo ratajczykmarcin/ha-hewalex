@@ -497,3 +497,10 @@ PCCO_REGISTERS: tuple[Register, ...] = (
 # fmt: on
 
 REGISTERS_BY_ADDRESS: dict[int, Register] = {reg.address: reg for reg in PCCO_REGISTERS}
+
+# Read requests of ekontrol (start, number of bytes), every ~56.6 s; they cover all registers above
+# Zapytania odczytu ekontrol (początek, liczba bajtów), co ok. 56,6 s; obejmują wszystkie rejestry
+PCCO_READ_BLOCKS: tuple[tuple[int, int], ...] = (
+    (100, 60), (160, 56), (300, 60), (360, 58), (418, 60), (478, 12), (998, 60),
+    (1058, 60), (1118, 60), (1178, 60), (1238, 58), (1296, 60), (1356, 60), (1416, 36),
+)  # fmt: skip

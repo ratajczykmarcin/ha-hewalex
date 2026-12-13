@@ -127,6 +127,20 @@ tools/   capture.py  replay.py
 - Kroki: 4.1 model encji (klasyfikacja rejestrów, klucze), 4.2 tabela tłumaczeń + generator, 4.3 platformy
   (sensor, enum, binary_sensor z bitów, harmonogramy, zegar), 4.4 testy, 4.5 RPi i wydanie v0.2.0.
 
+**Wersja 1.x: tryby z nadawaniem (decyzja użytkownika 2026-12-13)**
+- Tryb domyślny bez zmian: sam nasłuch. Nadawanie tylko w trybie włączonym w ustawieniach integracji.
+- Tryb A „nasłuch + dodatkowe odpytywanie” (ekontrol obecny): integracja co N s (np. 20 s, jak Node-RED)
+  pyta o bloki danych, ale tylko w oknach ciszy: zaraz po odpowiedzi sterownika na odczyt rej. 76 przez
+  ekontrol (co 3,1 s) i poza pełnym cyklem ekontrol (co 56,6 s, ok. 4,5 s serii). Cel: zastąpić odpytywanie
+  z Node-RED bez kolizji (`repeated_requests` = 0).
+- Tryb B „bez ekontrol”: do sterownika podłączony tylko konwerter; integracja jedynym masterem, sama czyta
+  wszystkie bloki co N s; config flow aktywnie pyta o blok 100 (numer seryjny).
+- Kolejność (punkt po punkcie): 1) wspólny mechanizm nadawania w `geco` + symulator sterownika (bez
+  magistrali); 2) test konwertera na żywo: dokąd wysyła dane, gdy HA nadaje (Dest. Mode „Dynamic”);
+  3) tryb A z pomiarem kolizji na żywo (zapytania Node-RED wyłączone); 4) tryb B; 5) README, beta.
+- Adres integracji jako mastera: fiz. 3, log. 3 (jak Node-RED). Sterownik: 4/2. Konwerter nie odsyła
+  własnego nadawania, więc naszych zapytań nie widać w nasłuchu, tylko odpowiedzi do 3/3.
+
 **Etap 5: jakość i publikacja**
 - GitHub Actions (hassfest, HACS action, pytest, ruff), README (PL i EN, konfiguracja Waveshare i
   Node-RED niepotrzebny), licencja MIT, CHANGELOG, pre-release, instalacja z HACS na produkcji, migracja.

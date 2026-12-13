@@ -11,7 +11,7 @@ extend-exclude = ["claude-memory"]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["geco", "capture", "gen_translations", "release", "replay"]
+known-first-party = ["geco", "capture", "gen_translations", "release", "replay", "simulator"]
 
 [tool.ruff.lint.per-file-ignores]
 # Data table: one register per line, names as written by the manufacturer
@@ -26,6 +26,8 @@ testpaths = ["tests"]
 addopts = "-p no:homeassistant"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# A hanging test fails with a stack dump instead of blocking / zawieszony test kończy się błędem
+timeout = 120
 # The protocol library is imported directly as "geco", so its tests do not need
 # Home Assistant installed.
 # Biblioteka protokołu importowana jest bezpośrednio jako "geco", więc jej testy

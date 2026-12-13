@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Simulated converter with a G-426 controller behind it, for testing polling without the pump.
+
+Symulowany konwerter ze sterownikiem G-426 za nim, do testów odpytywania bez pompy.
+
+It answers read requests from a register snapshot (taken from a capture) and can also play
+ekontrol's traffic: register 76 every ``poll_period`` and the full read series every
+``cycle_period``. Like the real converter it forwards everything "on the bus" to one destination.
+A request that arrives while the bus is busy counts as a collision and gets no answer.
+Odpowiada na zapytania odczytu z kopii rejestrów (z nagrania) i może odgrywać ruch ekontrol:
+rejestr 76 co ``poll_period`` i pełną serię co ``cycle_period``. Jak prawdziwy konwerter
+przesyła wszystko „z magistrali” do jednego odbiorcy. Zapytanie, które przyjdzie przy zajętej
+magistrali, liczy się jako kolizja i zostaje bez odpowiedzi.
+
+Usage / Użycie (it only talks to the given local addresses / mówi tylko z podanymi adresami):
+    .venv/Scripts/python tools/simulator.py captures/FILE.jsonl --to 127.0.0.1:4196 --port 4199
+    .venv/Scripts/python tools/simulator.py captures/FILE.jsonl --to 127.0.0.1:4196 --ekontrol
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import contextlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "hewalex"))
+
+from geco import FrameParser, Function, RegisterStore, build_frame
+from geco.registers import PCCO_READ_BLOCKS
+from replay import load_records
+
+CONTROLLER = (4, 2)
+EKONTROL = (1, 1)
+
+
+def memory_from_capture(path: Path) -> dict[int, int]:
+    """Register bytes seen in a capture / bajty rejestrów widziane w nagraniu."""
+    store, parser = RegisterStore(), FrameParser()
+    for stamp, data in load_records(path):
+        for frame in parser.feed(data):
+            store.apply(frame, stamp)
+    return store.snapshot()
+
+
+class ControllerSimulator(asyncio.DatagramProtocol):
+    """See the module description / zob. opis modułu."""
+
+    def __init__(
+        self,
+        memory: dict[int, int],
+        destination: tuple[str, int],
+        *,
+        answer_delay: float = 0.025,
+        answer_time: float = 0.021,
+        drop_requests: int = 0,
+    ) -> None:
+        self.memory = memory
+        self.destination = destination
+        self.answer_delay = answer_delay
+        # The bus is busy from the request until the answer has been sent (80 B take ~21 ms)
+        # Magistrala jest zajęta od zapytania do końca odpowiedzi (80 B trwa ok. 21 ms)
+        self.answer_time = answer_time
+        self.drop_requests = drop_requests  # ignore the first N requests / pomiń N pierwszych
+        self.requests = 0
+        self.answered = 0
+        self.collisions = 0
+        self.collision_log: list[tuple[float, str]] = []  # (time, who) / (czas, kto)
+        self._parser = FrameParser()
+        self._busy_until = 0.0
+        self._transport: asyncio.DatagramTransport | None = None
+        self._ekontrol: asyncio.Task[None] | None = None
+
+    # --- network / sieć ---
+    async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
+        loop = asyncio.get_running_loop()
+        transport, _ = await loop.create_datagram_endpoint(lambda: self, local_addr=(host, port))
+        self._transport = transport
+        return transport.get_extra_info("sockname")[1]
+
+    async def stop(self) -> None:
+        if self._ekontrol is not None:
+            self._ekontrol.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._ekontrol
+        if self._transport is not None:
+            self._transport.close()
+            self._transport = None
+
+    def _forward(self, frame: bytes) -> None:
+        if self._transport is not None:
+            self._transport.sendto(frame, self.destination)
+
+    # --- bus / magistrala ---
+    def _occupy(self, who: str = "") -> bool:
+        """Start a transaction; False if the bus is busy (collision) / zajęcie magistrali."""
+        now = asyncio.get_running_loop().time()
+        if now < self._busy_until:
+            self.collisions += 1
+            self.collision_log.append((now, who))
+            return False
+        self._busy_until = now + self.answer_delay + self.answer_time
+        return True
+
+    def _answer(self, src: tuple[int, int], start: int, count: int) -> bytes:
+        data = bytes(self.memory.get(address, 0) for address in range(start, start + count))
+        return build_frame(
+            dst_phys=src[0], src_phys=CONTROLLER[0], dst_log=src[1], src_log=CONTROLLER[1],
+            function=Function.READ_RESPONSE, start=start, count=count, data=data,
+        )  # fmt: skip
+
+    def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
+        """A request from the integration goes onto the bus / zapytanie integracji na magistralę."""
+        for frame in self._parser.feed(data):
+            if frame.function != Function.READ_REQUEST or frame.start is None:
+                continue
+            self.requests += 1
+            if self.drop_requests > 0:
+                self.drop_requests -= 1
+                continue
+            if not self._occupy(f"integration {frame.start}"):
+                continue  # garbled by a collision / zniekształcone przez kolizję
+            answer = self._answer((frame.src_phys, frame.src_log), frame.start, frame.count or 0)
+            asyncio.get_running_loop().call_later(self.answer_delay, self._send_answer, answer)
+
+    def _send_answer(self, answer: bytes) -> None:
+        self.answered += 1
+        self._forward(answer)
+
+    # --- ekontrol / ekontrol ---
+    def start_ekontrol(
+        self,
+        *,
+        poll_period: float = 3.1,
+        cycle_period: float = 56.6,
+        series_spacing: float = 0.3,
+        first_series_after: float | None = None,
+    ) -> None:
+        """Play ekontrol's traffic in the background / odgrywanie ruchu ekontrol w tle."""
+        self._ekontrol = asyncio.get_running_loop().create_task(
+            self._run_ekontrol(poll_period, cycle_period, series_spacing, first_series_after)
+        )
+
+    async def _ekontrol_read(self, start: int, count: int) -> None:
+        if not self._occupy(f"ekontrol {start}"):
+            return  # ekontrol would retry later / ekontrol ponowiłby później
+        request = build_frame(
+            dst_phys=CONTROLLER[0], src_phys=EKONTROL[0], dst_log=CONTROLLER[1],
+            src_log=EKONTROL[1], function=Function.READ_REQUEST, start=start, count=count,
+        )  # fmt: skip
+        self._forward(request)
+        await asyncio.sleep(self.answer_delay)
+        self._forward(self._answer(EKONTROL, start, count))
+
+    async def _run_ekontrol(
+        self,
+        poll_period: float,
+        cycle_period: float,
+        series_spacing: float,
+        first_series_after: float | None,
+    ) -> None:
+        loop = asyncio.get_running_loop()
+        started = loop.time()
+        next_poll = started
+        next_series = started + (cycle_period if first_series_after is None else first_series_after)
+        while True:
+            now = loop.time()
+            if now >= next_series:
+                next_series += cycle_period
+                for start, count in PCCO_READ_BLOCKS:
+                    await self._ekontrol_read(start, count)
+                    await asyncio.sleep(series_spacing)
+                # Skip register 76 polls missed during the series, keep the rhythm
+                # Pomijamy odczyty rejestru 76 przypadające na serię, zachowując rytm
+                while next_poll <= loop.time():
+                    next_poll += poll_period
+                continue
+            if now >= next_poll:
+                next_poll += poll_period
+                await self._ekontrol_read(76, 2)
+                continue
+            await asyncio.sleep(max(0.0, min(next_poll, next_series) - now))
+
+
+def _address(text: str) -> tuple[str, int]:
+    host, _, port = text.rpartition(":")
+    return host, int(port)
+
+
+async def _main(args: argparse.Namespace) -> None:
+    simulator = ControllerSimulator(memory_from_capture(Path(args.capture)), _address(args.to))
+    port = await simulator.start(args.bind, args.port)
+    print(f"Simulated converter on {args.bind}:{port}, forwarding to {args.to}")
+    if args.ekontrol:
+        simulator.start_ekontrol()
+        print("Playing ekontrol traffic / odgrywanie ruchu ekontrol")
+    try:
+        while True:
+            await asyncio.sleep(10)
+            print(
+                f"requests {simulator.requests}, answered {simulator.answered}, "
+                f"collisions {simulator.collisions}"
+            )
+    finally:
+        await simulator.stop()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Simulated converter and controller")
+    parser.add_argument("capture", help="capture .jsonl with register values / nagranie")
+    parser.add_argument("--to", required=True, help="where bus traffic goes, host:port")
+    parser.add_argument("--bind", default="127.0.0.1", help="local address / adres lokalny")
+    parser.add_argument("--port", type=int, default=4199, help="converter port / port konwertera")
+    parser.add_argument("--ekontrol", action="store_true", help="play ekontrol traffic")
+    with contextlib.suppress(KeyboardInterrupt):
+        asyncio.run(_main(parser.parse_args()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
