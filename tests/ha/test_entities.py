@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hewalex.catalog import BINARY, BITS, SCHEDULES, SENSOR, SPECS
@@ -86,9 +83,7 @@ async def test_values_from_capture(
     operating = _state(hass, "sensor", "operating_state")
     assert operating.state == "heating"
     assert operating.attributes["flags"] == ["Heating"]
-    clock = dt_util.parse_datetime(_state(hass, "sensor", "controller_clock").state)
-    local = dt_util.get_default_time_zone()
-    assert clock == datetime(2026, 12, 9, 21, 47, 33, tzinfo=local)
+    assert _state(hass, "sensor", "controller_clock").state == "2026-12-09 21:47"
     assert _state(hass, "sensor", "p1450").state == "thermostat_closed_heats"
     assert _state(hass, "sensor", "p102").state == "2u"  # like the ekontrol portal / jak w portalu
     assert _state(hass, "sensor", "p104").state == "3a"
@@ -126,6 +121,24 @@ async def test_thermostat_open_heats(hass: HomeAssistant, entry: MockConfigEntry
     listener.feed(_response(152, (-500).to_bytes(2, "little", signed=True)))
     await hass.async_block_till_done()
     assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_controller_clock_changes_once_a_minute(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(120, bytes([26, 12, 13, 6, 10, 15, 5, 0])))  # 2026-12-13 10:15:05
+    await hass.async_block_till_done()
+    first = _state(hass, "sensor", "controller_clock")
+    assert first.state == "2026-12-13 10:15"
+    listener.feed(_response(120, bytes([26, 12, 13, 6, 10, 15, 58, 0])))  # only seconds changed
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "controller_clock").last_reported == first.last_reported
+    listener.feed(_response(120, bytes([26, 12, 13, 6, 10, 16, 2, 0])))
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "controller_clock").state == "2026-12-13 10:16"
     await hass.config_entries.async_unload(entry.entry_id)
 
 

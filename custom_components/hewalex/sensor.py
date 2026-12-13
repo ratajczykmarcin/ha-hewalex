@@ -24,7 +24,6 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.util import dt as dt_util
 
 from . import HewalexConfigEntry
 from .catalog import (
@@ -195,22 +194,24 @@ class HewalexOperatingStateSensor(HewalexEntity, SensorEntity):
 
 
 class HewalexClockSensor(HewalexEntity, SensorEntity):
-    """Date and time of the controller / data i czas sterownika."""
+    """Controller date and time as text, to the minute, e.g. "2026-12-13 10:15".
 
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    Data i czas sterownika jako tekst, co do minuty, np. „2026-12-13 10:15”.
+
+    Text instead of a timestamp, because Home Assistant lists timestamps as "41 seconds ago".
+    Seconds are not watched, so the state changes at most once a minute.
+    Tekst zamiast znacznika czasu, bo Home Assistant pokazuje znaczniki jako „41 sekund temu”.
+    Sekundy nie są obserwowane, więc stan zmienia się najwyżej raz na minutę.
+    """
 
     def __init__(self, coordinator: HewalexCoordinator) -> None:
-        super().__init__(coordinator, "controller_clock", watch=CLOCK_REGISTERS, diagnostic=True)
+        super().__init__(coordinator, "controller_clock", watch=CLOCK_REGISTERS)
 
     @property
-    def native_value(self) -> datetime | None:
-        year, month, day, _weekday, hour, minute, second = (
-            self.store.raw(address) for address in CLOCK_REGISTERS
-        )
+    def native_value(self) -> str | None:
+        year, month, day, hour, minute = (self.store.raw(a) for a in CLOCK_REGISTERS)
         try:
-            return datetime(
-                2000 + year, month, day, hour, minute, second,  # type: ignore[operator,arg-type]
-                tzinfo=dt_util.get_default_time_zone(),
-            )  # fmt: skip
+            moment = datetime(2000 + year, month, day, hour, minute)  # type: ignore[operator,arg-type]
         except TypeError, ValueError:
             return None
+        return moment.strftime("%Y-%m-%d %H:%M")

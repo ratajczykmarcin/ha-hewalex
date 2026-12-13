@@ -300,3 +300,9 @@
   beta = „Set as a pre-release”; w HA trafia tylko przy włączonym przełączniku pre-release repozytorium
   (encja switch HACS, domyślnie wyłączona). Proponowany podział: RPi z betami, produkcja tylko stabilne.
   README zaktualizowane. Zacommitowane i wypchnięte za zgodą użytkownika (bez nowego tagu).
+- Prośba użytkownika: „Czas sterownika” pokazywał „41 sekund temu” (znacznik czasu HA na listach jest
+  względny) i zmieniał się co ok. 57 s. Zmiana: sensor tekstowy „RRRR-MM-DD GG:MM” (bez device_class, nie
+  diagnostyczny), `CLOCK_REGISTERS` = (120, 121, 122, 124, 125) bez sekund i dnia tygodnia, więc stan
+  zmienia się najwyżej raz na minutę (test: sama zmiana sekund nie zgłasza stanu). 478 testów zielonych.
+  CHANGELOG [Unreleased] i README uzupełnione. **Zacommitowane lokalnie, NIE wypchnięte (decyzja
+  użytkownika); bez podbicia wersji i tagu.** Wydanie (np. v0.2.2) i push dopiero na prośbę użytkownika.

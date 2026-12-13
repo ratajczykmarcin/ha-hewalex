@@ -682,7 +682,9 @@ ROOM_INPUTS: Final[dict[int, int]] = {152: 1450, 154: 1122}
 # Tryby, w których zwarty styk oznacza grzanie
 CLOSED_HEATS: Final = frozenset({2, 4})
 T15_INPUT: Final = 158
-CLOCK_REGISTERS: Final = (120, 121, 122, 123, 124, 125, 126)
+# Year (from 2000), month, day, hour, minute; seconds are left out on purpose
+# Rok (od 2000), miesiąc, dzień, godzina, minuta; sekundy celowo pominięte
+CLOCK_REGISTERS: Final = (120, 121, 122, 124, 125)
 OPERATING_STATE_REGISTER: Final = 196
 # Temperature inputs T1-T16: -50.0 / 130.0 mean an open / short circuit, not a temperature
 # Wejścia temperatury T1-T16: -50,0 / 130,0 to rozwarcie / zwarcie, a nie temperatura

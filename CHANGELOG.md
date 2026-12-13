@@ -6,6 +6,11 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- Controller time is shown as date and time to the minute (for example "2026-12-13 10:15") instead of
+  "41 seconds ago", and changes at most once a minute. It is now a regular sensor, not a diagnostic one.
+
 ## [0.2.1] - 2026-12-13
 
 ### Changed
