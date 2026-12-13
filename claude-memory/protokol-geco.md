@@ -225,3 +225,33 @@ Payload: `[dl,0,sl,0,0x60,0x80,0x00,2,adrLo,adrHi,valLo,valHi]` + CRC16. Odpowie
 - 1 powtórzenie zapytania ekontrol w 44 s (rej. 76 odczytany 1,8 s po naszym zapytaniu, odpowiedź była, mimo to
   ponowienie po 0,4 s); nie nakładało się na naszą transakcję. Bez nadawania 2026-12-10: 0 w 15 min. Do
   zmierzenia na dłuższym odcinku w punkcie 3 (`repeated_requests`).
+
+## Odpytywanie obok ekontrol: pomiar 2026-12-13 16:17 (`captures/poll-20261213-live.jsonl`, ~3 min)
+
+- Ustawienia: VM, adres 5/4, co 20 s, okno = od odpowiedzi na rej. 76 (+50 ms ciszy) do `76 + 3,1 s - 0,3 s`,
+  margines serii 0,3 s. Wynik: **18 powtórzeń ekontrol w 3 min** (~360/h), 5 naszych timeoutów, śmieci, NAK 0x86
+  do adresu 5 (kolizja z naszym zapytaniem). Pomiar przerwany.
+- **Wzór:** powtórzenia rej. 76 przez ekontrol 0,30 s i 0,41 s po jego odczycie, zawsze gdy zaczęliśmy nadawać
+  zaraz (0,03–0,1 s) po odpowiedzi sterownika na ten odczyt. W cichych odstępach rytm idealny (3,11 s).
+  **Wniosek: chwila tuż po odpowiedzi na rej. 76 to najgorszy moment** — ekontrol potrzebuje ok. 0,3–0,4 s ciszy
+  po swojej transakcji (możliwe ramkowanie po dłuższej przerwie albo kontrola ciszy). Do sprawdzenia: nadawanie
+  w środku odstępu (od ~0,6 s po odczycie 76 do ~0,4 s przed następnym).
+- Seria ekontrol (blok 100 co ~56,3 s) przewidziana z błędem ~0,2 s; margines 0,3 s za mały → seria
+  powtórzona 3 razy. Potrzebny margines ~1 s. Zapis bloku 50 przez ekontrol (co ~61,7 s) też trzeba omijać.
+
+## Odpytywanie obok ekontrol: pomiar nr 2, 2026-12-13 16:44–16:59 (`captures/poll-20261213-live2.jsonl`)
+
+- Ustawienia: VM, adres 5/4, co 20 s; okno od 0,6 s po odczycie rej. 76 do 0,4 s przed następnym; omijanie
+  serii (blok 100) i zapisu (blok 50) z marginesem 1 s; nauka po starcie (seria + zapis). Node-RED nie nadawał.
+- **Wynik:** nasze 43 cykle, 610/610 odpowiedzi, 0 timeoutów; magistrala: 0 zniekształconych datagramów, 0 NAK
+  (0x86), 0 CRC, 0 zapytań bez odpowiedzi; ekontrol: 225/225 odczytów danych z odpowiedzią, 17 serii, 14 zapisów.
+- **Powtórzenia ekontrol: 132 (131 × rej. 76, 1 × blok 100), wszystkie po naszym ruchu, 0 przed nim.** To NIE
+  kolizje: nasz ruch kończył się ~0,6 s przed odczytem ekontrol, sterownik odpowiadał od razu, a ekontrol i tak
+  ponawiał swoje najbliższe zapytanie po 0,30 s i 0,41 s. **ekontrol ponawia najbliższe zapytanie po zobaczeniu
+  innego mastera na magistrali** (ten sam wzór był przy Node-RED). Skutek: ~2 dodatkowe krótkie odczyty rej. 76
+  na każdy nasz cykl; dane ekontrol nienaruszone.
+- Porównanie: Node-RED (2026-12-09): ~800 powtórzeń/h, ~33/h ponowionych odczytów bloku 100, zniekształcone
+  ramki i NAK. Integracja (2026-12-13, nr 2): ~528/h (prawie same odczyty rej. 76), 4/h bloku 100, zero
+  zniekształceń. **Prawdziwe kolizje wyeliminowane.** Mniej dodatkowych odczytów ekontrol = rzadsze odpytywanie.
+- Diagnostyka: `repeated_requests` > 0 przy `unanswered_requests` = 0, `junk_bytes` = 0 i `crc_errors` = 0
+  oznacza reakcję ekontrol na drugiego mastera, nie kolizje (do opisania w README).

@@ -13,9 +13,25 @@ MODEL: Final = "PCCO"
 CONF_SOURCE_HOST: Final = "source_host"  # optional converter IP filter / opcjonalny filtr IP
 CONF_TIMEOUT: Final = "timeout"  # minutes without data -> unavailable / minuty bez danych
 CONF_T15_CONTACT: Final = "t15_contact"  # input T15 is a contact / wejście T15 to styk
+# Active polling (off by default) / aktywne odpytywanie (domyślnie wyłączone)
+CONF_POLLING: Final = "polling"
+CONF_CONVERTER_HOST: Final = "converter_host"
+CONF_CONVERTER_PORT: Final = "converter_port"
+CONF_POLL_INTERVAL: Final = "poll_interval"  # seconds / sekundy
+CONF_POLL_PHYS: Final = "poll_phys"  # our physical address / nasz adres fizyczny
+CONF_POLL_LOG: Final = "poll_log"  # our logical address / nasz adres logiczny
+POLLING_OFF: Final = "off"  # listen only / tylko nasłuch
+POLLING_WITH_EKONTROL: Final = "with_ekontrol"  # extra requests next to ekontrol
 
 DEFAULT_PORT: Final = 4196
 DEFAULT_TIMEOUT: Final = 5  # minutes / minuty
+DEFAULT_CONVERTER_PORT: Final = 4196  # converter's Device Port / port konwertera
+DEFAULT_POLL_INTERVAL: Final = 20  # like the old Node-RED flow / jak dawny Node-RED
+# Our master address: one past Node-RED's 3/3 (physical 4 is the controller)
+# Nasz adres mastera: numer dalej niż Node-RED 3/3 (fizyczny 4 to sterownik)
+DEFAULT_POLL_PHYS: Final = 5
+DEFAULT_POLL_LOG: Final = 4
+RESERVED_PHYS: Final = frozenset({1, 4})  # ekontrol, controller / ekontrol, sterownik
 
 # The config flow waits for the serial number (block 100), which ekontrol reads every ~57 s
 # Config flow czeka na numer seryjny (blok 100), który ekontrol czyta co ok. 57 s

@@ -23,17 +23,35 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_PORT
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .const import (
+    CONF_CONVERTER_HOST,
+    CONF_CONVERTER_PORT,
+    CONF_POLL_INTERVAL,
+    CONF_POLL_LOG,
+    CONF_POLL_PHYS,
+    CONF_POLLING,
     CONF_SOURCE_HOST,
     CONF_T15_CONTACT,
     CONF_TIMEOUT,
+    DEFAULT_CONVERTER_PORT,
+    DEFAULT_POLL_INTERVAL,
+    DEFAULT_POLL_LOG,
+    DEFAULT_POLL_PHYS,
     DEFAULT_PORT,
     DEFAULT_TIMEOUT,
     DOMAIN,
     MANUFACTURER,
     MODEL,
+    POLLING_OFF,
+    POLLING_WITH_EKONTROL,
     REG_SERIAL_NUMBER,
+    RESERVED_PHYS,
     WAIT_FOR_DATA_SECONDS,
 )
 from .geco import GecoListener
@@ -53,8 +71,36 @@ OPTIONS_SCHEMA = vol.Schema(
             vol.Coerce(int), vol.Range(min=1, max=60)
         ),
         vol.Required(CONF_T15_CONTACT, default=False): bool,
+        vol.Required(CONF_POLLING, default=POLLING_OFF): SelectSelector(
+            SelectSelectorConfig(
+                options=[POLLING_OFF, POLLING_WITH_EKONTROL],
+                translation_key="polling",
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+        vol.Optional(CONF_CONVERTER_HOST): str,
+        vol.Required(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=65535)
+        ),
+        vol.Required(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): vol.All(
+            vol.Coerce(int), vol.Range(min=10, max=3600)
+        ),
+        vol.Required(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=254)
+        ),
+        vol.Required(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=65535)
+        ),
     }
 )
+
+
+def _valid_ip(text: str) -> bool:
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return True
 
 
 class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -182,17 +228,36 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HewalexOptionsFlow(OptionsFlowWithReload):
-    """Options: time without data before the device is unavailable.
+    """Options: unavailability time, input T15, active polling.
 
-    Opcje: czas bez danych, po którym urządzenie jest niedostępne.
+    Opcje: czas do niedostępności, wejście T15, aktywne odpytywanie.
     """
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            host = (user_input.get(CONF_CONVERTER_HOST) or "").strip()
+            if host:
+                user_input[CONF_CONVERTER_HOST] = host
+            else:
+                user_input.pop(CONF_CONVERTER_HOST, None)
+            if user_input[CONF_POLLING] != POLLING_OFF:
+                if not _valid_ip(host):
+                    errors[CONF_CONVERTER_HOST] = "invalid_host"
+                if user_input[CONF_POLL_PHYS] in RESERVED_PHYS:
+                    errors[CONF_POLL_PHYS] = "address_taken"
+            if not errors:
+                return self.async_create_entry(data=user_input)
+
+        # The converter IP filter from the setup is a good first guess
+        # Filtr IP konwertera z konfiguracji to dobra pierwsza podpowiedź
+        suggested = dict(self.config_entry.options)
+        if CONF_CONVERTER_HOST not in suggested and self.config_entry.data.get(CONF_SOURCE_HOST):
+            suggested[CONF_CONVERTER_HOST] = self.config_entry.data[CONF_SOURCE_HOST]
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA, self.config_entry.options
+                OPTIONS_SCHEMA, user_input or suggested
             ),
+            errors=errors,
         )

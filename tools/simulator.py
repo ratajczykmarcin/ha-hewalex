@@ -66,7 +66,15 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         self.requests = 0
         self.answered = 0
         self.collisions = 0
-        self.collision_log: list[tuple[float, str]] = []  # (time, who) / (czas, kto)
+        # (time, who came, who held the bus) / (czas, kto przyszedł, kto zajmował magistralę)
+        self.collision_log: list[tuple[float, str, str]] = []
+        self._busy_owner = ""
+        # Requests that came too soon after ekontrol's answer: on the real bus ekontrol then
+        # repeats its poll (measured 2026-12-13) / zapytania zbyt szybko po odpowiedzi dla
+        # ekontrol: na prawdziwej magistrali ekontrol wtedy powtarza odczyt
+        self.ekontrol_repeats = 0
+        self.ekontrol_quiet_after = 0.35
+        self._last_ekontrol_answer: float | None = None
         self._parser = FrameParser()
         self._busy_until = 0.0
         self._transport: asyncio.DatagramTransport | None = None
@@ -98,8 +106,9 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         now = asyncio.get_running_loop().time()
         if now < self._busy_until:
             self.collisions += 1
-            self.collision_log.append((now, who))
+            self.collision_log.append((now, who, self._busy_owner))
             return False
+        self._busy_owner = who
         self._busy_until = now + self.answer_delay + self.answer_time
         return True
 
@@ -119,6 +128,12 @@ class ControllerSimulator(asyncio.DatagramProtocol):
             if self.drop_requests > 0:
                 self.drop_requests -= 1
                 continue
+            now = asyncio.get_running_loop().time()
+            if (
+                self._last_ekontrol_answer is not None
+                and now - self._last_ekontrol_answer < self.ekontrol_quiet_after
+            ):
+                self.ekontrol_repeats += 1
             if not self._occupy(f"integration {frame.start}"):
                 continue  # garbled by a collision / zniekształcone przez kolizję
             answer = self._answer((frame.src_phys, frame.src_log), frame.start, frame.count or 0)
@@ -136,10 +151,15 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         cycle_period: float = 56.6,
         series_spacing: float = 0.3,
         first_series_after: float | None = None,
+        write_period: float | None = None,
+        quiet_after: float = 0.35,
     ) -> None:
         """Play ekontrol's traffic in the background / odgrywanie ruchu ekontrol w tle."""
+        self.ekontrol_quiet_after = quiet_after
         self._ekontrol = asyncio.get_running_loop().create_task(
-            self._run_ekontrol(poll_period, cycle_period, series_spacing, first_series_after)
+            self._run_ekontrol(
+                poll_period, cycle_period, series_spacing, first_series_after, write_period
+            )
         )
 
     async def _ekontrol_read(self, start: int, count: int) -> None:
@@ -152,6 +172,27 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         self._forward(request)
         await asyncio.sleep(self.answer_delay)
         self._forward(self._answer(EKONTROL, start, count))
+        self._last_ekontrol_answer = asyncio.get_running_loop().time()
+
+    async def _ekontrol_write(self) -> None:
+        """ekontrol writes its network state into registers 50-75 / ekontrol zapisuje rej. 50-75."""
+        if not self._occupy("ekontrol write 50"):
+            return
+        self._forward(
+            build_frame(
+                dst_phys=CONTROLLER[0], src_phys=EKONTROL[0], dst_log=CONTROLLER[1],
+                src_log=EKONTROL[1], function=Function.WRITE_REQUEST, start=50, count=26,
+                data=bytes(26),
+            )
+        )  # fmt: skip
+        await asyncio.sleep(self.answer_delay)
+        self._forward(
+            build_frame(
+                dst_phys=EKONTROL[0], src_phys=CONTROLLER[0], dst_log=EKONTROL[1],
+                src_log=CONTROLLER[1], function=Function.WRITE_RESPONSE, start=50, count=26,
+            )
+        )  # fmt: skip
+        self._last_ekontrol_answer = asyncio.get_running_loop().time()
 
     async def _run_ekontrol(
         self,
@@ -159,13 +200,19 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         cycle_period: float,
         series_spacing: float,
         first_series_after: float | None,
+        write_period: float | None,
     ) -> None:
         loop = asyncio.get_running_loop()
         started = loop.time()
         next_poll = started
         next_series = started + (cycle_period if first_series_after is None else first_series_after)
+        next_write = started + write_period / 2 if write_period else float("inf")
         while True:
             now = loop.time()
+            if now >= next_write:
+                next_write += write_period  # type: ignore[operator]
+                await self._ekontrol_write()
+                continue
             if now >= next_series:
                 next_series += cycle_period
                 for start, count in PCCO_READ_BLOCKS:
@@ -180,7 +227,7 @@ class ControllerSimulator(asyncio.DatagramProtocol):
                 next_poll += poll_period
                 await self._ekontrol_read(76, 2)
                 continue
-            await asyncio.sleep(max(0.0, min(next_poll, next_series) - now))
+            await asyncio.sleep(max(0.0, min(next_poll, next_series, next_write) - now))
 
 
 def _address(text: str) -> tuple[str, int]:
@@ -193,14 +240,15 @@ async def _main(args: argparse.Namespace) -> None:
     port = await simulator.start(args.bind, args.port)
     print(f"Simulated converter on {args.bind}:{port}, forwarding to {args.to}")
     if args.ekontrol:
-        simulator.start_ekontrol()
+        simulator.start_ekontrol(write_period=61.7)
         print("Playing ekontrol traffic / odgrywanie ruchu ekontrol")
     try:
         while True:
             await asyncio.sleep(10)
             print(
                 f"requests {simulator.requests}, answered {simulator.answered}, "
-                f"collisions {simulator.collisions}"
+                f"collisions {simulator.collisions}, too soon after ekontrol "
+                f"{simulator.ekontrol_repeats}"
             )
     finally:
         await simulator.stop()

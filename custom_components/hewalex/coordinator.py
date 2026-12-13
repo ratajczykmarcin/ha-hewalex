@@ -12,6 +12,7 @@ bez danych ze sterownika.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Iterable
 from datetime import datetime
@@ -24,6 +25,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import CONF_TIMEOUT, DEFAULT_TIMEOUT, DOMAIN, REG_HARDWARE_VERSION, REG_SOFTWARE_VERSION
 from .geco import GecoListener, RegisterStore, format_version
+from .geco.poller import Poller
 
 if TYPE_CHECKING:
     from . import HewalexConfigEntry
@@ -48,6 +50,9 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         self.device_id: str | None = None  # set by async_setup_entry
         # Unique IDs of the entities created by the platforms / encje utworzone przez platformy
         self.unique_ids: set[str] = set()
+        # Active polling, if the user turned it on / aktywne odpytywanie, jeśli włączone
+        self.poller: Poller | None = None
+        self.poller_task: asyncio.Task[None] | None = None
         self._started = monotonic()
         listener.on_update = self._handle_changes
 

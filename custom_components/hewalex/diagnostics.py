@@ -5,15 +5,16 @@ Diagnostyka: statystyka magistrali i wszystkie znane wartości rejestrów, bez n
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import HewalexConfigEntry
-from .const import CONF_SOURCE_HOST, REG_SERIAL_NUMBER
+from .const import CONF_CONVERTER_HOST, CONF_SOURCE_HOST, REG_SERIAL_NUMBER
 
-TO_REDACT = {CONF_SOURCE_HOST, "unique_id", "serial_number"}
+TO_REDACT = {CONF_SOURCE_HOST, CONF_CONVERTER_HOST, "unique_id", "serial_number"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -27,11 +28,29 @@ async def async_get_config_entry_diagnostics(
         if address != REG_SERIAL_NUMBER
     }
     silent = listener.seconds_since_data()
+    polling = None
+    if (poller := coordinator.poller) is not None:
+        sync = poller.sync
+        polling = {
+            "sent_datagrams": listener.sent_datagrams,
+            "stats": poller.stats.as_dict(),
+            "address": list(poller.address),
+            "interval_s": poller.interval,
+            "ekontrol": None
+            if sync is None
+            else {
+                "present": sync.ekontrol_present(time.monotonic()),
+                "poll_period_s": round(sync.poll_period, 2),
+                "cycle_period_s": round(sync.cycle_period, 1),
+                "series_length_s": round(sync.series_length, 2),
+            },
+        }
     return {
         "entry": async_redact_data(entry.as_dict(), TO_REDACT),
         "available": coordinator.last_update_success,
         "seconds_since_data": None if silent is None else round(silent, 1),
         "bus": listener.stats.as_dict(),
+        "polling": polling,
         "registers_known": len(values),
         "registers_total": len(coordinator.store.registers),
         "values": values,

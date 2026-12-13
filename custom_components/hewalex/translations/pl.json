@@ -35,13 +35,29 @@
         "title": "Opcje Hewalex",
         "data": {
           "timeout": "Niedostępne po (minuty bez danych)",
-          "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)"
+          "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)",
+          "polling": "Aktywne odpytywanie",
+          "converter_host": "Adres IP konwertera",
+          "converter_port": "Port konwertera (Device Port)",
+          "poll_interval": "Interwał odpytywania (sekundy)",
+          "poll_phys": "Adres fizyczny integracji",
+          "poll_log": "Adres logiczny integracji"
         },
         "data_description": {
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
-          "t15_contact": "Włącz, jeśli do wejścia T15 jest podłączony styk, na przykład czujnik przepływu, zamiast czujnika temperatury. Wtedy zamiast temperatury T15 pojawi się czujnik styku."
+          "t15_contact": "Włącz, jeśli do wejścia T15 jest podłączony styk, na przykład czujnik przepływu, zamiast czujnika temperatury. Wtedy zamiast temperatury T15 pojawi się czujnik styku.",
+          "polling": "Wyłączone: integracja tylko słucha. Przy ekontrol: dodatkowo co zadany czas pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Wyłącz odpytywanie w innych systemach (np. Node-RED), bo dwa systemy pytające naraz kolidują.",
+          "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania.",
+          "converter_port": "Port, na którym konwerter odbiera dane, domyślnie 4196.",
+          "poll_interval": "Jak często odczytywane są wszystkie wartości. Sam ekontrol czyta je mniej więcej raz na minutę.",
+          "poll_phys": "Nasz adres na magistrali, domyślnie 5. Musi być inny niż ekontrol (1) i sterownik (4).",
+          "poll_log": "Nasz adres logiczny, domyślnie 4."
         }
       }
+    },
+    "error": {
+      "invalid_host": "Podaj adres IP konwertera.",
+      "address_taken": "Ten adres fizyczny ma ekontrol (1) albo sterownik (4)."
     }
   },
   "entity": {
@@ -1703,6 +1719,14 @@
   "exceptions": {
     "cannot_bind": {
       "message": "Nie można nasłuchiwać na porcie UDP {port}: {error}"
+    }
+  },
+  "selector": {
+    "polling": {
+      "options": {
+        "off": "Wyłączone (tylko nasłuch)",
+        "with_ekontrol": "Dodatkowe odpytywanie przy ekontrol"
+      }
     }
   }
 }

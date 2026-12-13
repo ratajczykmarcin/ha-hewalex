@@ -150,6 +150,28 @@ async def test_flow_closed_while_waiting(hass: HomeAssistant, port: int) -> None
     assert _port_free(port)
 
 
+async def test_options_polling_needs_converter(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={CONF_PORT: 1}, options={CONF_TIMEOUT: 5}
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    base = {CONF_TIMEOUT: 5, CONF_T15_CONTACT: False, "polling": "with_ekontrol"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], base)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"converter_host": "invalid_host"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**base, "converter_host": "192.168.1.20", "poll_phys": 4}
+    )
+    assert result["errors"] == {"poll_phys": "address_taken"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**base, "converter_host": " 192.168.1.20 "}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["converter_host"] == "192.168.1.20"
+    assert entry.options["poll_phys"] == 5
+
+
 async def test_options_flow(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id=SERIAL, data={CONF_PORT: 1}, options={CONF_TIMEOUT: 5}
@@ -162,4 +184,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         result["flow_id"], {CONF_TIMEOUT: 10, CONF_T15_CONTACT: True}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_TIMEOUT: 10, CONF_T15_CONTACT: True}
+    assert entry.options == {
+        CONF_TIMEOUT: 10, CONF_T15_CONTACT: True, "polling": "off", "converter_port": 4196,
+        "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
+    }  # fmt: skip

@@ -35,13 +35,29 @@
         "title": "Hewalex options",
         "data": {
           "timeout": "Unavailable after (minutes without data)",
-          "t15_contact": "Input T15 is a contact (e.g. flow switch S15)"
+          "t15_contact": "Input T15 is a contact (e.g. flow switch S15)",
+          "polling": "Active polling",
+          "converter_host": "Converter IP address",
+          "converter_port": "Converter port (Device Port)",
+          "poll_interval": "Polling interval (seconds)",
+          "poll_phys": "Physical address of the integration",
+          "poll_log": "Logical address of the integration"
         },
         "data_description": {
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
-          "t15_contact": "Turn on if a contact, for example a flow switch, is connected to input T15 instead of a temperature sensor. Then a contact sensor is shown instead of the T15 temperature."
+          "t15_contact": "Turn on if a contact, for example a flow switch, is connected to input T15 instead of a temperature sensor. Then a contact sensor is shown instead of the T15 temperature.",
+          "polling": "Off: the integration only listens. With ekontrol: it also asks the controller for data every interval, only in the quiet moments between ekontrol's requests. Turn off the polling of any other system (for example Node-RED), two systems polling at once collide.",
+          "converter_host": "The RS485-to-Ethernet converter the requests are sent to.",
+          "converter_port": "The port on which the converter receives data, 4196 by default.",
+          "poll_interval": "How often all values are read. ekontrol itself reads them about once a minute.",
+          "poll_phys": "Our address on the bus, 5 by default. Must differ from ekontrol (1) and the controller (4).",
+          "poll_log": "Our logical address, 4 by default."
         }
       }
+    },
+    "error": {
+      "invalid_host": "Enter the converter's IP address.",
+      "address_taken": "This physical address is used by ekontrol (1) or the controller (4)."
     }
   },
   "entity": {
@@ -1703,6 +1719,14 @@
   "exceptions": {
     "cannot_bind": {
       "message": "Cannot listen on UDP port {port}: {error}"
+    }
+  },
+  "selector": {
+    "polling": {
+      "options": {
+        "off": "Off (listen only)",
+        "with_ekontrol": "Extra polling next to ekontrol"
+      }
     }
   }
 }

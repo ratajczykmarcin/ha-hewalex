@@ -62,99 +62,175 @@ def read_request(
     )  # fmt: skip
 
 
+class _Periodic:
+    """An ekontrol activity that repeats (its full read series, its write of block 50).
+
+    Powtarzająca się czynność ekontrol (pełna seria odczytów, zapis bloku 50).
+    """
+
+    def __init__(self, period: float, length: float) -> None:
+        self.period = period
+        self.length = length
+        self.last: float | None = None
+
+    def occurred(self, now: float) -> None:
+        if self.last is not None and now - self.last < 0.25 * self.period:
+            return  # the same occurrence / to samo wystąpienie
+        if self.last is not None and abs(now - self.last - self.period) < 0.3 * self.period:
+            self.period += 0.2 * (now - self.last - self.period)
+        self.last = now
+
+    def blocks(self, now: float, duration: float, guard: float) -> bool:
+        """True if [now, now + duration] touches the last or the next occurrence."""
+        if self.last is None:
+            return False
+        for start in (self.last, self.last + self.period):
+            if now + duration > start - guard and now < start + self.length + guard:
+                return True
+        return False
+
+
 class EkontrolSync:
     """Learns ekontrol's timing from the traffic and says when sending is safe.
 
     Uczy się rytmu ekontrol z ruchu na magistrali i mówi, kiedy można bezpiecznie nadawać.
 
-    A window opens when the controller answers ekontrol's register 76 poll and lasts until
-    shortly before the next one. Windows that overlap ekontrol's full read series (seen or
-    expected) are skipped. When ekontrol has been silent for ``presence_timeout`` seconds it is
-    treated as absent and only a quiet bus is required.
-    Okno otwiera się, gdy sterownik odpowie na odczyt rejestru 76 przez ekontrol, i trwa do chwili
-    tuż przed następnym. Okna nachodzące na pełną serię odczytów ekontrol (trwającą albo oczekiwaną)
-    są pomijane. Gdy ekontrol milczy przez ``presence_timeout`` sekund, uznajemy go za nieobecnego
-    i wymagamy tylko cichej magistrali.
+    Measured on the real bus (2026-12-13): ekontrol repeats its register 76 poll 0.30 s and
+    0.41 s later if anything is sent right after the controller's answer, so the window opens
+    only ``after_poll`` seconds after the poll and closes ``guard`` seconds before the next one
+    (~2.1 s of the 3.1 s gap). ekontrol's full read series and its write of block 50 are
+    predicted from their periods and avoided with ``event_guard``. When ekontrol has been
+    silent for ``presence_timeout`` seconds it is treated as absent and only a quiet bus is
+    required. Right after the start nothing is sent until ekontrol is seen (or found absent).
+    Zmierzone na prawdziwej magistrali (2026-12-13): ekontrol powtarza odczyt rejestru 76 po
+    0,30 s i 0,41 s, jeśli coś zostanie wysłane zaraz po odpowiedzi sterownika, więc okno
+    otwiera się dopiero ``after_poll`` sekund po odczycie i zamyka ``guard`` sekund przed
+    następnym (ok. 2,1 s z 3,1 s). Pełną serię odczytów ekontrol i jego zapis bloku 50
+    przewidujemy z ich okresów i omijamy z marginesem ``event_guard``. Gdy ekontrol milczy przez
+    ``presence_timeout`` sekund, uznajemy go za nieobecnego i wymagamy tylko cichej magistrali.
+    Tuż po starcie nic nie jest wysyłane, dopóki ekontrol się nie pojawi (albo nie okaże się
+    nieobecny).
     """
 
     def __init__(
         self,
         *,
         poll_period: float = 3.1,
+        after_poll: float = 0.6,
+        guard: float = 0.4,
         cycle_period: float = 56.6,
         series_length: float = 4.5,
-        guard: float = 0.3,
+        write_period: float = 61.7,
+        write_length: float = 0.3,
+        event_guard: float = 1.0,
+        activity_hold: float = 1.0,
         quiet_gap: float = QUIET_GAP,
         presence_timeout: float = 10.0,
+        events_timeout: float = 70.0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.poll_period = poll_period
-        self.cycle_period = cycle_period
-        self.series_length = series_length
+        self.after_poll = after_poll
+        self.events_timeout = events_timeout
         self.guard = guard
+        self.series = _Periodic(cycle_period, series_length)
+        self.write = _Periodic(write_period, write_length)
+        self.event_guard = event_guard
+        self.activity_hold = activity_hold
         self.quiet_gap = quiet_gap
         self.presence_timeout = presence_timeout
         self._clock = clock
+        self._started = clock()
         self.last_frame_at: float | None = None
         self.last_poll_at: float | None = None  # ekontrol's register 76 request
+        self.last_activity_at: float | None = None  # any other ekontrol request / inne zapytanie
         self.window_from: float | None = None
         self.window_until: float | None = None
-        self.series_start: float | None = None
-        self._last_series_request: float | None = None
         self._window_event = asyncio.Event()
+
+    # Compatibility names used by diagnostics / nazwy używane przez diagnostykę
+    @property
+    def cycle_period(self) -> float:
+        return self.series.period
+
+    @property
+    def series_length(self) -> float:
+        return self.series.length
+
+    @property
+    def series_start(self) -> float | None:
+        return self.series.last
 
     def observe(self, frame: Frame, now: float) -> None:
         """Frame handler for the listener / obsługa ramek dla odbiornika."""
         self.last_frame_at = now
-        if frame.function == Function.READ_REQUEST and frame.src_phys == EKONTROL_PHYS:
-            if frame.start == EKONTROL_POLL_REGISTER:
+        if frame.src_phys == EKONTROL_PHYS and frame.function in (
+            Function.READ_REQUEST,
+            Function.WRITE_REQUEST,
+        ):
+            if frame.function == Function.READ_REQUEST and frame.start == EKONTROL_POLL_REGISTER:
                 interval = None if self.last_poll_at is None else now - self.last_poll_at
                 if (
                     interval is not None
                     and abs(interval - self.poll_period) < 0.3 * self.poll_period
                 ):
-                    # Smooth the period; skip gaps and retries (a too long period gives too
-                    # long windows) / wygładzanie okresu; bez przerw i ponowień (za długi okres
-                    # to za długie okna)
+                    # Smooth the period; skip gaps and repeats (a too long period gives too
+                    # long windows) / wygładzanie okresu; bez przerw i powtórzeń
                     self.poll_period += 0.2 * (interval - self.poll_period)
                 self.last_poll_at = now
-            elif frame.start == FIRST_BLOCK and (
-                self._last_series_request is None or now - self._last_series_request > 5.0
-            ):
-                if self.series_start is not None and 30.0 < now - self.series_start < 120.0:
-                    self.cycle_period += 0.2 * (now - self.series_start - self.cycle_period)
-                self.series_start = now
-            if frame.start != EKONTROL_POLL_REGISTER:
-                self._last_series_request = now
+                return
+            self.last_activity_at = now
+            if frame.function == Function.WRITE_REQUEST:
+                self.write.occurred(now)
+            elif frame.start == FIRST_BLOCK:
+                self.series.occurred(now)
         elif (
             frame.function == Function.READ_RESPONSE
             and frame.dst_phys == EKONTROL_PHYS
             and frame.start is not None
         ):
             if frame.start == EKONTROL_POLL_REGISTER and self.last_poll_at is not None:
-                self.window_from = now
+                self.window_from = self.last_poll_at + self.after_poll
                 self.window_until = self.last_poll_at + self.poll_period - self.guard
                 self._window_event.set()
-            elif frame.start == LAST_BLOCK and self.series_start is not None:
-                self.series_length = max(self.series_length, now - self.series_start)
+            elif (
+                frame.start == LAST_BLOCK
+                and self.series.last is not None
+                and now - self.series.last < self.series.period / 2
+            ):
+                # Only during the series that is going on / tylko w trakcie bieżącej serii
+                self.series.length = max(self.series.length, now - self.series.last)
 
     def ekontrol_present(self, now: float) -> bool:
         return self.last_poll_at is not None and now - self.last_poll_at < self.presence_timeout
 
-    def in_series(self, now: float, duration: float) -> bool:
-        """True if [now, now + duration] touches ekontrol's read series (current or next).
+    def learning(self, now: float) -> bool:
+        """Still learning ekontrol after the start / wciąż poznajemy ekontrol po starcie.
 
-        Prawda, jeśli [now, now + duration] dotyka serii odczytów ekontrol (bieżącej lub następnej).
+        First wait to see ekontrol at all; then, if it is there, wait to see one full read
+        series and one write, so that both can be predicted (at most ``events_timeout``).
+        Najpierw czekamy, czy ekontrol w ogóle jest; jeśli jest, czekamy na jedną pełną serię
+        i jeden zapis, żeby dało się je przewidzieć (najwyżej ``events_timeout``).
         """
-        if self.series_start is None:
-            return False
-        for start in (self.series_start, self.series_start + self.cycle_period):
-            if (
-                now + duration > start - self.guard
-                and now < start + self.series_length + self.guard
-            ):
-                return True
-        return False
+        elapsed = now - self._started
+        if self.last_poll_at is None:
+            return elapsed < self.presence_timeout
+        unseen = self.series.last is None or self.write.last is None
+        return unseen and elapsed < self.events_timeout
+
+    def busy(self, now: float, duration: float) -> bool:
+        """True if ekontrol's series or write is going on or expected within [now, now+duration].
+
+        Prawda, jeśli seria albo zapis ekontrol trwa lub jest oczekiwany w [now, now+duration].
+        """
+        if self.last_activity_at is not None and now - self.last_activity_at < self.activity_hold:
+            return True  # something besides register 76 is going on / trwa coś poza rej. 76
+        return self.series.blocks(now, duration, self.event_guard) or self.write.blocks(
+            now, duration, self.event_guard
+        )
+
+    # Older name / starsza nazwa
+    in_series = busy
 
     def window_remaining(self, now: float) -> float:
         """Seconds left in the current window, 0 if none / sekundy do końca okna, 0 gdy brak."""
@@ -170,11 +246,11 @@ class EkontrolSync:
     def can_send(self, duration: float, now: float | None = None) -> bool:
         """Can a transaction of ``duration`` seconds start now? / czy można teraz nadać?"""
         now = self._clock() if now is None else now
-        if not self.quiet(now):
+        if not self.quiet(now) or self.learning(now):
             return False
         if not self.ekontrol_present(now):
             return True
-        return self.window_remaining(now) >= duration and not self.in_series(now, duration)
+        return self.window_remaining(now) >= duration and not self.busy(now, duration)
 
     async def wait_for_window(self, duration: float) -> None:
         """Wait until a transaction of ``duration`` seconds may start.
@@ -183,15 +259,21 @@ class EkontrolSync:
         """
         while not self.can_send(duration):
             now = self._clock()
-            if self.ekontrol_present(now) and self.window_remaining(now) < duration:
+            if self.learning(now):
+                await asyncio.sleep(0.2)
+            elif not self.ekontrol_present(now):
+                await asyncio.sleep(self.quiet_gap / 2)
+            elif self.window_from is not None and now < self.window_from:
+                await asyncio.sleep(self.window_from - now)  # window not open yet / okno za chwilę
+            elif self.window_remaining(now) >= duration:
+                await asyncio.sleep(self.quiet_gap / 2)  # busy or not quiet / zajęte albo nie cicho
+            else:
                 # Wait for the next window (or re-check presence after a while)
                 # Czekamy na następne okno (albo po chwili sprawdzamy obecność ekontrol)
                 self._window_event.clear()
                 with contextlib.suppress(TimeoutError):
                     async with asyncio.timeout(self.poll_period + 1.0):
                         await self._window_event.wait()
-            else:
-                await asyncio.sleep(self.quiet_gap / 2)
 
 
 @dataclass

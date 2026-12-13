@@ -10,6 +10,9 @@ konwerter RS485-Ethernet. Nigdy nic nie wysyła na magistralę.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
@@ -18,9 +21,27 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_SOURCE_HOST, DOMAIN, MANUFACTURER, MODEL, SILENCE_CHECK_INTERVAL
+from .const import (
+    CONF_CONVERTER_HOST,
+    CONF_CONVERTER_PORT,
+    CONF_POLL_INTERVAL,
+    CONF_POLL_LOG,
+    CONF_POLL_PHYS,
+    CONF_POLLING,
+    CONF_SOURCE_HOST,
+    DEFAULT_CONVERTER_PORT,
+    DEFAULT_POLL_INTERVAL,
+    DEFAULT_POLL_LOG,
+    DEFAULT_POLL_PHYS,
+    DOMAIN,
+    MANUFACTURER,
+    MODEL,
+    POLLING_WITH_EKONTROL,
+    SILENCE_CHECK_INTERVAL,
+)
 from .coordinator import HewalexCoordinator
 from .geco import GecoListener
+from .geco.poller import EkontrolSync, Poller
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
@@ -58,9 +79,45 @@ async def async_setup_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> b
     )
     coordinator.device_id = device.id
 
+    if entry.options.get(CONF_POLLING) == POLLING_WITH_EKONTROL:
+        _start_polling(hass, entry, coordinator)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _remove_stale_entities(hass, entry, coordinator.unique_ids)
     return True
+
+
+def make_sync() -> EkontrolSync:
+    """ekontrol rhythm tracker; separate so tests can speed it up.
+
+    Śledzenie rytmu ekontrol; osobno, żeby testy mogły go przyspieszyć.
+    """
+    return EkontrolSync()
+
+
+def _start_polling(
+    hass: HomeAssistant, entry: HewalexConfigEntry, coordinator: HewalexCoordinator
+) -> None:
+    """Send our own read requests in ekontrol's quiet windows (user's choice).
+
+    Wysyłaj własne zapytania odczytu w oknach ciszy ekontrol (wybór użytkownika).
+    """
+    options = entry.options
+    poller = Poller(
+        coordinator.listener,
+        (options[CONF_CONVERTER_HOST], options.get(CONF_CONVERTER_PORT, DEFAULT_CONVERTER_PORT)),
+        interval=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
+        sync=make_sync(),
+        address=(
+            options.get(CONF_POLL_PHYS, DEFAULT_POLL_PHYS),
+            options.get(CONF_POLL_LOG, DEFAULT_POLL_LOG),
+        ),
+    )
+    coordinator.poller = poller
+    coordinator.poller_task = entry.async_create_background_task(
+        hass, poller.run(), f"{DOMAIN} polling"
+    )
+    entry.async_on_unload(poller.close)
 
 
 def _remove_stale_entities(
@@ -103,5 +160,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> 
     """Stop listening and wait until the port is free / koniec nasłuchu, port znów wolny."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
-        await entry.runtime_data.listener.async_stop()
+        coordinator = entry.runtime_data
+        if (task := coordinator.poller_task) is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        await coordinator.listener.async_stop()
     return unloaded

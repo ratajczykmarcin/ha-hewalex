@@ -366,3 +366,31 @@
   Wysyłanie w Node-RED użytkownik może włączyć z powrotem. **Następny: punkt 3** (tryb A w integracji:
   opcje tryb / IP i port konwertera / interwał / adres 5/4; poller zsynchronizowany z ekontrol; diagnostyka;
   potem długi pomiar na żywo przy wyłączonym wysyłaniu Node-RED).
+- **Punkt 3 (kod) zrobiony, niezacommitowany:** opcje integracji: `polling` (off / with_ekontrol, SelectSelector
+  z tłumaczeniem `selector.polling`), `converter_host` (wymagany przy odpytywaniu), `converter_port` (4196),
+  `poll_interval` (20 s, 10–3600), `poll_phys`/`poll_log` (5/4; fiz. 1 i 4 zabronione → błąd address_taken).
+  `__init__`: `make_sync()` (do podmiany w testach), `_start_polling()` (Poller + EkontrolSync jako background
+  task wpisu), zatrzymanie w `async_unload_entry` przed zamknięciem gniazda. `EkontrolSync`: po starcie nie
+  nadaje, dopóki nie zobaczy ekontrol (albo minie presence_timeout 10 s). Diagnostyka: sekcja `polling`
+  (statystyki, adres, stan ekontrol); IP konwertera redagowane. Testy: `tests/ha/test_polling.py` (tryb
+  domyślny nie wysyła ani jednej ramki; pełny scenariusz z symulatorem: 14 odpowiedzi, 0 kolizji, zatrzymanie
+  po zwolnieniu), walidacja opcji, nauka po starcie. 491 testów. `tools/listen.py --poll IP:port
+  --i-know-this-transmits` (+ `--interval --src --quiet --record`, stan magistrali co minutę). Próba z
+  symulatorem przy prawdziwym rytmie: 42/42 odpowiedzi, 0 powtórzeń ekontrol, cykl 1,3 s.
+- **Następny krok: długi pomiar na żywo z VM** (Node-RED: wysyłanie wyłączone): `tools/listen.py --poll
+  192.168.2.102:4196 --interval 20 --duration 900 --quiet --record captures/poll-….jsonl
+  --i-know-this-transmits`; cel: `repeated_requests` ≈ 0 (bez drugiego mastera 0/15 min; z Node-RED ~800/h).
+- **Pomiar na żywo nr 1 (16:17, ~3 min, przerwany):** 18 powtórzeń ekontrol, 5 timeoutów (szczegóły i wnioski
+  w protokol-geco.md: nadawanie tuż po odpowiedzi na rej. 76 wywołuje powtórzenia ekontrol po 0,30/0,41 s;
+  margines serii za mały). **Poprawki `EkontrolSync`:** okno od `last_poll + after_poll` (0,6 s) do
+  `last_poll + poll_period - guard` (0,4 s); `_Periodic` dla serii (blok 100, 56,6 s, 4,5 s) i zapisu ekontrol
+  (blok 50, 61,7 s, 0,3 s) omijanych z `event_guard` 1 s; `activity_hold` 1 s po każdym zapytaniu ekontrol
+  innym niż 76; nauka po starcie: najpierw obecność ekontrol (10 s), potem jedna seria i jeden zapis (≤ 70 s);
+  duplikaty serii liczone względem okresu (0,25 × okres), długość serii tylko w jej trakcie. Symulator:
+  wrażliwość ekontrol (`ekontrol_repeats`: nasze zapytanie < 0,35 s po odpowiedzi dla ekontrol), zapisy
+  ekontrol, dziennik kolizji „kto z kim”. Test HA tylko funkcjonalny (unikanie kolizji w tests/test_poller.py).
+  493 testy. Próba z symulatorem w prawdziwym rytmie: minuta nauki, potem 56/56, 0 kolizji.
+- **Następny krok:** pomiar na żywo nr 2 (Node-RED: wysyłanie wyłączone), 10–15 min; pierwsza minuta to nauka.
+- **Pomiar na żywo nr 2 (16:44–16:59, 15 min): sukces.** 610/610 odpowiedzi, 0 timeoutów, zero kolizji
+  (0 zniekształceń, 0 NAK, 0 CRC). 132 powtórzenia ekontrol = jego reakcja na drugiego mastera (ponawia najbliższe
+  zapytanie), nie kolizje. Szczegóły: protokol-geco.md. **Punkt 3 zakończony**, zacommitowany lokalnie (bez push).
