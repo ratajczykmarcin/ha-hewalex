@@ -424,4 +424,12 @@
   100, `no_answer` wraca do kroku konwertera). `__init__`: odpytywanie w obu trybach, ostrzeżenie w logu,
   gdy w trybie B słychać ekontrol. Opcje: `interval_too_long`. Diagnostyka: `mode`;
   `reads_between_series` = None, gdy serii nie słychać. README: opis diagnostyki i Multi-host zaktualizowany.
-  505 testów. **Następny:** commit lokalny (za zgodą), potem punkt 5 (reszta README, beta 1.0.0b2).
+  505 testów. **Zacommitowane lokalnie (468001e), bez push; main wyprzedza origin o 5 commitów.**
+  **Następny: punkt 5** (przegląd README całościowo, uwaga o Multi-host konwertera i zdublowanych
+  odpowiedziach, wydanie beta 1.0.0b2 przez tools/release.py; push i wydanie za zgodą użytkownika).
+- **Punkt 5 przygotowany (2026-12-13), niezacommitowany:** README przejrzane (status „beta 1.0”, schemat
+  w obie strony, Device Port w tabeli konwertera, wynik ~230 powtórzeń/h, uwaga o Multi-host i zdublowanych
+  odpowiedziach ~1 na 180 zapytań, nowe błędy config flow, narzędzia nadające tylko z
+  `--i-know-this-transmits`, simulator.py). `tools/release.py 1.0.0b2`: manifest 1.0.0b2, sekcja CHANGELOG
+  [1.0.0b2] - 2026-12-13. 505 testów. **Następny:** za zgodą użytkownika commit „Release v1.0.0b2”, tag
+  v1.0.0b2, push main + tag; wydanie na GitHubie (pre-release) tworzy użytkownik z tekstu `release.py --notes`.

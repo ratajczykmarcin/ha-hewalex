@@ -11,18 +11,20 @@ data from the RS485 bus through an RS485-to-Ethernet converter and shows it in H
 
 **[Polski opis niżej](#polski)**
 
-> **Status: testing (0.x).** All known values are available. Read-only: no settings can be changed yet.
+> **Status: beta of version 1.0.** All known values are available. Read-only: no settings can be changed
+> yet.
 
 ## How it works
 
 ```
 G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller, talks to Hewalex servers)
                         │
-                 RS485-to-Ethernet converter  ── UDP ──>  Home Assistant (this integration)
+                 RS485-to-Ethernet converter  <── UDP ──>  Home Assistant (this integration)
 ```
 
 - The **ekontrol** module is the bus master: about once a minute it reads all values from the controller.
-- The converter only taps the bus and forwards everything it hears to Home Assistant over UDP.
+- The converter taps the bus and forwards everything it hears to Home Assistant over UDP. Only in a
+  polling mode does the integration also send requests the other way.
 - By default the integration **only listens**. It never sends anything to the bus, so it cannot disturb
   ekontrol or the heat pump. Values update as soon as ekontrol reads them (most values about once a
   minute).
@@ -33,7 +35,7 @@ G-426 controller  <── RS485 ──>  ekontrol module  (polls the controller,
 
 - Home Assistant 2026.3 or newer, with the **Marketplace** (built in since Home Assistant 2026.11) or
   [HACS](https://hacs.xyz/) on older versions.
-- An RS485-to-Ethernet converter on the bus between the controller and ekontrol. Tested with
+- An RS485-to-Ethernet converter on the controller's RS485 bus, next to ekontrol. Tested with
   **Waveshare RS485 TO ETH (B)**.
 - A working **ekontrol** module. Without it nobody asks the controller for data, so there is nothing
   to listen to, unless you choose the mode without ekontrol (**not tested on a real device yet**).
@@ -53,6 +55,7 @@ are on the converter's web page; the framing rule and a few options only in the 
 | Baud Rate, Databits, Parity, Stopbits | 38400, 8, None, 1 (8N1) |
 | Flow control | None |
 | Protocol (web: Multi-Host Settings; Vircom: Transfer Protocol) | None: bytes are passed unchanged, no Modbus conversion |
+| Device Port | 4196; only for the polling modes: the integration sends its requests to this port |
 
 **Framing rule** (Vircom → Framing Rule): when the converter closes a UDP datagram.
 
@@ -77,7 +80,14 @@ mode the integration never transmits, so they do not affect it.
 Even with conflict detection, a second device that transmits collides with ekontrol, because ekontrol
 does not wait for a free bus. We measured about 800 repeated ekontrol requests per hour while Node-RED was
 polling the controller, and none without it. The integration's diagnostics show this as
-`repeated_requests`.
+`repeated_requests`. The integration's polling mode next to ekontrol sends only in ekontrol's quiet
+moments: no collisions, and about 230 repeated ekontrol requests per hour at a 20 s interval (see
+[Modes](#modes)).
+
+With Multi-host on, the controller answered about one in 180 of the integration's requests twice,
+probably because the converter sent the request again. This does no harm: the extra answer carries the
+same data. Whether Multi-host can be turned off when the integration is the only device that sends has
+not been tested yet.
 
 **Other settings of the tested installation:** IP mode Static (a fixed converter address, useful for
 the integration's IP filter), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, Keep Alive Time 60 s.
@@ -94,8 +104,8 @@ the integration's IP filter), Dest. Mode Dynamic (Vircom), No-Data-Restart Disab
 Each version is a GitHub release (`vX.Y.Z`, see the [changelog](CHANGELOG.md)). The Marketplace checks
 for new releases by itself: a new version shows up in **Settings → Updates** and can be installed from
 there (then restart Home Assistant). To check right away, open the integration in the Marketplace and
-refresh its information from the ⋮ menu. Until version 1.0 the integration is in testing and entities
-may still be renamed. Beta versions (`X.Y.ZbN`) are marked as pre-releases and only reach installations
+refresh its information from the ⋮ menu. Until the stable version 1.0.0 entities may still be renamed.
+Beta versions (`X.Y.ZbN`) are marked as pre-releases and only reach installations
 where the repository's pre-release switch is turned on.
 
 ## Configuration
@@ -116,6 +126,9 @@ where the repository's pre-release switch is turned on.
    - *Data came from a different address*: check the converter IP you entered.
    - *No Hewalex frames*: check the converter's serial settings and Protocol None.
    - *No answer with the serial number*: check that ekontrol is connected and working.
+   - *ekontrol is on the bus* (mode without ekontrol): nothing was sent; choose another mode.
+   - *The controller did not answer* (mode without ekontrol): check the converter's IP address and
+     port, its destination IP and port, and its serial settings.
 
 The UDP port must not be used by anything else on the Home Assistant host (for example a Node-RED
 flow that already listens on the same port).
@@ -191,8 +204,12 @@ all decoded values (the serial number is removed). Counters worth checking:
 - Python 3.14, `pip install -r requirements_dev.txt`, then `pytest` and `ruff check .`.
 - The tests run Home Assistant's test harness and work on Windows too (see `tests/conftest.py`).
 - `tools/` has helpers that only listen: `capture.py` (record traffic), `analyze.py` (summarize a
-  recording), `listen.py` (live view of value changes), `replay.py` (replay a recording to a local
-  port; it refuses non-local targets so it never feeds a converter).
+  recording), `replay.py` (replay a recording to a local port; it refuses non-local targets so it never
+  feeds a converter) and `listen.py` (live view of value changes and bus health).
+- Helpers that transmit, only with `--i-know-this-transmits`: `listen.py --poll IP:port` (polls like the
+  mode next to ekontrol) and `probe.py` (a single read request, to check a converter).
+- `simulator.py` plays a converter with the controller (answers from a recording), optionally with
+  ekontrol's traffic, so polling can be tried without the bus.
 - Releases: add changes under `[Unreleased]` in `CHANGELOG.md`, run `tools/release.py X.Y.Z` (bumps
   `manifest.json` and the changelog), commit, tag `vX.Y.Z`, push, then create the GitHub release from
   the tag with the text from `tools/release.py --notes X.Y.Z`.
@@ -216,11 +233,11 @@ all decoded values (the serial number is removed). Counters worth checking:
 Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje dane pompy z magistrali
 RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant.
 
-> **Wersja testowa (0.x).** Dostępne są wszystkie znane wartości. Tylko odczyt: nie zmienia jeszcze ustawień.
+> **Wersja beta 1.0.** Dostępne są wszystkie znane wartości. Tylko odczyt: nie zmienia jeszcze ustawień.
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
-magistrali. Domyślnie integracja **tylko słucha** i nic nie wysyła, więc nie zakłóca pracy ekontrol ani
+magistrali; tylko w trybie z odpytywaniem integracja wysyła też zapytania w drugą stronę. Domyślnie integracja **tylko słucha** i nic nie wysyła, więc nie zakłóca pracy ekontrol ani
 pompy. Opcjonalnie może też sama pytać sterownik o dane: przy ekontrol albo bez ekontrol (**jeszcze nie
 testowane na prawdziwym urządzeniu**), zob. [Tryby pracy](#tryby-pracy). Bez działającego ekontrol i bez
 trybu „bez ekontrol” nie ma czego słuchać.
@@ -245,6 +262,7 @@ stronie WWW konwertera; reguła ramkowania i kilka opcji tylko w programie Virco
 | Baud Rate, Databits, Parity, Stopbits | 38400, 8, None, 1 (8N1) |
 | Flow control | None |
 | Protocol (WWW: Multi-Host Settings; Vircom: Transfer Protocol) | None: bajty bez zmian, bez konwersji Modbus |
+| Device Port | 4196; tylko dla trybów z odpytywaniem: na ten port integracja wysyła zapytania |
 
 **Reguła ramkowania** (Vircom → Framing Rule), czyli kiedy konwerter zamyka datagram UDP:
 
@@ -268,7 +286,13 @@ jednym z trybów z odpytywaniem albo np. przepływ Node-RED odpytujący sterowni
 
 Nawet z wykrywaniem konfliktów drugie urządzenie, które nadaje, koliduje z ekontrol, bo ekontrol nie czeka
 na wolną magistralę. Zmierzyliśmy ok. 800 powtórzonych zapytań ekontrol na godzinę, gdy Node-RED odpytywał
-sterownik, i zero bez niego. W diagnostyce integracji widać to jako `repeated_requests`.
+sterownik, i zero bez niego. W diagnostyce integracji widać to jako `repeated_requests`. Integracja w trybie
+odpytywania przy ekontrol nadaje tylko w chwilach ciszy ekontrol: bez kolizji, a ekontrol powtarza ok. 230
+zapytań na godzinę przy interwale 20 s (zob. [Tryby pracy](#tryby-pracy)).
+
+Przy włączonym Multi-host sterownik odpowiedział dwa razy na mniej więcej jedno na 180 zapytań integracji,
+prawdopodobnie dlatego, że konwerter wysłał zapytanie ponownie. Nie szkodzi to: dodatkowa odpowiedź niesie
+te same dane. Czy Multi-host można wyłączyć, gdy nadaje tylko integracja, nie było jeszcze sprawdzane.
 
 **Pozostałe ustawienia sprawdzonej instalacji:** IP mode Static (stały adres konwertera, przydatny do
 filtra IP w integracji), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, Keep Alive Time 60 s.
@@ -282,10 +306,10 @@ filtra IP w integracji), Dest. Mode Dynamic (Vircom), No-Data-Restart Disable, K
 
 **Wersje i aktualizacje:** każda wersja to wydanie na GitHubie (`vX.Y.Z`, zmiany w
 [CHANGELOG.md](CHANGELOG.md)). Wersje beta (`X.Y.ZbN`) są oznaczone jako pre-release i trafiają tylko tam,
-gdzie przy repozytorium Hewalex włączono przełącznik pre-release. Marketplace sam sprawdza nowe wydania: nowa wersja pojawi się w
-**Ustawienia → Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Żeby
-sprawdzić od razu, otwórz integrację w Marketplace i odśwież informacje z menu ⋮. Do wersji 1.0 integracja
-jest w fazie testów i nazwy encji mogą się zmienić.
+gdzie przy repozytorium Hewalex włączono przełącznik pre-release. Marketplace sam sprawdza nowe wydania:
+nowa wersja pojawi się w **Ustawienia → Aktualizacje** i można ją stamtąd zainstalować (potem restart Home Assistanta). Żeby
+sprawdzić od razu, otwórz integrację w Marketplace i odśwież informacje z menu ⋮. Do stabilnej wersji 1.0.0
+nazwy encji mogą się jeszcze zmienić.
 
 ### Konfiguracja
 
@@ -299,7 +323,8 @@ jest w fazie testów i nazwy encji mogą się zmienić.
    W trybie bez ekontrol najpierw przez 10 s sprawdza, czy ekontrol jednak jest (jeśli tak, nic nie wysyła
    i prosi o wybór innego trybu), a potem sama pyta sterownik o numer seryjny.
    Jeśli nic użytecznego nie przyjdzie, formularz pokaże, co było widać (brak danych, inny nadawca,
-   brak ramek Hewalex, brak odpowiedzi z numerem seryjnym).
+   brak ramek Hewalex, brak odpowiedzi z numerem seryjnym, a w trybie bez ekontrol: ekontrol na
+   magistrali albo brak odpowiedzi sterownika).
 
 Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta (np. przepływ Node-RED, który
 już słucha na tym samym porcie). W opcjach ustawisz, po ilu minutach bez danych encje stają się

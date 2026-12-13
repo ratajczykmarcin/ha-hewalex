@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b2] - 2026-12-13
+
 ### Added
 
 - Mode setting, during setup and in the options. The default is still listen only.
@@ -92,7 +94,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b2...HEAD
+[1.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...v1.0.0b2
 [1.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0b1
 [0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
