@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b5] - 2026-12-14
+
 ### Added
 
 - Attribute `raw_value`: the value read directly from the register, before scaling.
@@ -136,7 +138,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b5...HEAD
+[1.0.0b5]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...v1.0.0b5
 [1.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b3...v1.0.0b4
 [1.0.0b3]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b2...v1.0.0b3
 [1.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...v1.0.0b2
