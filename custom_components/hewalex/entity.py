@@ -74,11 +74,11 @@ class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
         await super().async_added_to_hass()
         self._written_available = self.available
 
-    def register_attributes(self, address: int, value: Any) -> dict[str, Any]:
-        """Node-RED-style attributes of a register / atrybuty rejestru jak w Node-RED."""
-        return register_attributes(self.store.registers[address], value)
+    def register_attributes(self, address: int) -> dict[str, Any]:
+        """Attributes of a register / atrybuty rejestru."""
+        return register_attributes(self.store.registers[address], self.store.raw(address))
 
     def registers_attributes(self, addresses: Sequence[int]) -> dict[str, Any]:
-        """The same for several registers, with raw values / to samo dla kilku rejestrów."""
+        """The same for several registers / to samo dla kilku rejestrów."""
         registers = [self.store.registers[address] for address in addresses]
         return registers_attributes(registers, [self.store.raw(a) for a in addresses])

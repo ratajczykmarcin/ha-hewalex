@@ -364,6 +364,9 @@ def test_forms_have_boxes_and_no_required_marks(schema) -> None:
         if field.get("type") == "integer" or "number" in field.get("selector", {}):
             assert field["selector"]["number"]["mode"] == "box", field["name"]
     names = {field["name"] for field in fields}
+    if "poll_interval" in names:  # at least 20 s / co najmniej 20 s
+        interval = next(f for f in fields if f["name"] == "poll_interval")
+        assert interval["selector"]["number"]["min"] == 20
     if "poll_phys" in names:
         assert next(f for f in fields if f["name"] == "poll_phys")["selector"]["number"] == {
             "min": 1.0, "max": 254.0, "step": 1.0, "mode": "box",

@@ -121,7 +121,7 @@ class HewalexFlagSensor(HewalexEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.register_attributes(self.address, self.store.raw(self.address))
+        return self.register_attributes(self.address)
 
 
 class HewalexBitSensor(HewalexEntity, BinarySensorEntity):
@@ -146,10 +146,8 @@ class HewalexBitSensor(HewalexEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        # The whole register, as the old bit sensors had it, and which bit this is
-        # Cały rejestr, jak w dawnych czujnikach bitów, i który to bit
-        raw = self.store.raw(self.address)
-        return {**self.register_attributes(self.address, raw), "bit": self.bit}
+        # The whole register and which bit this is / cały rejestr i który to bit
+        return {**self.register_attributes(self.address), "bit": self.bit}
 
 
 ALARM_GROUPS = {address: group for address, group in BITS.items() if group.alarm}
@@ -269,7 +267,7 @@ class HewalexThermostatSensor(HewalexEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.register_attributes(self.address, self.store.value(self.address))
+        return self.register_attributes(self.address)
 
 
 class HewalexContactSensor(HewalexEntity, BinarySensorEntity):
@@ -289,4 +287,4 @@ class HewalexContactSensor(HewalexEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.register_attributes(self.address, self.store.value(self.address))
+        return self.register_attributes(self.address)

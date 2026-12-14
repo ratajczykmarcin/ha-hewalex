@@ -87,10 +87,10 @@ next to ekontrol.
 
 1. Click the button above, or go to **Settings → Devices & services → Add integration** and choose
    **Hewalex (custom integration)**.
-2. Enter the **UDP port** (4196 by default), optionally the **converter IP address**, and choose the
-   **mode** (see [Modes](#modes); listen only by default).
-3. In the polling modes, enter the converter's **IP address and port** (its Device Port, 4196 by
-   default): the integration sends its requests there.
+2. Enter the **UDP port for incoming data** (4196 by default), optionally the **Sender IP address**,
+   and choose the **Mode** (see [Modes](#modes); listen only by default).
+3. In the polling modes, enter the **Converter IP address for requests** and the **Converter port for
+   requests**: the integration sends its requests there.
 4. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
    then creates the device. In the mode without ekontrol it first listens for 10 s whether ekontrol is
    there after all (if so, it sends nothing and asks you to choose another mode), then asks the
@@ -98,11 +98,21 @@ next to ekontrol.
    data, a different sender, no Hewalex frames, no answer with the serial number, and in the mode
    without ekontrol: ekontrol on the bus or no answer from the controller).
 
-The UDP port must not be used by anything else on the Home Assistant host. In the options you can
-change the UDP port and the converter IP address from the setup, and set the number of minutes without
-data after which the entities become unavailable (5 by default), input T15 as a contact (on by default),
-the mode and the polling settings: converter IP address and port, interval (20 s) and the integration's
-own address for the communication protocol (physical 5, logical 4).
+The UDP port must not be used by anything else on the Home Assistant host.
+
+**Configuration fields** (the same in the integration options, the gear icon):
+
+| Field | What to enter |
+|---|---|
+| UDP port for incoming data | the port the converter sends data to (in the converter: Destination Port), 4196 by default |
+| Sender IP address | usually the converter's IP address; if another device forwards the data, its address; empty = data from any sender |
+| Unavailable after (minutes without data) | 5 by default |
+| Input T15 is a contact | on by default (flow switch S15) |
+| Mode | see [Modes](#modes) |
+| Converter IP address for requests | polling modes only: the converter's address (in the converter: Device IP) |
+| Converter port for requests | polling modes only: in the converter Device Port, 4196 by default |
+| Polling interval (seconds) | the longest time between two full reads, at least 20, 20 by default |
+| Physical and logical address of the integration | the integration's own address for the communication protocol, 5 and 4 by default |
 
 ### Modes
 
@@ -134,7 +144,8 @@ be enabled in Home Assistant (entity settings → Enabled).
 - **Hourly programs** are *on* when the program is active now (by the controller's clock); their
   attributes list the active hours for Monday–Friday, Saturday and Sunday.
 - **Alarm** is on when any alarm bit is set; its `active` attribute lists them.
-- **Attributes**: `value` (the number behind the state), `adr` (register address), `name` (register
+- **Attributes**: `value` (the number behind the state), `raw_value` (the value read directly from
+  the register), `adr` (register address), `name` (register
   name), `action` (`r` read, `r/w` read and write), `b` (bytes), `multiplier`, `unit`; for settings also
   `min`, `max` and `step`, for named states `form_array` (the state names), for bits `array_bits_text`
   (the bit descriptions).
@@ -238,9 +249,9 @@ Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez ko
 
 1. Kliknij przycisk **Add integration** w sekcji Configuration albo wybierz **Ustawienia → Urządzenia
    oraz usługi → Dodaj integrację → Hewalex (custom integration)**.
-2. Podaj **port UDP** (domyślnie 4196), opcjonalnie **adres IP konwertera** i wybierz **tryb pracy**
-   (zob. [Tryby pracy](#tryby-pracy); domyślnie tylko nasłuch).
-3. W trybach z odpytywaniem podaj **adres IP i port konwertera** (jego Device Port, domyślnie 4196):
+2. Podaj **Port UDP do odbioru danych** (domyślnie 4196), opcjonalnie **Adres IP nadawcy danych**
+   i wybierz **Tryb pracy** (zob. [Tryby pracy](#tryby-pracy); domyślnie tylko nasłuch).
+3. W trybach z odpytywaniem podaj **Adres IP konwertera do zapytań** i **Port konwertera do zapytań**:
    tam integracja wysyła zapytania.
 4. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
    W trybie bez ekontrol najpierw przez 10 s sprawdza, czy ekontrol jednak jest (jeśli tak, nic nie wysyła
@@ -249,11 +260,21 @@ Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez ko
    brak ramek Hewalex, brak odpowiedzi z numerem seryjnym, a w trybie bez ekontrol: ekontrol na
    magistrali albo brak odpowiedzi sterownika).
 
-Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta. W opcjach zmienisz port UDP
-i adres IP konwertera z konfiguracji, ustawisz, po ilu minutach bez danych encje stają się niedostępne
-(domyślnie 5), wejście T15 jako styk (domyślnie włączone), tryb pracy i ustawienia odpytywania: adres IP
-i port konwertera, interwał (20 s) i własny adres integracji dla protokołu komunikacyjnego (fizyczny 5,
-logiczny 4).
+Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta.
+
+**Pola konfiguracji** (te same w opcjach integracji, koło zębate):
+
+| Pole | Co wpisać |
+|---|---|
+| Port UDP do odbioru danych | port, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196 |
+| Adres IP nadawcy danych | zwykle adres IP konwertera; jeśli dane przekazuje inne urządzenie, jego adres; puste = dane od każdego nadawcy |
+| Niedostępne po (minuty bez danych) | domyślnie 5 |
+| Wejście T15 to styk | domyślnie włączone (czujnik przepływu S15) |
+| Tryb pracy | zob. [Tryby pracy](#tryby-pracy) |
+| Adres IP konwertera do zapytań | tylko tryby z odpytywaniem: adres konwertera (w konwerterze: Device IP) |
+| Port konwertera do zapytań | tylko tryby z odpytywaniem: w konwerterze Device Port, domyślnie 4196 |
+| Interwał odpytywania (sekundy) | najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20, domyślnie 20 |
+| Adres fizyczny i logiczny integracji | własny adres integracji dla protokołu komunikacyjnego, domyślnie 5 i 4 |
 
 ### Tryby pracy
 
@@ -285,7 +306,8 @@ włączyć w Home Assistant (ustawienia encji → Włączona).
 - **Programy godzinowe** są *włączone*, gdy program jest aktywny teraz (według zegara sterownika); atrybuty
   podają aktywne godziny dla Pn–Pt, soboty i niedzieli.
 - **Alarm** jest włączony, gdy ustawiony jest jakikolwiek bit alarmu; atrybut `active` je wymienia.
-- **Atrybuty**: `value` (liczba stojąca za stanem), `adr` (adres rejestru), `name` (nazwa rejestru),
+- **Atrybuty**: `value` (liczba stojąca za stanem), `raw_value` (wartość odczytana bezpośrednio
+  z rejestru), `adr` (adres rejestru), `name` (nazwa rejestru),
   `action` (`r` odczyt, `r/w` odczyt i zapis), `b` (liczba bajtów), `multiplier` (mnożnik), `unit`
   (jednostka); przy nastawach także `min`, `max` i `step`, przy stanach `form_array` (nazwy stanów),
   przy bitach `array_bits_text` (opisy bitów).

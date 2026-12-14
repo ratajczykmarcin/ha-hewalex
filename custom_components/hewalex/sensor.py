@@ -107,7 +107,7 @@ class HewalexRegisterSensor(HewalexEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.register_attributes(self.address, self.store.value(self.address))
+        return self.register_attributes(self.address)
 
     @property
     def native_value(self) -> int | float | None:
@@ -143,7 +143,7 @@ class HewalexEnumSensor(HewalexEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         # "value" is the number behind the state, as the old "... - wartość" sensors showed it
         # „value” to liczba stojąca za stanem, jak w dawnych sensorach „... - wartość”
-        return self.register_attributes(self.address, self.store.raw(self.address))
+        return self.register_attributes(self.address)
 
 
 class HewalexVersionSensor(HewalexEntity, SensorEntity):
@@ -162,7 +162,7 @@ class HewalexVersionSensor(HewalexEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.register_attributes(self.address, self.store.raw(self.address))
+        return self.register_attributes(self.address)
 
 
 class HewalexOperatingStateSensor(HewalexEntity, SensorEntity):
@@ -193,7 +193,7 @@ class HewalexOperatingStateSensor(HewalexEntity, SensorEntity):
         raw = self.store.raw(OPERATING_STATE_REGISTER)
         bits = BITS[OPERATING_STATE_REGISTER].bits
         flags = [bit.en for number, bit in enumerate(bits) if (raw or 0) >> number & 1]
-        return {"flags": flags, **self.register_attributes(OPERATING_STATE_REGISTER, raw)}
+        return {"flags": flags, **self.register_attributes(OPERATING_STATE_REGISTER)}
 
 
 class HewalexClockSensor(HewalexEntity, SensorEntity):

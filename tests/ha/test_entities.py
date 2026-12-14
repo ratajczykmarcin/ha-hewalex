@@ -132,8 +132,8 @@ async def test_values_from_capture(
 
     # Attributes like the old Node-RED objects / atrybuty jak dawne obiekty z Node-RED
     t13 = _state(hass, "sensor", "p154").attributes
-    assert {k: t13[k] for k in ("value", "adr", "action", "b", "multiplier", "unit")} == {
-        "value": 21.2, "adr": 154, "action": "r", "b": 2, "multiplier": 10, "unit": "°C",
+    assert {k: t13[k] for k in ("value", "raw_value", "adr", "action", "b", "multiplier")} == {
+        "value": 21.2, "raw_value": 212, "adr": 154, "action": "r", "b": 2, "multiplier": 10,
     }  # fmt: skip
     assert valve.attributes["form_array"] == ["brak", "CO", "inst. CO"]
     assert (valve.attributes["action"], valve.attributes["max"]) == ("r/w", 2)

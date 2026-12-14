@@ -59,6 +59,7 @@ from .const import (
     DOMAIN,
     EKONTROL_CHECK_SECONDS,
     MANUFACTURER,
+    MIN_POLL_INTERVAL,
     MODEL,
     POLLING_MODES,
     POLLING_OFF,
@@ -124,7 +125,9 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
         vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
         vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
-        vol.Optional(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): _number(10, 3600),
+        vol.Optional(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): _number(
+            MIN_POLL_INTERVAL, 3600
+        ),
         vol.Optional(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): _number(1, 254),
         vol.Optional(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): _number(1, 65535),
     }

@@ -6,6 +6,19 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- Attribute `raw_value`: the value read directly from the register, before scaling.
+
+### Changed
+
+- The polling interval is at least 20 s; its description says shortly that it is the longest time
+  between two full reads.
+
+- Clearer names of the port and address fields in the setup and the options: "UDP port for incoming
+  data", "Sender IP address", "Converter IP address for requests" and "Converter port for requests",
+  each saying which converter setting it matches. The README lists every field.
+
 ## [1.0.0b4] - 2026-12-14
 
 ### Added

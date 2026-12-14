@@ -1,19 +1,20 @@
-"""Entity attributes named like the old Node-RED parameter objects.
+"""Entity attributes describing the register behind the entity.
 
-Atrybuty encji nazwane jak dawne obiekty parametrów z Node-RED.
+Atrybuty encji opisujące rejestr stojący za encją.
 
-The old MQTT entities showed the whole Node-RED parameter object as attributes. These keep the
-same keys for the fields with content (decision of the user, 2026-12-14): value, adr, name,
-action, b, multiplier, unit; min, max and step for settings; form_array for registers with
-named values; array_bits_text for bit fields. Left out are the portal form internals (form,
-color, name_chart, adradd, typeOfAdr, multi, format, fixed, valueBy, dt). The data comes from
-the integration's corrected register list, not from the Node-RED list.
-Dawne encje MQTT pokazywały jako atrybuty cały obiekt parametru z Node-RED. Tutaj zostają te
-same klucze dla pól z treścią (decyzja użytkownika, 2026-12-14): value, adr, name, action, b,
-multiplier, unit; min, max i step dla nastaw; form_array dla rejestrów z nazwanymi wartościami;
-array_bits_text dla pól bitowych. Pominięte są wewnętrzne pola formularzy portalu (form,
-color, name_chart, adradd, typeOfAdr, multi, format, fixed, valueBy, dt). Dane pochodzą
-z poprawionej listy rejestrów integracji, a nie z listy Node-RED.
+The keys follow the parameter objects of the old setup, only the fields with content (user's
+decision 2026-12-14): value (after scaling, as the state), raw_value (as read from the
+register, added by the user), adr, name, action, b, multiplier, unit; min, max and step for
+settings; form_array for registers with named values; array_bits_text for bit fields. Left out
+are the portal form internals (form, color, name_chart, adradd, typeOfAdr, multi, format,
+fixed, valueBy, dt). The data comes from the integration's corrected register list.
+Klucze jak w obiektach parametrów dawnej konfiguracji, tylko pola z treścią (decyzja
+użytkownika 2026-12-14): value (po przeliczeniu, jak stan), raw_value (tak, jak odczytana
+z rejestru, dodana przez użytkownika), adr, name, action, b, multiplier, unit; min, max i step
+dla nastaw; form_array dla rejestrów z nazwanymi wartościami; array_bits_text dla pól
+bitowych. Pominięte są wewnętrzne pola formularzy portalu (form, color, name_chart, adradd,
+typeOfAdr, multi, format, fixed, valueBy, dt). Dane pochodzą z poprawionej listy rejestrów
+integracji.
 """
 
 from __future__ import annotations
@@ -48,10 +49,15 @@ def _options(options: dict[int, str]) -> list[str] | dict[str, str]:
     return {str(raw): text for raw, text in options.items()}
 
 
-def register_attributes(register: Register, value: Any) -> dict[str, Any]:
-    """Attributes of one register / atrybuty jednego rejestru."""
+def register_attributes(register: Register, raw: int | None) -> dict[str, Any]:
+    """Attributes of one register from its raw value / atrybuty rejestru z surowej wartości.
+
+    ``value`` is after scaling (as the state), ``raw_value`` as read from the register.
+    ``value`` jest po przeliczeniu (jak stan), ``raw_value`` tak, jak odczytana z rejestru.
+    """
     attributes: dict[str, Any] = {
-        "value": value,
+        "value": None if raw is None else register.value_from_raw(raw),
+        "raw_value": raw,
         "adr": register.address,
         "name": register.name,
         "action": "r/w" if register.writable else "r",
@@ -72,15 +78,21 @@ def register_attributes(register: Register, value: Any) -> dict[str, Any]:
     return attributes
 
 
-def registers_attributes(registers: Sequence[Register], values: Sequence[Any]) -> dict[str, Any]:
+def registers_attributes(
+    registers: Sequence[Register], raws: Sequence[int | None]
+) -> dict[str, Any]:
     """Attributes of an entity built from several registers (lists in register order).
 
     Atrybuty encji z kilku rejestrów (listy w kolejności rejestrów).
     """
     if len(registers) == 1:
-        return register_attributes(registers[0], values[0])
+        return register_attributes(registers[0], raws[0])
     attributes: dict[str, Any] = {
-        "value": list(values),
+        "value": [
+            None if raw is None else register.value_from_raw(raw)
+            for register, raw in zip(registers, raws, strict=True)
+        ],
+        "raw_value": list(raws),
         "adr": [register.address for register in registers],
         "name": [register.name for register in registers],
     }

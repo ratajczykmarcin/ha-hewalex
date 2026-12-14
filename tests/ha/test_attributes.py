@@ -16,8 +16,9 @@ from custom_components.hewalex.sensor import HewalexRegisterSensor
 def test_setting_has_its_range() -> None:
     # Like the old Node-RED object of p1072, from the corrected list and the portal's range
     # Jak dawny obiekt p1072 z Node-RED, z poprawionej listy i zakresu z portalu
-    assert register_attributes(REGISTERS[1072], 45.0) == {
+    assert register_attributes(REGISTERS[1072], 450) == {
         "value": 45.0,
+        "raw_value": 450,  # as read from the register / jak odczytana z rejestru
         "adr": 1072,
         "name": "Temperatura zadana dla CWU tryb ekonomiczny",
         "action": "r/w",
@@ -31,7 +32,8 @@ def test_setting_has_its_range() -> None:
 
 
 def test_read_only_register_has_no_range() -> None:
-    attributes = register_attributes(REGISTERS[300], 7.5)  # air inlet Ta / wlot powietrza
+    attributes = register_attributes(REGISTERS[300], 75)  # air inlet Ta / wlot powietrza
+    assert (attributes["value"], attributes["raw_value"]) == (7.5, 75)
     assert attributes["action"] == "r"
     assert not {"min", "max", "step"} & attributes.keys()
 
@@ -57,9 +59,14 @@ def test_several_registers() -> None:
     clock = [REGISTERS[a] for a in (120, 121, 122, 124, 125)]
     attributes = registers_attributes(clock, [26, 12, 9, 21, 47])
     assert attributes["adr"] == [120, 121, 122, 124, 125]
-    assert attributes["value"] == [26, 12, 9, 21, 47]
+    assert attributes["value"] == attributes["raw_value"] == [26, 12, 9, 21, 47]
     assert attributes["b"] == 1  # the same for all: once / wspólne: raz
     assert len(attributes["name"]) == 5
+
+
+def test_unknown_register() -> None:
+    attributes = register_attributes(REGISTERS[1072], None)
+    assert (attributes["value"], attributes["raw_value"]) == (None, None)
 
 
 def test_limits_only_for_settings() -> None:

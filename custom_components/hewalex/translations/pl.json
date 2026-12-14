@@ -5,13 +5,13 @@
         "title": "Pompa ciepła Hewalex",
         "description": "Domyślnie integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika.",
         "data": {
-          "port": "Port UDP",
-          "source_host": "Adres IP konwertera (opcjonalnie)",
+          "port": "Port UDP do odbioru danych",
+          "source_host": "Adres IP nadawcy danych (opcjonalnie)",
           "polling": "Tryb pracy"
         },
         "data_description": {
-          "port": "Port, na który przychodzi ruch z magistrali, domyślnie 4196.",
-          "source_host": "Przyjmuj dane tylko z tego adresu. Zostaw puste, aby przyjmować od każdego nadawcy.",
+          "port": "Port w Home Assistant, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196.",
+          "source_host": "Integracja przyjmie dane tylko z tego adresu, a inne odrzuci. Zwykle to adres IP konwertera; jeśli dane przekazuje inne urządzenie, podaj jego adres. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
           "polling": "Tylko nasłuch: ekontrol odpytuje sterownik, a integracja słucha. Odpytywanie przy ekontrol: integracja dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol: do sterownika jest podłączony tylko konwerter, a integracja sama pyta o wszystkie dane (jeszcze nie testowane na prawdziwym urządzeniu)."
         }
       },
@@ -19,12 +19,12 @@
         "title": "Konwerter",
         "description": "W trybach z odpytywaniem integracja wysyła zapytania do konwertera, a on przekazuje je na magistralę RS485. Odpowiedzi wracają jak pozostałe dane, na port UDP z pierwszego kroku.",
         "data": {
-          "converter_host": "Adres IP konwertera",
-          "converter_port": "Port konwertera (Device Port)"
+          "converter_host": "Adres IP konwertera do zapytań",
+          "converter_port": "Port konwertera do zapytań"
         },
         "data_description": {
-          "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania.",
-          "converter_port": "Port, na którym konwerter odbiera dane, domyślnie 4196."
+          "converter_host": "Tylko w trybach z odpytywaniem: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
+          "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196."
         }
       }
     },
@@ -36,7 +36,7 @@
       "invalid_host": "Podaj poprawny adres IP.",
       "cannot_bind": "Nie można nasłuchiwać na tym porcie. Może go używać inny program albo integracja.",
       "no_data": "Na ten port nic nie przyszło. Sprawdź docelowy adres IP i port w konwerterze oraz zaporę.",
-      "wrong_source": "Dane przyszły, ale z innego adresu niż podany adres IP konwertera.",
+      "wrong_source": "Dane przyszły, ale z innego adresu niż podany adres IP nadawcy danych.",
       "no_frames": "Dane przyszły, ale nie ma w nich ramek Hewalex. Sprawdź ustawienia portu szeregowego konwertera (38400 8N1) i czy protokół to None.",
       "no_controller_data": "Ramki Hewalex przyszły, ale bez odpowiedzi z numerem seryjnym sterownika. Sprawdź, czy ekontrol jest podłączony i działa.",
       "ekontrol_present": "Na magistrali jest ekontrol, więc nic nie zostało wysłane: dwa urządzenia pytające naraz kolidują. Wybierz tylko nasłuch albo odpytywanie przy ekontrol.",
@@ -51,26 +51,26 @@
       "init": {
         "title": "Opcje Hewalex",
         "data": {
-          "port": "Port UDP",
-          "source_host": "Przyjmuj dane tylko z tego adresu IP (opcjonalnie)",
+          "port": "Port UDP do odbioru danych",
+          "source_host": "Adres IP nadawcy danych (opcjonalnie)",
           "timeout": "Niedostępne po (minuty bez danych)",
           "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)",
           "polling": "Tryb pracy",
-          "converter_host": "Adres IP konwertera",
-          "converter_port": "Port konwertera (Device Port)",
+          "converter_host": "Adres IP konwertera do zapytań",
+          "converter_port": "Port konwertera do zapytań",
           "poll_interval": "Interwał odpytywania (sekundy)",
           "poll_phys": "Adres fizyczny integracji",
           "poll_log": "Adres logiczny integracji"
         },
         "data_description": {
-          "port": "Port, na który przychodzi ruch z magistrali (Destination Port w konwerterze), domyślnie 4196. Po zmianie integracja uruchomi się ponownie na nowym porcie.",
-          "source_host": "Zwykle adres IP konwertera. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
+          "port": "Port w Home Assistant, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196. Po zmianie integracja uruchomi się ponownie na nowym porcie.",
+          "source_host": "Integracja przyjmie dane tylko z tego adresu, a inne odrzuci. Zwykle to adres IP konwertera; jeśli dane przekazuje inne urządzenie, podaj jego adres. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
           "t15_contact": "Domyślnie włączone: do wejścia T15 jest podłączony styk, np. czujnik przepływu S15, i pokazywany jest czujnik styku. Wyłącz, jeśli do T15 jest podłączony czujnik temperatury, a pojawi się temperatura T15.",
           "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
-          "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania. Potrzebny w trybach z odpytywaniem.",
-          "converter_port": "Port, na którym konwerter odbiera dane, domyślnie 4196.",
-          "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami. Przy ekontrol, który sam czyta wszystko mniej więcej raz na minutę, integracja czyta tylko pomiędzy jego odczytami (ok. minuty i więcej: bez dodatkowych odczytów). Bez ekontrol musi być krótszy niż czas, po którym encje stają się niedostępne.",
+          "converter_host": "Tylko w trybach z odpytywaniem: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
+          "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
+          "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20 s.",
           "poll_phys": "Nasz adres na magistrali, domyślnie 5. Musi być inny niż ekontrol (1) i sterownik (4).",
           "poll_log": "Nasz adres logiczny, domyślnie 4."
         }

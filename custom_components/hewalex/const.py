@@ -34,6 +34,7 @@ DEFAULT_TIMEOUT: Final = 5  # minutes / minuty
 DEFAULT_T15_CONTACT: Final = True
 DEFAULT_CONVERTER_PORT: Final = 4196  # converter's Device Port / port konwertera
 DEFAULT_POLL_INTERVAL: Final = 20  # like the old Node-RED flow / jak dawny Node-RED
+MIN_POLL_INTERVAL: Final = 20  # user's decision 2026-12-14 / decyzja użytkownika 2026-12-14
 # Our master address: one past Node-RED's 3/3 (physical 4 is the controller)
 # Nasz adres mastera: numer dalej niż Node-RED 3/3 (fizyczny 4 to sterownik)
 DEFAULT_POLL_PHYS: Final = 5

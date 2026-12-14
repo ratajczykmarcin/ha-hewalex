@@ -508,3 +508,18 @@
 - **2026-12-14 (cd. 4):** encja styku T15 (`p158_contact`) nazywa się „Czujnik przepływu S15” / „Flow switch
   S15” (decyzja użytkownika). Z README i z niewydanej części CHANGELOG usunięte odwołania do Node-RED
   (zasada w claude-memory/README.md); na prośbę użytkownika usunięte też z wydanych sekcji (1.0.0b1, 1.0.0b3). 519 testów.
+- **Wydane 1.0.0b4 (2026-12-14):** commity 6b19cf8 (atrybuty, port w opcjach, T15, −50/130 °C, README)
+  i 510cdae „Release v1.0.0b4”, tag v1.0.0b4, push. Wydanie na GitHubie (pre-release) tworzy użytkownik.
+  Na RPi i głównym HA opcję T15 trzeba raz włączyć ręcznie (stare wpisy mają zapisane False).
+- **2026-12-14 (cd. 5), nazwy pól:** po b4 użytkownik widział w opcjach surowe „port”/„source_host” (stare
+  tłumaczenia w pamięci przeglądarki; w tagu b4 są) i nie wiedział, co wpisać w filtr IP. Nowe nazwy, te
+  same w kreatorze i opcjach: „Port UDP do odbioru danych” (Destination Port), „Adres IP nadawcy danych”
+  (zwykle konwerter; gdy dane przekazuje inne urządzenie, jego adres; puste = każdy), „Adres IP konwertera
+  do zapytań” (Device IP), „Port konwertera do zapytań” (Device Port). README: kroki z nazwami pól + tabela
+  „Pole → co wpisać” (PL i EN). Na RPi nadawcą danych jest główny HA (przekazywanie), nie konwerter.
+  Niezacommitowane.
+- **2026-12-14 (cd. 6):** interwał odpytywania co najmniej 20 s (`MIN_POLL_INTERVAL`, tylko w formularzu;
+  stare wpisy < 20 s zostają do zapisania opcji), krótki opis „Najdłuższy czas między dwoma pełnymi
+  odczytami, co najmniej 20 s”. Nowy atrybut `raw_value` (wartość wprost z rejestru); atrybuty liczone
+  z surowej wartości (`register_attributes(register, raw)`, encje podają tylko adres). README, CHANGELOG.
+  520 testów. Niezacommitowane.
