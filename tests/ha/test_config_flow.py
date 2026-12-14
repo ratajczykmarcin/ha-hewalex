@@ -127,7 +127,8 @@ async def test_flow_success(hass: HomeAssistant, port: int, records: list) -> No
     assert result["title"] == "Hewalex PCCO"
     assert result["result"].unique_id == SERIAL
     assert result["data"] == {CONF_PORT: port, CONF_SOURCE_HOST: "127.0.0.1"}
-    assert result["options"] == {CONF_TIMEOUT: 5, CONF_T15_CONTACT: False}
+    # Input T15 is the flow switch S15 by default / wejście T15 domyślnie to czujnik przepływu S15
+    assert result["options"] == {CONF_TIMEOUT: 5, CONF_T15_CONTACT: True}
     assert _port_free(port)  # the flow stopped listening / flow przestał słuchać
 
 
@@ -260,7 +261,7 @@ async def test_flow_with_ekontrol_mode(hass: HomeAssistant, port: int, records: 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == SERIAL
     assert result["options"] == {
-        CONF_TIMEOUT: 5, CONF_T15_CONTACT: False, "polling": "with_ekontrol",
+        CONF_TIMEOUT: 5, CONF_T15_CONTACT: True, "polling": "with_ekontrol",
         "converter_host": "127.0.0.1", "converter_port": 4196, "poll_interval": 20,
         "poll_phys": 5, "poll_log": 4,
     }  # fmt: skip
@@ -367,3 +368,80 @@ def test_forms_have_boxes_and_no_required_marks(schema) -> None:
         assert next(f for f in fields if f["name"] == "poll_phys")["selector"]["number"] == {
             "min": 1.0, "max": 254.0, "step": 1.0, "mode": "box",
         }  # fmt: skip
+
+
+FULL_OPTIONS = {
+    CONF_TIMEOUT: 5, CONF_T15_CONTACT: True, "polling": "off", "converter_port": 4196,
+    "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
+}  # fmt: skip
+
+
+def _entry_with_filter(hass: HomeAssistant, options: dict) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL,
+        data={CONF_PORT: 4196, CONF_SOURCE_HOST: "192.168.1.20"}, options=options,
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_options_show_port_and_filter(hass: HomeAssistant) -> None:
+    entry = _entry_with_filter(hass, {CONF_TIMEOUT: 5})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    suggested = {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
+    assert suggested[CONF_PORT] == 4196
+    assert suggested[CONF_SOURCE_HOST] == "192.168.1.20"
+
+
+async def test_options_change_port_and_filter(hass: HomeAssistant, port: int) -> None:
+    # Changed later in the options, kept in the entry data / zmiana w opcjach, w danych wpisu
+    entry = _entry_with_filter(hass, {CONF_TIMEOUT: 5})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_PORT: port, CONF_SOURCE_HOST: " 192.168.1.30 "}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data == {CONF_PORT: port, CONF_SOURCE_HOST: "192.168.1.30"}
+    assert CONF_PORT not in entry.options
+    assert CONF_SOURCE_HOST not in entry.options
+    # An empty filter removes it / puste pole usuwa filtr
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_PORT: port})
+    assert entry.data == {CONF_PORT: port}
+
+
+async def test_options_only_port_changed_reloads(hass: HomeAssistant, port: int) -> None:
+    # Home Assistant reloads by itself only when options change / HA przeładowuje sam tylko
+    # przy zmianie opcji
+    entry = _entry_with_filter(hass, FULL_OPTIONS)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_PORT: port, CONF_SOURCE_HOST: "192.168.1.20"}
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_PORT] == port
+    reload.assert_called_once_with(entry.entry_id)
+
+
+async def test_options_port_errors(hass: HomeAssistant, port: int) -> None:
+    entry = _entry_with_filter(hass, {CONF_TIMEOUT: 5})
+    MockConfigEntry(domain=DOMAIN, unique_id="other", data={CONF_PORT: 4300}).add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_PORT: 4300})
+    assert result["errors"] == {CONF_PORT: "port_taken"}
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as blocker:
+        blocker.bind(("0.0.0.0", port))
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_PORT: port}
+        )
+    assert result["errors"] == {CONF_PORT: "cannot_bind"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_PORT: 4196, CONF_SOURCE_HOST: "converter"}
+    )
+    assert result["errors"] == {CONF_SOURCE_HOST: "invalid_host"}
+    assert entry.data == {CONF_PORT: 4196, CONF_SOURCE_HOST: "192.168.1.20"}

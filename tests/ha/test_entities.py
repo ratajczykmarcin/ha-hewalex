@@ -11,7 +11,12 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hewalex.catalog import BINARY, BITS, SCHEDULES, SENSOR, SPECS
-from custom_components.hewalex.const import CONF_T15_CONTACT, CONF_TIMEOUT, DOMAIN
+from custom_components.hewalex.const import (
+    CONF_T15_CONTACT,
+    CONF_TIMEOUT,
+    DEFAULT_T15_CONTACT,
+    DOMAIN,
+)
 from custom_components.hewalex.geco import build_frame
 
 SERIAL = "1234567"
@@ -43,7 +48,7 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     await hass.async_block_till_done()
 
 
-def _expected_entities(t15_contact: bool = False) -> dict[str, bool]:
+def _expected_entities(t15_contact: bool = DEFAULT_T15_CONTACT) -> dict[str, bool]:
     """unique_id suffix -> enabled by default / sufiks unique_id -> domyślnie włączona."""
     expected = {
         "operating_state": True, "controller_clock": True, "last_data": True,
@@ -67,6 +72,9 @@ async def test_entities_and_default_enabled(hass: HomeAssistant, entry: MockConf
     await _setup(hass, entry)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     found = {e.unique_id.removeprefix(f"{SERIAL}_"): e.disabled_by is None for e in entries}
+    # The fixture entry has no T15 option: the default applies (contact, flow switch S15)
+    # Wpis z fixture nie ma opcji T15: obowiązuje domyślna (styk, czujnik przepływu S15)
+    assert DEFAULT_T15_CONTACT is True
     assert found == _expected_entities()
     assert sum(found.values()) > 50  # parity with the old system / parytet ze starym systemem
     await hass.config_entries.async_unload(entry.entry_id)
@@ -100,9 +108,10 @@ async def test_values_from_capture(
     last = _state(hass, "sensor", "last_data").state
     assert datetime.strptime(last, "%Y-%m-%d %H:%M")  # minute resolution / co do minuty
 
-    # T12 is a thermostat (p1450 = 2): contact closed = heating demand
-    # T12 to termostat (p1450 = 2): zwarty styk = żądanie grzania
-    assert _state(hass, "sensor", "p152").state == STATE_UNAVAILABLE
+    # T12 is a thermostat (p1450 = 2): contact closed = heating demand. The temperature entity
+    # still shows what the controller gives (130.0 = closed) / T12 to termostat (p1450 = 2):
+    # zwarty styk = żądanie grzania; encja temperatury dalej pokazuje wartość ze sterownika
+    assert float(_state(hass, "sensor", "p152").state) == 130.0
     assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
     # T13 is a temperature sensor (p1122 = 0) / T13 to czujnik temperatury
     assert float(_state(hass, "sensor", "p154").state) == 21.2
@@ -120,6 +129,21 @@ async def test_values_from_capture(
     assert storage.attributes == {
         **storage.attributes, "monday_friday": [], "saturday": [], "sunday": [],
     }  # fmt: skip
+
+    # Attributes like the old Node-RED objects / atrybuty jak dawne obiekty z Node-RED
+    t13 = _state(hass, "sensor", "p154").attributes
+    assert {k: t13[k] for k in ("value", "adr", "action", "b", "multiplier", "unit")} == {
+        "value": 21.2, "adr": 154, "action": "r", "b": 2, "multiplier": 10, "unit": "°C",
+    }  # fmt: skip
+    assert valve.attributes["form_array"] == ["brak", "CO", "inst. CO"]
+    assert (valve.attributes["action"], valve.attributes["max"]) == ("r/w", 2)
+    output = _state(hass, "binary_sensor", "p208_2").attributes
+    assert (output["value"], output["adr"], output["bit"]) == (37, 208, 2)
+    assert len(output["array_bits_text"]) > 2
+    assert operating.attributes["adr"] == 196
+    assert _state(hass, "sensor", "controller_clock").attributes["adr"] == [120, 121, 122, 124, 125]
+    assert storage.attributes["adr"] == [1246, 1250, 1254]
+    assert 338 in alarm.attributes["adr"]  # PC1 failures / awarie PC1
     await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -133,6 +157,21 @@ async def test_thermostat_open_heats(hass: HomeAssistant, entry: MockConfigEntry
     listener.feed(_response(152, (-500).to_bytes(2, "little", signed=True)))
     await hass.async_block_till_done()
     assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_open_and_short_input_shown_as_given(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    # -50.0 / 130.0 °C (open / short circuit) are shown, not "unknown"; the sensor status
+    # entities say why / pokazywane, a nie „nieznane”; dlaczego, mówią encje statusu czujnika
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(130, (-500).to_bytes(2, "little", signed=True)))  # T1 open
+    listener.feed(_response(132, (1300).to_bytes(2, "little", signed=True)))  # T2 short
+    await hass.async_block_till_done()
+    assert float(_state(hass, "sensor", "p130").state) == -50.0
+    assert float(_state(hass, "sensor", "p132").state) == 130.0
     await hass.config_entries.async_unload(entry.entry_id)
 
 

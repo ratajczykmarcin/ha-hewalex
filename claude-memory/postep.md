@@ -2,7 +2,28 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **KONIEC DNIA 2026-12-13. Etap 5 w toku: beta 1.0.0b1 wypchnięta (commit `c8bd158` „Release
+- **KONIEC DNIA 2026-12-13 (wieczór). Wersja 1.0.0b3 wypchnięta** (commit `a5df4e0` „Release v1.0.0b3” +
+  tag `v1.0.0b3`; wcześniej `1c85c49` + tag `v1.0.0b2`). Wersja 1.x z punktami 1–5 gotowa: tryb
+  „odpytywanie przy ekontrol” (sprawdzony na żywo z VM i z RPi) i tryb „bez ekontrol” (tylko testy, w UI,
+  README i CHANGELOG oznaczony „nie testowane na prawdziwym urządzeniu”). 508 testów, ruff czysty.
+  Przy następnej sesji:
+  1. Zapytać, czy wydania **v1.0.0b2 i v1.0.0b3** są utworzone na GitHubie jako pre-release (teksty:
+     `tools/release.py --notes 1.0.0b2` / `1.0.0b3`). Wieczorem RPi pokazywał jeszcze opis trybu z b2 (ze
+     zdaniem o Node-RED): w b3 go nie ma (sprawdzone w tagu), więc RPi miał b2 albo stare tłumaczenia →
+     aktualizacja do b3 w Marketplace, restart HA, Ctrl+F5. Sprawdzić w opcjach: pola zamiast suwaków,
+     bez gwiazdek, bez zdania o Node-RED.
+  2. Stan urządzeń: **RPi** (192.168.2.204) z integracją w trybie „odpytywanie przy ekontrol” (5/4, 20 s),
+     wynik 19:00–19:05 dobry (protokol-geco.md). **Node-RED**: odpytywanie bloków wyłączone, została tylko
+     zmiana parametrów (zapis na żądanie, bez synchronizacji z ekontrol: możliwa pojedyncza kolizja).
+     **Główny HA**: 1.0.0b1 w trybie nasłuchu na porcie 4198 (wyników testu b1 użytkownik jeszcze nie podał).
+  3. Kolejne kroki do ustalenia: test b3 na głównym HA (najpierw nasłuch, potem odpytywanie zamiast
+     Node-RED); sprawdzenie Multi-host wyłączonego (zdublowane odpowiedzi: ~1 na 180 zapytań z VM, 0 na 154
+     z RPi); przepięcie automatyzacji i kart na nowe encje (tabela stara → nowa, zachowanie statystyk przez
+     stary `entity_id`), usunięcie sensorów MQTT; stabilne 1.0.0; etap 6 (zapis parametrów w integracji).
+  - Analiza kolejnych pomiarów: `tools/analyze_polling.py captures/<nagranie>.jsonl` (odczyty względem
+    serii i odstępów, powtórzenia ekontrol, obce zapisy). Nagrywanie biernie z VM:
+    `tools/listen.py --duration 300 --quiet --record captures/<nazwa>.jsonl` (bez `--poll` nic nie wysyła).
+- **(Nieaktualne, rano 2026-12-13) Etap 5 w toku: beta 1.0.0b1 wypchnięta (commit `c8bd158` „Release
   v1.0.0b1” + tag `v1.0.0b1`).** Lokalnie, NIE wypchnięty: `79a1e2d` (nazwa T7) → wejdzie do 1.0.0b2.
   Przy następnej sesji:
   1. Zapytać, czy użytkownik utworzył wydanie v1.0.0b1 na GitHubie **jako pre-release** (tekst:
@@ -448,3 +469,42 @@
   1 odstęp na cykl, odczyty ~19 s i ~39 s po serii, ~2 powtórzenia ekontrol na cykl, magistrala czysta.
   Szczegóły: protokol-geco.md. Poprawki formularzy (pola zamiast suwaków, bez gwiazdek, krótszy opis trybu)
   nadal niezacommitowane.
+- **Wydane 1.0.0b3 (2026-12-13):** commity 83466f1 (formularze) i a5df4e0 „Release v1.0.0b3”, tag v1.0.0b3,
+  push. Wydanie na GitHubie (pre-release) tworzy użytkownik. **Następny:** użytkownik aktualizuje RPi do b3
+  i sprawdza formularz opcji (pola zamiast suwaków, bez gwiazdek); potem test na głównym HA.
+- **2026-12-14: atrybuty, port w opcjach, T15 domyślnie styk (niezacommitowane).** Decyzje użytkownika:
+  (1) atrybuty encji jak w Node-RED, te same klucze, tylko pola z treścią: `value`, `adr`, `name`, `action`,
+  `b`, `multiplier`, `unit`; nastawy `min`/`max`/`step`; `form_array` (lista, a przy wartościach nie po
+  kolei słownik "wartość"→tekst); `array_bits_text`; bity `bit`; encje z kilku rejestrów (zegar, programy,
+  alarm) listy `adr`/`name`/`value`. Bez pól formularzy portalu (form, color, name_chart, adradd, typeOfAdr,
+  multi, format, fixed, valueBy, dt). Dane z poprawionej listy integracji; zakresy w `geco/limits.py`
+  (155 nastaw) z listy portalu 2026 (`HA Istniejące/Analiza ramek/ParametryEkontrol2026.txt`), dla p1362
+  z Node-RED; Node-RED różni się w 18 nastawach (np. max 65 zamiast 75 °C) → sprawdzić przed zapisem
+  (etap 6). Stały opis bez historii (`_unrecorded_attributes`). Moduł `attributes.py`. Połączenie i Ostatnie
+  dane bez atrybutów (nie są rejestrami). (2) Port UDP i filtr IP **w opcjach** (koło zębate), zapis do
+  `entry.data`; przy zmianie samego portu jawne `async_schedule_reload` (HA przeładowuje tylko przy zmianie
+  opcji); błędy `port_taken`, `cannot_bind`, `invalid_host`. (3) `DEFAULT_T15_CONTACT = True` dla nowych
+  instalacji; istniejące wpisy mają zapisane False i go zachowują (bez migracji). README, CHANGELOG
+  Unreleased, 519 testów.
+- **2026-12-14 (cd.):** −50,0/130,0 °C na wejściach T1–T16 pokazywane tak jak podaje sterownik, a nie jako
+  „nieznane” (decyzja użytkownika; usunięte `CONTACT_CAPABLE`, stary test zastąpiony nowym). Użytkownik sam
+  poprawił polską część README (status „Tylko odczyt.”, „Jak to działa”, wymagania bez ekontrol, krótszy
+  wstęp ustawień konwertera i Max Interval); angielską dopasowałem 1:1, bez nowych sekcji (uwaga
+  użytkownika: README był niezrozumiały, nie robić chaosu). Dopisane w obu: konwerter podłączony do portu
+  **RS485-2** sterownika w szeregu z modułem ekontrol. 519 testów. Niezacommitowane.
+- **2026-12-14 (cd. 2):** T12/T13 w trybie termostatu też pokazują temperaturę ze sterownika (−50,0/130,0),
+  czujniki *Termostat pokojowy* zostają (decyzja użytkownika). Schemat w angielskim README jako łańcuch:
+  G-426 (port RS485-2) → ekontrol → konwerter → HA (użytkownik napisał „ekolan”; w README zostaje nazwa
+  „ekontrol”, „eko-lan” w notatkach to nazwa portalu). README PL/EN i CHANGELOG uzupełnione. 519 testów.
+  Niezacommitowane; czeka pytanie o commit i wydanie 1.0.0b4.
+- **2026-12-14 (cd. 3), README:** część polska = wersja użytkownika (wkleił ją, bo jego zapis się nadpisał)
+  + tylko poprawki wymagane dzisiejszymi zmianami: RS485-2, wiersz „Device IP” (z jego notatki w tabeli),
+  zdanie o opcjach (port/IP, T15), T12/T13, T15, krótki punkt o atrybutach (zamiast zdania o `value`
+  z literówką), dwie kropki. Usunął: „Wersje i aktualizacje”, akapity o kolizjach/Multi-host/pozostałych
+  ustawieniach, akapit po tabeli trybów, szczegóły diagnostyki. Część angielska przepisana 1:1 do polskiej
+  (bez tych sekcji; schemat łańcuchowy i „Development” tylko po angielsku). **Zasada: polska część README
+  jest wzorcem użytkownika; angielską dopasowywać do niej, nie rozbudowywać.** Commit/wydanie: użytkownik
+  powiedział „nie” (na razie).
+- **2026-12-14 (cd. 4):** encja styku T15 (`p158_contact`) nazywa się „Czujnik przepływu S15” / „Flow switch
+  S15” (decyzja użytkownika). Z README i z niewydanej części CHANGELOG usunięte odwołania do Node-RED
+  (zasada w claude-memory/README.md); na prośbę użytkownika usunięte też z wydanych sekcji (1.0.0b1, 1.0.0b3). 519 testów.

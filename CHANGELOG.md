@@ -6,14 +6,32 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- Attributes on every entity read from the controller: `value` (the number behind the state), `adr`
+  (register address), `name` (register name), `action` (`r` or `r/w`), `b` (bytes), `multiplier`,
+  `unit`; settings also `min`, `max` and `step` (ranges from the ekontrol portal); `form_array` for named
+  states, `array_bits_text` for bit fields, `bit` for single bits. These fixed details are not stored in
+  the history.
+- The UDP port and the IP filter can be changed later in the options.
+
+### Changed
+
+- Input T15 is a contact (flow switch S15) by default in new installations. Existing installations
+  keep their setting; it can be changed in the options.
+- The contact on input T15 is called "Flow switch S15" ("Czujnik przepływu S15").
+- Temperatures of −50.0 °C and 130.0 °C (open or short circuit) are shown as the controller gives
+  them instead of "unknown"; the *Sensor T1–T16 status* entities say whether a measurement is correct.
+- Room inputs T12 and T13 used as thermostats keep showing their temperature as the controller gives
+  it, next to the *Room thermostat* sensors (it was unavailable before).
+
 ## [1.0.0b3] - 2026-12-13
 
 ### Changed
 
 - Numbers in the setup and options forms (port, minutes, interval, addresses) are typed into boxes
   instead of sliders, and no field carries the "required" asterisk any more: every field has a default.
-- The mode description in the options is shorter; the advice to turn off polling in other systems
-  (for example Node-RED) stays in the README.
+- The mode description in the options is shorter.
 
 ## [1.0.0b2] - 2026-12-13
 
@@ -36,7 +54,7 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [1.0.0b1] - 2026-12-13
 
-First beta of version 1.0: every entity of the old Node-RED and MQTT setup has a counterpart.
+First beta of version 1.0.
 
 ### Added
 

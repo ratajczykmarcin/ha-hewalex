@@ -10,7 +10,7 @@ import socket
 from time import monotonic
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -18,7 +18,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.hewalex.const import DOMAIN
 from custom_components.hewalex.diagnostics import async_get_config_entry_diagnostics
-from custom_components.hewalex.geco import FrameParser, RegisterStore, build_frame, format_version
+from custom_components.hewalex.geco import FrameParser, RegisterStore, format_version
 
 SERIAL = "1234567"
 # Numeric sensors enabled by default / sensory liczbowe domyślnie włączone
@@ -91,20 +91,6 @@ async def test_entities_before_and_after_data(
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SERIAL), entry.entry_id)
     assert device.sw_version == format_version(expected.raw(102)) == "2u"
     assert device.hw_version == format_version(expected.raw(104)) == "3a"
-    await hass.config_entries.async_unload(entry.entry_id)
-
-
-async def test_missing_temperature_sensor_is_unknown(
-    hass: HomeAssistant, entry: MockConfigEntry
-) -> None:
-    await _setup(hass, entry)
-    frame = build_frame(
-        dst_phys=1, src_phys=4, dst_log=1, src_log=2, function=0x50,
-        start=156, count=2, data=(-500).to_bytes(2, "little", signed=True),
-    )  # fmt: skip
-    entry.runtime_data.listener.feed(frame)
-    await hass.async_block_till_done()
-    assert hass.states.get(_entity_id(hass, "sensor", "p156")).state == STATE_UNKNOWN
     await hass.config_entries.async_unload(entry.entry_id)
 
 

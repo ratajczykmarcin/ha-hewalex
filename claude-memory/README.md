@@ -22,21 +22,34 @@ Ten katalog to pamięć Claude dla tego projektu. Czytaj na starcie sesji.
 - `HA Istniejące/Analiza ramek/ParametryEkontrol2026.txt`: **aktualna (2026) lista parametrów z portalu
   ekontrol** (JSON z BOM). Nowsza niż lista w Node-RED; różnice w analiza-istniejacego-systemu.md.
 - `HA Istniejące/` jest w `.gitignore` (prywatne dane): tylko lokalnie, nie ma go w repozytorium.
-- `captures/` (gitignore): nagrania ruchu z `tools/capture.py` (surowe `*.jsonl`, `*-ref.jsonl` z Node-RED,
-  `*-stats.txt`). Podgląd: `.venv\Scripts\python tools\analyze.py`.
-- Narzędzia w `tools/` (na bibliotece `geco`; poza symulatorem tylko słuchają): `capture.py` (nagrywanie),
-  `analyze.py` (podsumowanie nagrania), `listen.py` (podgląd zmian rejestrów na żywo), `replay.py`
-  (odtwarzanie nagrania na UDP, domyślnie tylko localhost), `make_fixture.py` (zanonimizowane fixtures).
+- `captures/` (gitignore, zawierają numer seryjny): nagrania ruchu z `tools/capture.py` (surowe `*.jsonl`,
+  `*-ref.jsonl` z Node-RED, `*-stats.txt`), pomiary odpytywania `poll-20261213-live*.jsonl`, nagranie z RPi
+  `rpi-20261213-poll.jsonl`. Podgląd: `.venv\Scripts\python tools\analyze.py`.
+- Narzędzia w `tools/` (na bibliotece `geco`): tylko słuchają `capture.py` (nagrywanie), `analyze.py`
+  (podsumowanie nagrania), `analyze_polling.py` (odczyty mastera względem rytmu ekontrol, powtórzenia),
+  `replay.py` (odtwarzanie nagrania na UDP, domyślnie tylko localhost), `listen.py` (podgląd na żywo i stan
+  magistrali), `make_fixture.py` (zanonimizowane fixtures). **Nadają** tylko z `--i-know-this-transmits`:
+  `listen.py --poll IP:port` (odpytywanie jak integracja) i `probe.py` (jedno zapytanie). `simulator.py`:
+  symulowany konwerter ze sterownikiem (opcjonalnie ruch ekontrol), do prób bez magistrali. Wydania:
+  `release.py`; tłumaczenia encji: `gen_translations.py`; ikona: `make_icon.py`.
 
 ## Zasady pracy (ustalone z użytkownikiem 2026-12-09)
 
 - Pamięć trzymamy tylko tutaj (w repozytorium), a nie w globalnej pamięci Claude.
 - Praca etapami; po każdym kroku aktualizuj `postep.md` (data, co zrobione, co dalej).
 - Przed uruchomieniem podagenta lub długiej pracy pytaj o zgodę, bo możemy przerwać i wrócić innego dnia.
-- Zakres na teraz: tylko odczyt **przez nasłuch**: nie wysyłamy żadnych ramek na RS485 (master to ekontrol).
-  Zapis parametrów jest później (etap 6).
+- Zakres: tylko odczyt. **Domyślnie tylko nasłuch**; ramki wysyłamy wyłącznie w trybie włączonym przez
+  użytkownika w ustawieniach (decyzja 2026-12-13, CLAUDE.md), przy ekontrol tylko w oknach ciszy. Testy
+  nadawania na prawdziwej magistrali tylko za zgodą użytkownika i pod jego nadzorem (Node-RED: wysyłanie
+  wyłączone na czas pomiaru). Zapis parametrów jest później (etap 6).
 - Konwencje kodu: kod (nazwy, identyfikatory) po angielsku; komentarze po polsku i po angielsku.
+- Teksty dla użytkownika (README, CHANGELOG, tłumaczenia, opisy w formularzach): **bez odwołań do Node-RED**
+  i „dawnej konfiguracji” (użytkownik 2026-12-14: „kto ma wiedzieć, co było w Node-RED”). Polska część
+  README jest wzorcem użytkownika; angielską tylko do niej dopasowywać, bez rozbudowy.
 - Repozytorium: https://github.com/ratajczykmarcin/ha-hewalex (publiczne): nie wrzucać numeru seryjnego
   pompy, adresów MAC ani zrzutów ekranu z prywatnymi danymi.
-- Produkcyjny HA (HA OS, Node-RED jako dodatek): nic nie wgrywamy aż do etapu 5. Testy lokalnie.
+- Produkcyjny HA (HA OS, Node-RED jako dodatek): od 1.0.0b1 integracja działa tam równolegle w trybie
+  nasłuchu (port 4198). Testy najpierw lokalnie i na RPi (192.168.2.204).
+- Commity, push, tagi tylko za wyraźną zgodą użytkownika; wydania na GitHubie tworzy użytkownik ręcznie.
+  Przed commitem: przejrzeć diff pod kątem numeru seryjnego, MAC, e-maila.
 - Python dla HA: 3.14.

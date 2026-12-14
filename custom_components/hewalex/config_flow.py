@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import socket
 from typing import Any
 
 import voluptuous as vol
@@ -53,6 +54,7 @@ from .const import (
     DEFAULT_POLL_LOG,
     DEFAULT_POLL_PHYS,
     DEFAULT_PORT,
+    DEFAULT_T15_CONTACT,
     DEFAULT_TIMEOUT,
     DOMAIN,
     EKONTROL_CHECK_SECONDS,
@@ -114,8 +116,11 @@ CONVERTER_SCHEMA = vol.Schema(
 
 OPTIONS_SCHEMA = vol.Schema(
     {
+        # Connection, kept in the entry data / połączenie, trzymane w danych wpisu
+        vol.Optional(CONF_PORT, default=DEFAULT_PORT): _number(1, 65535),
+        vol.Optional(CONF_SOURCE_HOST): str,
         vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): _number(1, 60),
-        vol.Optional(CONF_T15_CONTACT, default=False): bool,
+        vol.Optional(CONF_T15_CONTACT, default=DEFAULT_T15_CONTACT): bool,
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
         vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
         vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
@@ -134,6 +139,16 @@ def _valid_ip(text: str) -> bool:
         ipaddress.ip_address(text)
     except ValueError:
         return False
+    return True
+
+
+def _port_free(port: int) -> bool:
+    """Can we listen on this UDP port? / czy można słuchać na tym porcie UDP?"""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        try:
+            sock.bind(("0.0.0.0", port))
+        except OSError:
+            return False
     return True
 
 
@@ -252,7 +267,10 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         """Create the entry / utworzenie wpisu."""
         await self.async_set_unique_id(str(self._serial))
         self._abort_if_unique_id_configured()
-        options: dict[str, Any] = {CONF_TIMEOUT: DEFAULT_TIMEOUT, CONF_T15_CONTACT: False}
+        options: dict[str, Any] = {
+            CONF_TIMEOUT: DEFAULT_TIMEOUT,
+            CONF_T15_CONTACT: DEFAULT_T15_CONTACT,
+        }
         if self._mode != POLLING_OFF:
             options |= {
                 CONF_POLLING: self._mode,
@@ -360,40 +378,54 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HewalexOptionsFlow(OptionsFlowWithReload):
-    """Options: unavailability time, input T15, mode and polling.
+    """Options: UDP port and IP filter, unavailability time, input T15, mode and polling.
 
-    Opcje: czas do niedostępności, wejście T15, tryb i odpytywanie.
+    Opcje: port UDP i filtr IP, czas do niedostępności, wejście T15, tryb i odpytywanie.
+
+    The port and the IP filter live in the entry data (the setup needs them); they are shown
+    here too, so that everything can be changed in one place (user's decision 2026-12-14).
+    Port i filtr IP są w danych wpisu (potrzebne przy konfiguracji); są pokazane także tutaj,
+    żeby wszystko dało się zmienić w jednym miejscu (decyzja użytkownika 2026-12-14).
     """
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        entry = self.config_entry
         errors: dict[str, str] = {}
         if user_input is not None:
-            host = (user_input.get(CONF_CONVERTER_HOST) or "").strip()
+            options = dict(user_input)
+            data = self._connection(options, errors)
+            host = (options.get(CONF_CONVERTER_HOST) or "").strip()
             if host:
-                user_input[CONF_CONVERTER_HOST] = host
+                options[CONF_CONVERTER_HOST] = host
             else:
-                user_input.pop(CONF_CONVERTER_HOST, None)
-            mode = user_input[CONF_POLLING]
+                options.pop(CONF_CONVERTER_HOST, None)
+            mode = options[CONF_POLLING]
             if mode != POLLING_OFF:
                 if not _valid_ip(host):
                     errors[CONF_CONVERTER_HOST] = "invalid_host"
-                if user_input[CONF_POLL_PHYS] in RESERVED_PHYS:
+                if options[CONF_POLL_PHYS] in RESERVED_PHYS:
                     errors[CONF_POLL_PHYS] = "address_taken"
             if (
                 mode == POLLING_WITHOUT_EKONTROL
-                and user_input[CONF_POLL_INTERVAL] >= user_input[CONF_TIMEOUT] * 60
+                and options[CONF_POLL_INTERVAL] >= options[CONF_TIMEOUT] * 60
             ):
                 # Our reads are the only data: the entities would go unavailable between them
                 # Nasze odczyty to jedyne dane: encje stawałyby się niedostępne między nimi
                 errors[CONF_POLL_INTERVAL] = "interval_too_long"
             if not errors:
-                return self.async_create_entry(data=user_input)
+                if data != entry.data:
+                    self.hass.config_entries.async_update_entry(entry, data=data)
+                    if options == dict(entry.options):
+                        # Home Assistant reloads only when the options change
+                        # Home Assistant przeładowuje wpis tylko przy zmianie opcji
+                        self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_create_entry(data=options)
 
-        # The converter IP filter from the setup is a good first guess
-        # Filtr IP konwertera z konfiguracji to dobra pierwsza podpowiedź
-        suggested = dict(self.config_entry.options)
-        if CONF_CONVERTER_HOST not in suggested and self.config_entry.data.get(CONF_SOURCE_HOST):
-            suggested[CONF_CONVERTER_HOST] = self.config_entry.data[CONF_SOURCE_HOST]
+        suggested: dict[str, Any] = {**entry.options, CONF_PORT: entry.data[CONF_PORT]}
+        if entry.data.get(CONF_SOURCE_HOST):
+            suggested[CONF_SOURCE_HOST] = entry.data[CONF_SOURCE_HOST]
+            # The converter IP filter is a good first guess / filtr IP to dobra podpowiedź
+            suggested.setdefault(CONF_CONVERTER_HOST, entry.data[CONF_SOURCE_HOST])
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
@@ -401,3 +433,25 @@ class HewalexOptionsFlow(OptionsFlowWithReload):
             ),
             errors=errors,
         )
+
+    def _connection(self, options: dict[str, Any], errors: dict[str, str]) -> dict[str, Any]:
+        """Move the port and the IP filter from the form to the entry data.
+
+        Przenosi port i filtr IP z formularza do danych wpisu.
+        """
+        entry = self.config_entry
+        port = options.pop(CONF_PORT, entry.data[CONF_PORT])
+        source = (options.pop(CONF_SOURCE_HOST, None) or "").strip()
+        if source and not _valid_ip(source):
+            errors[CONF_SOURCE_HOST] = "invalid_host"
+        if port != entry.data[CONF_PORT]:
+            others = self.hass.config_entries.async_entries(DOMAIN)
+            if any(o.entry_id != entry.entry_id and o.data.get(CONF_PORT) == port for o in others):
+                errors[CONF_PORT] = "port_taken"
+            elif not _port_free(port):
+                errors[CONF_PORT] = "cannot_bind"
+        data = {**entry.data, CONF_PORT: port}
+        data.pop(CONF_SOURCE_HOST, None)
+        if source:
+            data[CONF_SOURCE_HOST] = source
+        return data

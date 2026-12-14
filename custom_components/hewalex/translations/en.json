@@ -51,6 +51,8 @@
       "init": {
         "title": "Hewalex options",
         "data": {
+          "port": "UDP port",
+          "source_host": "Accept data only from this IP (optional)",
           "timeout": "Unavailable after (minutes without data)",
           "t15_contact": "Input T15 is a contact (e.g. flow switch S15)",
           "polling": "Mode",
@@ -61,8 +63,10 @@
           "poll_log": "Logical address of the integration"
         },
         "data_description": {
+          "port": "The port that receives the bus traffic (the converter's Destination Port), 4196 by default. After a change the integration restarts on the new port.",
+          "source_host": "Usually the converter's IP address. Leave empty to accept any sender.",
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
-          "t15_contact": "Turn on if a contact, for example a flow switch, is connected to input T15 instead of a temperature sensor. Then a contact sensor is shown instead of the T15 temperature.",
+          "t15_contact": "On by default: input T15 has a contact, for example the flow switch S15, and a contact sensor is shown. Turn off if a temperature sensor is connected to T15, to get the T15 temperature instead.",
           "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller.",
           "converter_host": "The RS485-to-Ethernet converter the requests are sent to. Needed in the polling modes.",
           "converter_port": "The port on which the converter receives data, 4196 by default.",
@@ -73,9 +77,11 @@
       }
     },
     "error": {
-      "invalid_host": "Enter the converter's IP address.",
+      "invalid_host": "Enter a valid IP address.",
       "address_taken": "This physical address is used by ekontrol (1) or the controller (4).",
-      "interval_too_long": "Without ekontrol the integration's reads are the only data, so the interval must be shorter than the time after which the entities become unavailable."
+      "interval_too_long": "Without ekontrol the integration's reads are the only data, so the interval must be shorter than the time after which the entities become unavailable.",
+      "cannot_bind": "Cannot listen on this port. It may be used by another program.",
+      "port_taken": "Another Hewalex entry already uses this port."
     }
   },
   "entity": {
@@ -87,7 +93,7 @@
         "name": "Room thermostat, circuit 2 (T13)"
       },
       "p158_contact": {
-        "name": "Contact on input T15"
+        "name": "Flow switch S15"
       },
       "p196_0": {
         "name": "Heating"

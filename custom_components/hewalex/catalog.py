@@ -697,9 +697,6 @@ T15_INPUT: Final = 158
 # Rok (od 2000), miesiąc, dzień, godzina, minuta; sekundy celowo pominięte
 CLOCK_REGISTERS: Final = (120, 121, 122, 124, 125)
 OPERATING_STATE_REGISTER: Final = 196
-# Temperature inputs T1-T16: -50.0 / 130.0 mean an open / short circuit, not a temperature
-# Wejścia temperatury T1-T16: -50,0 / 130,0 to rozwarcie / zwarcie, a nie temperatura
-CONTACT_CAPABLE: Final = frozenset(range(130, 162, 2))
 
 # Entities that are not one register / encje, które nie są jednym rejestrem
 EXTRA: Final[dict[str, dict[str, tuple[str, str]]]] = {
@@ -719,7 +716,7 @@ EXTRA: Final[dict[str, dict[str, tuple[str, str]]]] = {
             "Room thermostat, circuit 2 (T13)",
             "Termostat pokojowy obiegu CO2 (T13)",
         ),
-        "p158_contact": ("Contact on input T15", "Styk na wejściu T15"),
+        "p158_contact": ("Flow switch S15", "Czujnik przepływu S15"),
     },
 }
 OPERATING_STATES: Final[dict[str, tuple[str, str]]] = {

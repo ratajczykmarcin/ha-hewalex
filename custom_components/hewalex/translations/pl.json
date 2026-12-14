@@ -51,6 +51,8 @@
       "init": {
         "title": "Opcje Hewalex",
         "data": {
+          "port": "Port UDP",
+          "source_host": "Przyjmuj dane tylko z tego adresu IP (opcjonalnie)",
           "timeout": "Niedostępne po (minuty bez danych)",
           "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)",
           "polling": "Tryb pracy",
@@ -61,8 +63,10 @@
           "poll_log": "Adres logiczny integracji"
         },
         "data_description": {
+          "port": "Port, na który przychodzi ruch z magistrali (Destination Port w konwerterze), domyślnie 4196. Po zmianie integracja uruchomi się ponownie na nowym porcie.",
+          "source_host": "Zwykle adres IP konwertera. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
-          "t15_contact": "Włącz, jeśli do wejścia T15 jest podłączony styk, na przykład czujnik przepływu, zamiast czujnika temperatury. Wtedy zamiast temperatury T15 pojawi się czujnik styku.",
+          "t15_contact": "Domyślnie włączone: do wejścia T15 jest podłączony styk, np. czujnik przepływu S15, i pokazywany jest czujnik styku. Wyłącz, jeśli do T15 jest podłączony czujnik temperatury, a pojawi się temperatura T15.",
           "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
           "converter_host": "Konwerter RS485-Ethernet, do którego idą zapytania. Potrzebny w trybach z odpytywaniem.",
           "converter_port": "Port, na którym konwerter odbiera dane, domyślnie 4196.",
@@ -73,9 +77,11 @@
       }
     },
     "error": {
-      "invalid_host": "Podaj adres IP konwertera.",
+      "invalid_host": "Podaj poprawny adres IP.",
       "address_taken": "Ten adres fizyczny ma ekontrol (1) albo sterownik (4).",
-      "interval_too_long": "Bez ekontrol odczyty integracji to jedyne dane, więc interwał musi być krótszy niż czas, po którym encje stają się niedostępne."
+      "interval_too_long": "Bez ekontrol odczyty integracji to jedyne dane, więc interwał musi być krótszy niż czas, po którym encje stają się niedostępne.",
+      "cannot_bind": "Nie można nasłuchiwać na tym porcie. Może go używać inny program.",
+      "port_taken": "Tego portu używa już inny wpis integracji Hewalex."
     }
   },
   "entity": {
@@ -87,7 +93,7 @@
         "name": "Termostat pokojowy obiegu CO2 (T13)"
       },
       "p158_contact": {
-        "name": "Styk na wejściu T15"
+        "name": "Czujnik przepływu S15"
       },
       "p196_0": {
         "name": "Grzanie CO"

@@ -25,7 +25,7 @@ from .catalog import (
     ScheduleSpec,
     Spec,
 )
-from .const import CONF_T15_CONTACT
+from .const import CONF_T15_CONTACT, DEFAULT_T15_CONTACT
 from .coordinator import HewalexCoordinator
 from .entity import HewalexEntity
 from .geco.registers import NO_SENSOR_RAW
@@ -61,7 +61,7 @@ async def async_setup_entry(
         HewalexThermostatSensor(coordinator, address, mode, enabled=address == 152)
         for address, mode in ROOM_INPUTS.items()
     )
-    if entry.options.get(CONF_T15_CONTACT, False):
+    if entry.options.get(CONF_T15_CONTACT, DEFAULT_T15_CONTACT):
         entities.append(HewalexContactSensor(coordinator, T15_INPUT))
     coordinator.add_unique_ids(entity.unique_id for entity in entities)
     async_add_entities(entities)
@@ -119,6 +119,10 @@ class HewalexFlagSensor(HewalexEntity, BinarySensorEntity):
         raw = self.store.raw(self.address)
         return None if raw is None else raw > 0
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.register_attributes(self.address, self.store.raw(self.address))
+
 
 class HewalexBitSensor(HewalexEntity, BinarySensorEntity):
     """One bit of a register / jeden bit rejestru."""
@@ -139,6 +143,13 @@ class HewalexBitSensor(HewalexEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         raw = self.store.raw(self.address)
         return None if raw is None else bool(raw >> self.bit & 1)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        # The whole register, as the old bit sensors had it, and which bit this is
+        # Cały rejestr, jak w dawnych czujnikach bitów, i który to bit
+        raw = self.store.raw(self.address)
+        return {**self.register_attributes(self.address, raw), "bit": self.bit}
 
 
 ALARM_GROUPS = {address: group for address, group in BITS.items() if group.alarm}
@@ -176,7 +187,7 @@ class HewalexAlarmSensor(HewalexEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"active": self._active()}
+        return {"active": self._active(), **self.registers_attributes(list(ALARM_GROUPS))}
 
 
 class HewalexScheduleSensor(HewalexEntity, BinarySensorEntity):
@@ -217,7 +228,7 @@ class HewalexScheduleSensor(HewalexEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         names = DAY_GROUPS if len(self.schedule.registers) == 3 else ("every_day",)
-        attributes = {}
+        attributes = self.registers_attributes(self.schedule.registers)
         for name, address in zip(names, self.schedule.registers, strict=True):
             raw = self.store.raw(address) or 0
             attributes[name] = [hour for hour in range(24) if raw >> hour & 1]
@@ -256,6 +267,10 @@ class HewalexThermostatSensor(HewalexEntity, BinarySensorEntity):
         closed = raw != NO_SENSOR_RAW
         return closed if mode in CLOSED_HEATS else not closed
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.register_attributes(self.address, self.store.value(self.address))
+
 
 class HewalexContactSensor(HewalexEntity, BinarySensorEntity):
     """Temperature input wired to a contact: on = closed (as the old Node-RED flow did).
@@ -271,3 +286,7 @@ class HewalexContactSensor(HewalexEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         raw = self.store.raw(self.address)
         return None if raw is None else raw != NO_SENSOR_RAW
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.register_attributes(self.address, self.store.value(self.address))

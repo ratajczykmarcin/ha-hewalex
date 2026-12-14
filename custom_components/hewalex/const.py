@@ -29,6 +29,9 @@ POLLING_MODES: Final = (POLLING_OFF, POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKON
 
 DEFAULT_PORT: Final = 4196
 DEFAULT_TIMEOUT: Final = 5  # minutes / minuty
+# Input T15 is wired to the flow switch S15 by default (user's decision 2026-12-14)
+# Wejście T15 domyślnie podłączone do czujnika przepływu S15 (decyzja użytkownika 2026-12-14)
+DEFAULT_T15_CONTACT: Final = True
 DEFAULT_CONVERTER_PORT: Final = 4196  # converter's Device Port / port konwertera
 DEFAULT_POLL_INTERVAL: Final = 20  # like the old Node-RED flow / jak dawny Node-RED
 # Our master address: one past Node-RED's 3/3 (physical 4 is the controller)

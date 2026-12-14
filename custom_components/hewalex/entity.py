@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .attributes import STATIC_ATTRIBUTES, register_attributes, registers_attributes
 from .const import DOMAIN
 from .coordinator import HewalexCoordinator
 from .geco import RegisterStore
@@ -26,6 +28,9 @@ class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
     """
 
     _attr_has_entity_name = True
+    # Register details are fixed: not stored with every state in the history
+    # Opis rejestru jest stały: nie zapisujemy go z każdym stanem w historii
+    _unrecorded_attributes = STATIC_ATTRIBUTES
 
     def __init__(
         self,
@@ -68,3 +73,12 @@ class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self._written_available = self.available
+
+    def register_attributes(self, address: int, value: Any) -> dict[str, Any]:
+        """Node-RED-style attributes of a register / atrybuty rejestru jak w Node-RED."""
+        return register_attributes(self.store.registers[address], value)
+
+    def registers_attributes(self, addresses: Sequence[int]) -> dict[str, Any]:
+        """The same for several registers, with raw values / to samo dla kilku rejestrów."""
+        registers = [self.store.registers[address] for address in addresses]
+        return registers_attributes(registers, [self.store.raw(a) for a in addresses])
