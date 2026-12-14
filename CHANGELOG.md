@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b4] - 2026-12-14
+
 ### Added
 
 - Attributes on every entity read from the controller: `value` (the number behind the state), `adr`
@@ -121,7 +123,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b3...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...HEAD
+[1.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b3...v1.0.0b4
 [1.0.0b3]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b2...v1.0.0b3
 [1.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...v1.0.0b2
 [1.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0b1
