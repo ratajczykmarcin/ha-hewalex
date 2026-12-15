@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b7] - 2026-12-15
+
 ### Changed
 
 - When adding the integration, the converter IP address and port for requests are in the first form,
@@ -149,7 +151,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b6...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b7...HEAD
+[1.0.0b7]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b6...v1.0.0b7
 [1.0.0b6]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b5...v1.0.0b6
 [1.0.0b5]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...v1.0.0b5
 [1.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b3...v1.0.0b4
