@@ -6,6 +6,11 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- When adding the integration, the converter IP address and port for requests are in the first form,
+  below the mode; before, they were in a second step that was easy to miss.
+
 ## [1.0.0b6] - 2026-12-15
 
 ### Changed

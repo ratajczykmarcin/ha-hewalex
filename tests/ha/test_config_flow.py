@@ -16,7 +16,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import config_validation as cv
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hewalex.config_flow import CONVERTER_SCHEMA, OPTIONS_SCHEMA, USER_SCHEMA
+from custom_components.hewalex.config_flow import OPTIONS_SCHEMA, USER_SCHEMA
 from custom_components.hewalex.const import (
     CONF_SOURCE_HOST,
     CONF_T15_CONTACT,
@@ -103,11 +103,17 @@ async def _finish_query(hass: HomeAssistant, result: dict) -> dict:
     return await hass.config_entries.flow.async_configure(result["flow_id"])
 
 
-async def _to_converter(hass: HomeAssistant, port: int, mode: str) -> dict:
-    result = await _start(hass, {CONF_PORT: port, "polling": mode})
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "converter"
-    return result
+async def _start_polling(
+    hass: HomeAssistant, port: int, mode: str, host: str, converter_port: int
+) -> dict:
+    # One form: the mode and the converter together / jeden formularz: tryb i konwerter razem
+    return await _start(
+        hass,
+        {
+            CONF_PORT: port, "polling": mode, "converter_host": host,
+            "converter_port": converter_port,
+        },
+    )  # fmt: skip
 
 
 def _port_free(port: int) -> bool:
@@ -252,10 +258,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
 async def test_flow_with_ekontrol_mode(hass: HomeAssistant, port: int, records: list, sent) -> None:
     # Polling next to ekontrol: the flow itself still only listens
     # Odpytywanie przy ekontrol: sam flow dalej tylko słucha
-    result = await _to_converter(hass, port, "with_ekontrol")
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"converter_host": " 127.0.0.1 ", "converter_port": 4196}
-    )
+    result = await _start_polling(hass, port, "with_ekontrol", " 127.0.0.1 ", 4196)
     await replay(records, "127.0.0.1", port, speed=0)
     result = await _finish(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -269,10 +272,7 @@ async def test_flow_with_ekontrol_mode(hass: HomeAssistant, port: int, records: 
 
 
 async def test_flow_converter_invalid_host(hass: HomeAssistant, port: int) -> None:
-    result = await _to_converter(hass, port, "with_ekontrol")
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"converter_host": "converter", "converter_port": 4196}
-    )
+    result = await _start_polling(hass, port, "with_ekontrol", "converter", 4196)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"converter_host": "invalid_host"}
     assert _port_free(port)
@@ -282,10 +282,7 @@ async def test_flow_without_ekontrol(
     hass: HomeAssistant, port: int, controller: ControllerSimulator, sent
 ) -> None:
     # The integration asks for the serial number itself / integracja sama pyta o numer seryjny
-    result = await _to_converter(hass, port, "without_ekontrol")
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": controller.port}
-    )
+    result = await _start_polling(hass, port, "without_ekontrol", "127.0.0.1", controller.port)
     result = await _finish_query(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == SERIAL
@@ -301,10 +298,7 @@ async def test_flow_without_ekontrol_but_ekontrol_heard(
     hass: HomeAssistant, port: int, records: list, mute_converter: int, sent
 ) -> None:
     # ekontrol on the bus: nothing is sent / ekontrol na magistrali: nic nie jest wysyłane
-    result = await _to_converter(hass, port, "without_ekontrol")
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": mute_converter}
-    )
+    result = await _start_polling(hass, port, "without_ekontrol", "127.0.0.1", mute_converter)
     await replay(records[:20], "127.0.0.1", port, speed=0)
     result = await _finish_query(hass, result)
     assert result["type"] is FlowResultType.FORM
@@ -317,14 +311,11 @@ async def test_flow_without_ekontrol_but_ekontrol_heard(
 async def test_flow_without_ekontrol_no_answer(
     hass: HomeAssistant, port: int, mute_converter: int, sent
 ) -> None:
-    result = await _to_converter(hass, port, "without_ekontrol")
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"converter_host": "127.0.0.1", "converter_port": mute_converter}
-    )
+    result = await _start_polling(hass, port, "without_ekontrol", "127.0.0.1", mute_converter)
     result = await _finish_query(hass, result)
-    # Back to the converter step, where the address can be fixed / powrót do kroku konwertera
+    # Back to the form, where the converter address can be fixed / powrót do formularza
     assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "converter"
+    assert result["step_id"] == "user"
     assert result["errors"] == {"base": "no_answer"}
     assert len(sent) == 2  # one request and its retry / zapytanie i jego ponowienie
     assert _port_free(port)
@@ -352,7 +343,7 @@ async def test_options_without_ekontrol_interval(hass: HomeAssistant) -> None:
     assert entry.options["polling"] == "without_ekontrol"
 
 
-@pytest.mark.parametrize("schema", [USER_SCHEMA, CONVERTER_SCHEMA, OPTIONS_SCHEMA])
+@pytest.mark.parametrize("schema", [USER_SCHEMA, OPTIONS_SCHEMA])
 def test_forms_have_boxes_and_no_required_marks(schema) -> None:
     # As the frontend gets them: an asterisk marks a required field and a plain integer with a
     # range under 256 becomes a slider; both puzzled the user / tak jak dostaje je frontend:
@@ -448,3 +439,15 @@ async def test_options_port_errors(hass: HomeAssistant, port: int) -> None:
     )
     assert result["errors"] == {CONF_SOURCE_HOST: "invalid_host"}
     assert entry.data == {CONF_PORT: 4196, CONF_SOURCE_HOST: "192.168.1.20"}
+
+
+async def test_flow_listen_only_ignores_converter_fields(
+    hass: HomeAssistant, port: int, records: list, sent
+) -> None:
+    # The converter fields matter only for polling / pola konwertera tylko przy odpytywaniu
+    result = await _start(hass, {CONF_PORT: port, "converter_host": "not used"})
+    await replay(records, "127.0.0.1", port, speed=0)
+    result = await _finish(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {CONF_TIMEOUT: 5, CONF_T15_CONTACT: True}
+    assert sent == []

@@ -3,26 +3,18 @@
     "step": {
       "user": {
         "title": "Hewalex heat pump",
-        "description": "By default the integration only listens to RS485 traffic between the heat pump controller and the ekontrol module. Set your RS485-to-Ethernet converter (e.g. Waveshare in UDP mode) to send to this Home Assistant on the port below. After you submit, the integration waits up to {seconds} s for the controller's serial number.",
+        "description": "By default the integration only listens to RS485 traffic between the heat pump controller and the ekontrol module. Set your RS485-to-Ethernet converter (e.g. Waveshare in UDP mode) to send to this Home Assistant on the port below. After you submit, the integration waits up to {seconds} s for the controller's serial number. In the polling modes also enter the converter IP address and port for requests (the fields at the bottom of the form).",
         "data": {
           "port": "UDP port for incoming data",
           "source_host": "Sender IP address (optional)",
-          "polling": "Mode"
-        },
-        "data_description": {
-          "port": "The port in Home Assistant that the converter sends data to (in the converter: Destination Port), 4196 by default.",
-          "source_host": "Only data from this address is accepted, the rest is ignored. Usually the converter's IP address; if another device forwards the data, enter its address. Leave empty to accept data from any sender.",
-          "polling": "Listen only: ekontrol polls the controller and the integration listens. Polling next to ekontrol: the integration also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol: only the converter is connected to the controller and the integration asks for all data itself (not tested on a real device yet)."
-        }
-      },
-      "converter": {
-        "title": "Converter",
-        "description": "In the polling modes the integration sends its requests to the converter, which puts them on the RS485 bus. The answers come back like the rest of the data, to the UDP port from the first step.",
-        "data": {
+          "polling": "Mode",
           "converter_host": "Converter IP address for requests",
           "converter_port": "Converter port for requests"
         },
         "data_description": {
+          "port": "The port in Home Assistant that the converter sends data to (in the converter: Destination Port), 4196 by default.",
+          "source_host": "Only data from this address is accepted, the rest is ignored. Usually the converter's IP address; if another device forwards the data, enter its address. Leave empty to accept data from any sender.",
+          "polling": "Listen only: ekontrol polls the controller and the integration listens. Polling next to ekontrol: the integration also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol: only the converter is connected to the controller and the integration asks for all data itself (not tested on a real device yet).",
           "converter_host": "Only in the polling modes: the converter the integration sends its requests to (in the converter: Device IP).",
           "converter_port": "Only in the polling modes: the port on which the converter receives requests (in the converter: Device Port), 4196 by default."
         }

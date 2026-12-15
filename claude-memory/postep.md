@@ -550,3 +550,11 @@
   pompie PCCO SPLIT 13 kW z oprogramowaniem sterownika w wersji 2u”. Opis „Monitoring pompy ciepła Hewalex
   PCCO SPLIT 13KW” to opis repozytorium na GitHubie (About), nie w plikach; użytkownik zmienia go sam na
   „Monitoring pompy ciepła Hewalex” (brak `gh` na VM). 521 testów. Niezacommitowane.
+- **Wydane 1.0.0b6 (2026-12-15):** commity 35b85f5 („Ostatnie dane” z sekundami, sprzęt w README) i 5a80526
+  „Release v1.0.0b6”, tag v1.0.0b6, push. Wydanie na GitHubie tworzy użytkownik.
+- **2026-12-15 (cd.):** kreator: pola „Adres IP konwertera do zapytań” i „Port konwertera do zapytań” są
+  w pierwszym formularzu pod trybem (HA nie pokazuje pól zależnie od wyboru; drugi krok „converter”
+  użytkownik przeoczył i uznał, że tych pól nie ma). Krok „converter” usunięty; błędy (w tym `no_answer`)
+  wracają do kroku `user`; w trybie „tylko nasłuch” pola konwertera ignorowane. README krok 3, CHANGELOG.
+  521 testów. Niezacommitowane.
+- **2026-12-15 (cd. 2):** README: usunięte „(a multiple of 32)” / „(wielokrotność 32)” przy Instruction Time out. Niezacommitowane.

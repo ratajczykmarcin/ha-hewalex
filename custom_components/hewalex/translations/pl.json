@@ -3,26 +3,18 @@
     "step": {
       "user": {
         "title": "Pompa ciepła Hewalex",
-        "description": "Domyślnie integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika.",
+        "description": "Domyślnie integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika. W trybach z odpytywaniem podaj też adres IP i port konwertera do zapytań (pola na dole formularza).",
         "data": {
           "port": "Port UDP do odbioru danych",
           "source_host": "Adres IP nadawcy danych (opcjonalnie)",
-          "polling": "Tryb pracy"
-        },
-        "data_description": {
-          "port": "Port w Home Assistant, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196.",
-          "source_host": "Integracja przyjmie dane tylko z tego adresu, a inne odrzuci. Zwykle to adres IP konwertera; jeśli dane przekazuje inne urządzenie, podaj jego adres. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
-          "polling": "Tylko nasłuch: ekontrol odpytuje sterownik, a integracja słucha. Odpytywanie przy ekontrol: integracja dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol: do sterownika jest podłączony tylko konwerter, a integracja sama pyta o wszystkie dane (jeszcze nie testowane na prawdziwym urządzeniu)."
-        }
-      },
-      "converter": {
-        "title": "Konwerter",
-        "description": "W trybach z odpytywaniem integracja wysyła zapytania do konwertera, a on przekazuje je na magistralę RS485. Odpowiedzi wracają jak pozostałe dane, na port UDP z pierwszego kroku.",
-        "data": {
+          "polling": "Tryb pracy",
           "converter_host": "Adres IP konwertera do zapytań",
           "converter_port": "Port konwertera do zapytań"
         },
         "data_description": {
+          "port": "Port w Home Assistant, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196.",
+          "source_host": "Integracja przyjmie dane tylko z tego adresu, a inne odrzuci. Zwykle to adres IP konwertera; jeśli dane przekazuje inne urządzenie, podaj jego adres. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
+          "polling": "Tylko nasłuch: ekontrol odpytuje sterownik, a integracja słucha. Odpytywanie przy ekontrol: integracja dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol: do sterownika jest podłączony tylko konwerter, a integracja sama pyta o wszystkie dane (jeszcze nie testowane na prawdziwym urządzeniu).",
           "converter_host": "Tylko w trybach z odpytywaniem: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
           "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196."
         }

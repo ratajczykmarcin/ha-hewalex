@@ -72,7 +72,7 @@ next to ekontrol.
 | Setting | Value |
 |---|---|
 | Enable Multi-host | Yes |
-| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms (a multiple of 32) |
+| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms |
 | RS485 Conflict Time Gap (Vircom: RS485 bus conflict detection) | on, 20 ms: send only after the bus has been idle for 20 ms |
 
 ## Installation
@@ -90,8 +90,8 @@ next to ekontrol.
    **Hewalex (custom integration)**.
 2. Enter the **UDP port for incoming data** (4196 by default), optionally the **Sender IP address**,
    and choose the **Mode** (see [Modes](#modes); listen only by default).
-3. In the polling modes, enter the **Converter IP address for requests** and the **Converter port for
-   requests**: the integration sends its requests there.
+3. In the polling modes, enter in the same form the **Converter IP address for requests** and the
+   **Converter port for requests**: the integration sends its requests there.
 4. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
    then creates the device. In the mode without ekontrol it first listens for 10 s whether ekontrol is
    there after all (if so, it sends nothing and asks you to choose another mode), then asks the
@@ -238,7 +238,7 @@ Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez ko
 | Ustawienie | Wartość |
 |---|---|
 | Enable Multi-host | Yes |
-| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms (wielokrotność 32) |
+| Instruction Time out (Vircom: maximum wait time of RS485 query command) | 224 ms |
 | RS485 Conflict Time Gap (Vircom: RS485 bus conflict detection) | włączone, 20 ms: nadawanie dopiero po 20 ms ciszy na magistrali |
 
 
@@ -255,8 +255,8 @@ Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez ko
    oraz usługi → Dodaj integrację → Hewalex (custom integration)**.
 2. Podaj **Port UDP do odbioru danych** (domyślnie 4196), opcjonalnie **Adres IP nadawcy danych**
    i wybierz **Tryb pracy** (zob. [Tryby pracy](#tryby-pracy); domyślnie tylko nasłuch).
-3. W trybach z odpytywaniem podaj **Adres IP konwertera do zapytań** i **Port konwertera do zapytań**:
-   tam integracja wysyła zapytania.
+3. W trybach z odpytywaniem podaj w tym samym formularzu **Adres IP konwertera do zapytań** i **Port
+   konwertera do zapytań**: tam integracja wysyła zapytania.
 4. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
    W trybie bez ekontrol najpierw przez 10 s sprawdza, czy ekontrol jednak jest (jeśli tak, nic nie wysyła
    i prosi o wybór innego trybu), a potem sama pyta sterownik o numer seryjny.

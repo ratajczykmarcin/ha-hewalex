@@ -100,17 +100,17 @@ MODE_SELECTOR = SelectSelector(
     )
 )
 
+# One form: Home Assistant cannot show fields depending on the chosen mode, so the converter
+# fields are always there, described as needed only for polling (a second step for them went
+# unnoticed, user 2026-12-15). Jeden formularz: HA nie pokazuje pól zależnie od wybranego
+# trybu, więc pola konwertera są zawsze, z opisem „tylko przy odpytywaniu” (drugi krok był
+# niezauważalny, użytkownik 2026-12-15).
 USER_SCHEMA = vol.Schema(
     {
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): _number(1, 65535),
         vol.Optional(CONF_SOURCE_HOST): str,
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
-    }
-)
-
-CONVERTER_SCHEMA = vol.Schema(
-    {
-        vol.Optional(CONF_CONVERTER_HOST): str,  # checked in the step / sprawdzany w kroku
+        vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
         vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
     }
 )
@@ -134,7 +134,6 @@ OPTIONS_SCHEMA = vol.Schema(
 )
 
 SERIAL_BLOCK = PCCO_READ_BLOCKS[0]  # (100, 60): holds the serial number 106-109 / numer seryjny
-NO_ANSWER = "no_answer"
 
 
 def _valid_ip(text: str) -> bool:
@@ -177,60 +176,41 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         return HewalexOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the port, the optional converter IP and the mode / port, IP i tryb."""
+        """Port, sender IP, mode and the converter for polling / port, nadawca, tryb, konwerter."""
         errors, self._errors = self._errors, {}
         if user_input is not None:
             port: int = user_input[CONF_PORT]
             source = (user_input.get(CONF_SOURCE_HOST) or "").strip()
+            host = (user_input.get(CONF_CONVERTER_HOST) or "").strip()
+            mode = user_input.get(CONF_POLLING, POLLING_OFF)
             self._async_abort_entries_match({CONF_PORT: port})
             if source and not _valid_ip(source):
                 errors[CONF_SOURCE_HOST] = "invalid_host"
+            if mode != POLLING_OFF and not _valid_ip(host):
+                errors[CONF_CONVERTER_HOST] = "invalid_host"
             if not errors:
                 self._data = {CONF_PORT: port}
                 if source:
                     self._data[CONF_SOURCE_HOST] = source
-                self._mode = user_input.get(CONF_POLLING, POLLING_OFF)
-                if self._mode != POLLING_OFF:
-                    return await self.async_step_converter()
+                self._mode = mode
+                self._converter = (
+                    {}
+                    if mode == POLLING_OFF
+                    else {
+                        CONF_CONVERTER_HOST: host,
+                        CONF_CONVERTER_PORT: user_input[CONF_CONVERTER_PORT],
+                    }
+                )
                 if await self._async_bind():
                     return await self.async_step_wait()
                 errors["base"] = "cannot_bind"
 
-        suggested = user_input or {**self._data, CONF_POLLING: self._mode}
+        suggested = user_input or {**self._data, CONF_POLLING: self._mode, **self._converter}
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
             errors=errors,
             description_placeholders={"seconds": str(WAIT_FOR_DATA_SECONDS)},
-        )
-
-    async def async_step_converter(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Where the requests go: the converter's IP and port / dokąd idą zapytania."""
-        errors, self._errors = self._errors, {}
-        if user_input is not None:
-            host = (user_input.get(CONF_CONVERTER_HOST) or "").strip()
-            if not _valid_ip(host):
-                errors[CONF_CONVERTER_HOST] = "invalid_host"
-            else:
-                self._converter = {
-                    CONF_CONVERTER_HOST: host,
-                    CONF_CONVERTER_PORT: user_input[CONF_CONVERTER_PORT],
-                }
-                if await self._async_bind():
-                    return await self.async_step_wait()
-                errors["base"] = "cannot_bind"
-
-        # The converter IP filter from the first step is a good first guess
-        # Filtr IP konwertera z pierwszego kroku to dobra pierwsza podpowiedź
-        suggested = user_input or self._converter
-        if not suggested and self._data.get(CONF_SOURCE_HOST):
-            suggested = {CONF_CONVERTER_HOST: self._data[CONF_SOURCE_HOST]}
-        return self.async_show_form(
-            step_id="converter",
-            data_schema=self.add_suggested_values_to_schema(CONVERTER_SCHEMA, suggested),
-            errors=errors,
         )
 
     async def async_step_wait(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -261,9 +241,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
             await self._listener.async_stop()
             self._listener = None
         if self._serial is None:
-            # A wrong converter address is fixed in its own step / zły adres konwertera: jego krok
-            back = "converter" if self._errors["base"] == NO_ANSWER else "user"
-            return self.async_show_progress_done(next_step_id=back)
+            return self.async_show_progress_done(next_step_id="user")
         return self.async_show_progress_done(next_step_id="finish")
 
     async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -354,7 +332,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         finally:
             poller.close()
             remove()
-        self._query_error = NO_ANSWER
+        self._query_error = "no_answer"
         return None
 
     def _diagnose(self) -> str:
