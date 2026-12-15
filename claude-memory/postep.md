@@ -2,7 +2,25 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **KONIEC DNIA 2026-12-13 (wieczór). Wersja 1.0.0b3 wypchnięta** (commit `a5df4e0` „Release v1.0.0b3” +
+- **KONIEC DNIA 2026-12-14. Wersja 1.0.0b5 wydana** (commit `d3ff4e3` „Release v1.0.0b5” + tag `v1.0.0b5`,
+  wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b4). 520 testów, ruff czysty.
+  Lokalnie niezacommitowane: usunięta pusta linia w sekcji 1.0.0b5 CHANGELOG i te notatki.
+  Co doszło 2026-12-14 (b4 + b5): atrybuty rejestru przy każdej encji (`value`, `raw_value`, `adr`, `name`,
+  `action`, `b`, `multiplier`, `unit`, nastawy `min`/`max`/`step` z `geco/limits.py`, `form_array`,
+  `array_bits_text`, `bit`; stały opis bez historii); port UDP i adres IP nadawcy w opcjach; T15 domyślnie
+  styk, encja „Czujnik przepływu S15”; −50/130 °C pokazywane tak jak podaje sterownik (także T12/T13 jako
+  termostaty, czujniki termostatu zostają); jednoznaczne nazwy pól (port do odbioru danych, adres IP nadawcy,
+  adres i port konwertera do zapytań); interwał ≥ 20 s; README: polska część = wzorzec użytkownika, angielska
+  dopasowana, tabela pól, połączenie RS485-2 w szeregu z ekontrol, bez odwołań do Node-RED.
+  Przy następnej sesji:
+  1. Zapytać o wrażenia z b5 na RPi i głównym HA: atrybuty, nazwy pól (po aktualizacji Ctrl+F5), czy
+     włączył *Wejście T15 to styk* na starych wpisach (mają zapisane False), adres IP nadawcy na RPi
+     (dane przychodzą z głównego HA 192.168.2.122, nie z konwertera: puste albo .122).
+  2. Kandydaci na dalsze kroki (do ustalenia z użytkownikiem): przepięcie automatyzacji i kart na nowe
+     encje i usunięcie sensorów MQTT; tryb odpytywania na głównym HA zamiast Node-RED; sprawdzenie
+     Multi-host wyłączonego (zdublowane odpowiedzi); stabilne 1.0.0; etap 6 (zapis nastaw, zakresy z
+     `geco/limits.py` sprawdzić na sterowniku: lista Node-RED różni się w 18 nastawach).
+- **(Nieaktualne) KONIEC DNIA 2026-12-13 (wieczór). Wersja 1.0.0b3 wypchnięta** (commit `a5df4e0` „Release v1.0.0b3” +
   tag `v1.0.0b3`; wcześniej `1c85c49` + tag `v1.0.0b2`). Wersja 1.x z punktami 1–5 gotowa: tryb
   „odpytywanie przy ekontrol” (sprawdzony na żywo z VM i z RPi) i tryb „bez ekontrol” (tylko testy, w UI,
   README i CHANGELOG oznaczony „nie testowane na prawdziwym urządzeniu”). 508 testów, ruff czysty.
@@ -523,3 +541,12 @@
   odczytami, co najmniej 20 s”. Nowy atrybut `raw_value` (wartość wprost z rejestru); atrybuty liczone
   z surowej wartości (`register_attributes(register, raw)`, encje podają tylko adres). README, CHANGELOG.
   520 testów. Niezacommitowane.
+- **Wydane 1.0.0b5 (2026-12-14):** commity c433568 (nazwy pól, `raw_value`, interwał ≥ 20 s) i d3ff4e3
+  „Release v1.0.0b5”, tag v1.0.0b5, push. Wydanie na GitHubie tworzy użytkownik. Lokalnie (niezacommitowane):
+  usunięta pusta linia między punktami „Changed” w sekcji 1.0.0b5 CHANGELOG (release.py scalił dwa nagłówki
+  „### Changed” z Unreleased; na przyszłość dopisywać do istniejącego nagłówka).
+- **2026-12-15:** „Ostatnie dane” co do sekundy (prośba użytkownika; czas liczony raz na przyjście danych,
+  stan zmienia się co ~3 s przy ekontrol → więcej wpisów w historii HA). README (PL i EN): „Testowana na
+  pompie PCCO SPLIT 13 kW z oprogramowaniem sterownika w wersji 2u”. Opis „Monitoring pompy ciepła Hewalex
+  PCCO SPLIT 13KW” to opis repozytorium na GitHubie (About), nie w plikach; użytkownik zmienia go sam na
+  „Monitoring pompy ciepła Hewalex” (brak `gh` na VM). 521 testów. Niezacommitowane.

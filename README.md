@@ -7,7 +7,8 @@
 > are used here only to identify the devices this integration works with. Use it at your own risk.
 
 Custom integration for **Hewalex PCCO heat pumps with the G-426 controller**. It reads the heat pump's
-data from the RS485 bus through an RS485-to-Ethernet converter and shows it in Home Assistant.
+data from the RS485 bus through an RS485-to-Ethernet converter and shows it in Home Assistant. Tested on
+a **PCCO SPLIT 13 kW** heat pump with controller software version **2u**.
 
 **[Polski opis niżej](#polski)**
 
@@ -149,7 +150,7 @@ be enabled in Home Assistant (entity settings → Enabled).
   name), `action` (`r` read, `r/w` read and write), `b` (bytes), `multiplier`, `unit`; for settings also
   `min`, `max` and `step`, for named states `form_array` (the state names), for bits `array_bits_text`
   (the bit descriptions).
-- **Last data** shows when controller data last arrived, also during an outage.
+- **Last data** shows when controller data last arrived (to the second), also during an outage.
 
 ## Diagnostics
 
@@ -187,9 +188,12 @@ be enabled in Home Assistant (entity settings → Enabled).
 > na własne ryzyko.
 
 Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje dane pompy z magistrali
-RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant.
+RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant. Testowana na pompie **PCCO SPLIT
+13 kW** z oprogramowaniem sterownika w wersji **2u**.
 
 > **Wersja beta 1.0.** Dostępne są wszystkie znane wartości. Tylko odczyt.
+
+Projekt testowany 
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
@@ -311,7 +315,7 @@ włączyć w Home Assistant (ustawienia encji → Włączona).
   `action` (`r` odczyt, `r/w` odczyt i zapis), `b` (liczba bajtów), `multiplier` (mnożnik), `unit`
   (jednostka); przy nastawach także `min`, `max` i `step`, przy stanach `form_array` (nazwy stanów),
   przy bitach `array_bits_text` (opisy bitów).
-- **Ostatnie dane** pokazują, kiedy ostatnio przyszły dane sterownika, także podczas przerwy.
+- **Ostatnie dane** pokazują, kiedy ostatnio przyszły dane sterownika (co do sekundy), także podczas przerwy.
 
 **Diagnostyka:** **Ustawienia → Urządzenia oraz usługi → Hewalex → ⋮ → Pobierz diagnostykę** (bez numeru
 seryjnego).

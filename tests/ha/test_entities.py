@@ -106,7 +106,7 @@ async def test_values_from_capture(
     assert installation.state == f"configuration_{installation.attributes['value'] + 1}"
     assert _state(hass, "sensor", "p316").attributes["unit_of_measurement"] == "steps"
     last = _state(hass, "sensor", "last_data").state
-    assert datetime.strptime(last, "%Y-%m-%d %H:%M")  # minute resolution / co do minuty
+    assert datetime.strptime(last, "%Y-%m-%d %H:%M:%S")  # to the second / co do sekundy
 
     # T12 is a thermostat (p1450 = 2): contact closed = heating demand. The temperature entity
     # still shows what the controller gives (130.0 = closed) / T12 to termostat (p1450 = 2):
@@ -157,6 +157,21 @@ async def test_thermostat_open_heats(hass: HomeAssistant, entry: MockConfigEntry
     listener.feed(_response(152, (-500).to_bytes(2, "little", signed=True)))
     await hass.async_block_till_done()
     assert _state(hass, "binary_sensor", "p152_thermostat").state == STATE_ON
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_last_data_to_the_second(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # Worked out once per data arrival: the same text until new data comes
+    # Liczone raz na przyjście danych: ten sam tekst, dopóki nie przyjdą nowe dane
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(76, b"\x00\x00"))
+    await hass.async_block_till_done()
+    first = _state(hass, "sensor", "last_data")
+    assert datetime.strptime(first.state, "%Y-%m-%d %H:%M:%S")
+    entry.runtime_data.async_set_updated_data(frozenset())  # no new data / bez nowych danych
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "last_data").last_updated == first.last_updated
     await hass.config_entries.async_unload(entry.entry_id)
 
 

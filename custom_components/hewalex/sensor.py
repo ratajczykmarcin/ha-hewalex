@@ -225,17 +225,23 @@ class HewalexClockSensor(HewalexEntity, SensorEntity):
 
 
 class HewalexLastDataSensor(HewalexEntity, SensorEntity):
-    """When controller data last arrived, to the minute, e.g. "2026-12-13 10:15".
+    """When controller data last arrived, to the second, e.g. "2026-12-13 10:15:42".
 
-    Kiedy ostatnio przyszły dane sterownika, co do minuty, np. „2026-12-13 10:15”.
+    Kiedy ostatnio przyszły dane sterownika, co do sekundy, np. „2026-12-13 10:15:42”.
 
-    Always available, so during an outage it shows when the data stopped.
-    Zawsze dostępny, więc podczas przerwy pokazuje, kiedy dane przestały przychodzić.
+    Always available, so during an outage it shows when the data stopped. Seconds were asked
+    for by the user (2026-12-15); with ekontrol the state changes every ~3 s. The time is
+    worked out once per data arrival, so it does not flicker between two seconds.
+    Zawsze dostępny, więc podczas przerwy pokazuje, kiedy dane przestały przychodzić. Sekundy
+    na prośbę użytkownika (2026-12-15); przy ekontrol stan zmienia się co ok. 3 s. Czas jest
+    liczony raz na każde przyjście danych, więc nie przeskakuje między dwiema sekundami.
     """
 
     def __init__(self, coordinator: HewalexCoordinator) -> None:
         super().__init__(coordinator, "last_data", diagnostic=True)
         self._written: str | None = None
+        self._arrival: float | None = None  # listener's last_data_at / znacznik z odbiornika
+        self._text: str | None = None
 
     @property
     def available(self) -> bool:
@@ -243,10 +249,15 @@ class HewalexLastDataSensor(HewalexEntity, SensorEntity):
 
     @property
     def native_value(self) -> str | None:
-        silent = self.coordinator.listener.seconds_since_data()
-        if silent is None:
+        listener = self.coordinator.listener
+        arrival = listener.last_data_at
+        if arrival is None:
             return None
-        return (dt_util.now() - timedelta(seconds=silent)).strftime("%Y-%m-%d %H:%M")
+        if arrival != self._arrival:
+            silent = listener.seconds_since_data() or 0.0
+            moment = dt_util.now() - timedelta(seconds=silent)
+            self._arrival, self._text = arrival, moment.strftime("%Y-%m-%d %H:%M:%S")
+        return self._text
 
     @callback
     def _handle_coordinator_update(self) -> None:

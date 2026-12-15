@@ -6,6 +6,11 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- "Last data" shows the time to the second, e.g. "2026-12-15 10:15:42". With ekontrol its state
+  changes about every 3 s.
+
 ## [1.0.0b5] - 2026-12-14
 
 ### Added
@@ -16,7 +21,6 @@ All notable changes to this integration are listed here. Versions follow
 
 - The polling interval is at least 20 s; its description says shortly that it is the longest time
   between two full reads.
-
 - Clearer names of the port and address fields in the setup and the options: "UDP port for incoming
   data", "Sender IP address", "Converter IP address for requests" and "Converter port for requests",
   each saying which converter setting it matches. The README lists every field.
