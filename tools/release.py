@@ -140,17 +140,36 @@ def section(changelog: str, version: str) -> str:
     return Changelog.parse(changelog).get(version).body
 
 
-def _merge(bodies: list[str]) -> str:
-    """Join sections, grouping by subsection / łączy sekcje, grupując po podsekcjach."""
+def _split(body: str) -> tuple[str, str]:
+    """Text before the first subsection, and the subsections.
+
+    Tekst przed pierwszą podsekcją oraz podsekcje.
+    """
+    match = re.search(r"^### ", body, flags=re.MULTILINE)
+    if match is None:
+        return body.strip(), ""
+    return body[: match.start()].strip(), body[match.start() :]
+
+
+def _merge(bodies: list[str], intro: str = "") -> str:
+    """Join sections, grouping by subsection / łączy sekcje, grupując po podsekcjach.
+
+    Text before the first subsection (e.g. "First beta of version 1.0.") belongs to its own
+    release and is left out; ``intro`` goes on top.
+    Tekst przed pierwszą podsekcją (np. „First beta of version 1.0.”) dotyczy tylko swojego
+    wydania i jest pomijany; ``intro`` trafia na górę.
+    """
     groups: dict[str, list[str]] = {}
     for body in bodies:
-        for chunk in re.split(r"^### ", body, flags=re.MULTILINE):
+        for chunk in re.split(r"^### ", _split(body)[1], flags=re.MULTILINE):
             if not chunk.strip():
                 continue
             title, _, text = chunk.partition("\n")
             groups.setdefault(title.strip(), []).append(text.strip())
     order = [t for t in SUBSECTIONS if t in groups] + [t for t in groups if t not in SUBSECTIONS]
-    return "\n\n".join(f"### {title}\n\n" + "\n".join(groups[title]) for title in order)
+    parts = [intro] if intro else []
+    parts += [f"### {title}\n\n" + "\n".join(groups[title]) for title in order]
+    return "\n\n".join(parts)
 
 
 def bump_changelog(changelog: str, version: str, today: str) -> str:
@@ -168,9 +187,8 @@ def bump_changelog(changelog: str, version: str, today: str) -> str:
         raise ValueError("nothing under [Unreleased] / brak zmian w [Unreleased]")
 
     bodies = [document.get(name).body for name in reversed(betas)] + [unreleased.body]
-    new = Section(
-        version, f"## [{version}] - {today}", _merge(bodies) if betas else unreleased.body
-    )
+    merged = _merge(bodies, _split(unreleased.body)[0]) if betas else unreleased.body
+    new = Section(version, f"## [{version}] - {today}", merged)
     unreleased.body = ""
     kept = [s for s in document.sections if s.name not in betas and s is not unreleased]
     document.sections = [unreleased, new, *kept]

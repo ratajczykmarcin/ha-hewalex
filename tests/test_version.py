@@ -97,6 +97,19 @@ def test_betas_then_stable() -> None:
     assert bump_changelog(beta2, "0.2.0", "2026-12-13").count("- Beta bug.") == 1
 
 
+def test_stable_leaves_out_beta_intros() -> None:
+    # "First beta" describes only that beta; it must not become a subsection of the stable one
+    # „First beta” dotyczy tylko tej bety; nie może zostać podsekcją wersji stabilnej
+    beta1 = bump_changelog(
+        SAMPLE.replace("### Added\n\n- New", "First beta.\n\n### Added\n\n- New", 1),
+        "0.2.0b1",
+        "2026-12-11",
+    )
+    assert section(beta1, "0.2.0b1").startswith("First beta.\n\n### Added")
+    stable = bump_changelog(_add_unreleased(beta1, "Stable now."), "0.2.0", "2026-12-12")
+    assert section(stable, "0.2.0") == "Stable now.\n\n### Added\n\n- New entities."
+
+
 def test_parse_orders_prereleases() -> None:
     versions = ["0.3.1", "0.3.0", "0.3.0rc1", "0.3.0b2", "0.3.0b1", "0.3.0a1", "0.2.10"]
     assert sorted(versions, key=parse, reverse=True) == versions

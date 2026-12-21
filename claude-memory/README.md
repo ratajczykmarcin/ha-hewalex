@@ -51,5 +51,9 @@ Ten katalog to pamięć Claude dla tego projektu. Czytaj na starcie sesji.
 - Produkcyjny HA (HA OS, Node-RED jako dodatek): od 1.0.0b1 integracja działa tam równolegle w trybie
   nasłuchu (port 4198). Testy najpierw lokalnie i na RPi (192.168.2.204).
 - Commity, push, tagi tylko za wyraźną zgodą użytkownika; wydania na GitHubie tworzy użytkownik ręcznie.
+- **Kolejność wydań na GitHubie** (sprawdzone 2026-12-21 przez API): wydania z tego samego dnia GitHub
+  układa według nazwy tagu porównywanej jak tekst („v1.0.0b9” przed „v1.0.0b10”), a HACS/Marketplace
+  bierze **pierwsze** przedwydanie z tej listy jako najnowsze (`repositories/base.py`, `data.prerelease`).
+  Nie wydawać tego samego dnia wersji, której numer ma więcej cyfr niż poprzednia (b9 → b10, b99 → b100).
   Przed commitem: przejrzeć diff pod kątem numeru seryjnego, MAC, e-maila.
 - Python dla HA: 3.14.

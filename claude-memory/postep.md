@@ -9,8 +9,9 @@
   usunięciu i ponownym dodaniu urządzenia encje domyślnie włączone wracały wyłączone (opis w dzienniku na
   dole). Wydanie na GitHubie tworzy użytkownik. 523 testy. Następnie: zapytać, czy na RPi po b9 encje
   1176/1178 włączyły się same (ok. 30 s po starcie HA).
-  Potem (niezacommitowane, czeka na decyzję o commicie i 1.0.0b10): interwał i adresy integracji
-  w formularzu dodawania (opis w dzienniku na dole).
+  Potem **1.0.0b10** (commity `4961856` i `cf66321` „Release v1.0.0b10”, tag `v1.0.0b10`, push):
+  interwał i adresy integracji w formularzu dodawania (opis w dzienniku na dole). Wydanie na GitHubie
+  tworzy użytkownik. 526 testów. Następnie: zapytać o wrażenia z b10 (formularz dodawania po Ctrl+F5).
 - **KONIEC DNIA 2026-12-15. Wersja 1.0.0b7 wydana** (commit `109e658` „Release v1.0.0b7” + tag `v1.0.0b7`,
   wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b6: `5a80526` + tag `v1.0.0b6`).
   521 testów, ruff czysty. Lokalnie niezacommitowane tylko te notatki (`postep.md`).
@@ -616,3 +617,17 @@
   bez ekontrol z wybranego adresu. `self._converter` → `self._polling`. Tłumaczenia: pola w config.step.user
   z przedrostkiem „Tylko w trybach z odpytywaniem:”, opis kroku. Nowy test: każde pole obu formularzy
   ma nazwę i opis w en i pl. README krok 3 (PL i EN), CHANGELOG. 526 testów, ruff czysty. Niezacommitowane.
+- **Wydane 1.0.0b10 (2026-12-21):** commity 4961856 i cf66321 „Release v1.0.0b10”, tag v1.0.0b10,
+  push. Wydanie na GitHubie tworzy użytkownik.
+- Na stronie wydań b10 jest pod b9 i b8. Przyczyna (API GitHuba): daty dobre (b8 17:47, b9 18:00, b10
+  18:11 UTC), ale wydania z tego samego dnia GitHub sortuje po nazwie tagu jak tekst; API zwraca b9, b8,
+  b10, b7. HACS (kod `hacs/integration` `repositories/base.py`) bierze pierwsze przedwydanie z API jako
+  dostępne → oferuje b9; przy zainstalowanej b9 nie pokaże b10 jako aktualizacji (AwesomeVersion: b10 > b9,
+  więc z b10 nie proponuje cofnięcia). Rekomendacja dla użytkownika: usunąć na GitHubie wydania (nie tagi)
+  v1.0.0b8 i v1.0.0b9 i dopisać ich opisy do wydania v1.0.0b10; doraźnie wybrać v1.0.0b10 ręcznie w HACS.
+  Zasada na przyszłość dopisana w README.md pamięci.
+- Użytkownik usunął wydania v1.0.0b8 i v1.0.0b9 (tagi zostały) i zmienił opis b10. Decyzja: stabilna
+  **1.0.0** (ten sam kod co b10). Skrypt wydań: zdanie wstępne bety („First beta of version 1.0.”) nie
+  trafia już jako podsekcja do wersji stabilnej (`_split`, test). README: „Status: version 1.0.” /
+  „Wersja 1.0.”. Po wydaniu użytkownik ma usunąć wydanie v1.0.0b10 (ten sam dzień: „v1.0.0b10” jako tekst
+  przed „v1.0.0”, HACS z betami pokazywałby b10).
