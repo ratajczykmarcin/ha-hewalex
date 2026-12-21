@@ -6,90 +6,14 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
-## [1.0.0b10] - 2026-12-21
-
-### Changed
-
-- When adding the integration, the polling interval and the integration's physical and logical
-  address are in the first form too, below the converter fields; before, they could be changed only
-  later in the options.
-
-## [1.0.0b9] - 2026-12-21
-
-### Fixed
-
-- Entities enabled by default are enabled also when a removed device is added again. Home Assistant
-  remembers removed entities and brought them back disabled; now the integration enables them and
-  Home Assistant adds them about 30 seconds later. Entities you disabled yourself stay disabled.
-
-## [1.0.0b8] - 2026-12-21
-
-### Changed
-
-- The required room temperature of circuit 1 (comfort and eco) is enabled by default, also in existing
-  installations (unless you disabled it yourself).
-
-## [1.0.0b7] - 2026-12-15
-
-### Changed
-
-- When adding the integration, the converter IP address and port for requests are in the first form,
-  below the mode; before, they were in a second step that was easy to miss.
-
-## [1.0.0b6] - 2026-12-15
-
-### Changed
-
-- "Last data" shows the time to the second, e.g. "2026-12-15 10:15:42". With ekontrol its state
-  changes about every 3 s.
-
-## [1.0.0b5] - 2026-12-14
+## [1.0.0] - 2026-12-21
 
 ### Added
 
-- Attribute `raw_value`: the value read directly from the register, before scaling.
-
-### Changed
-
-- The polling interval is at least 20 s; its description says shortly that it is the longest time
-  between two full reads.
-- Clearer names of the port and address fields in the setup and the options: "UDP port for incoming
-  data", "Sender IP address", "Converter IP address for requests" and "Converter port for requests",
-  each saying which converter setting it matches. The README lists every field.
-
-## [1.0.0b4] - 2026-12-14
-
-### Added
-
-- Attributes on every entity read from the controller: `value` (the number behind the state), `adr`
-  (register address), `name` (register name), `action` (`r` or `r/w`), `b` (bytes), `multiplier`,
-  `unit`; settings also `min`, `max` and `step` (ranges from the ekontrol portal); `form_array` for named
-  states, `array_bits_text` for bit fields, `bit` for single bits. These fixed details are not stored in
-  the history.
-- The UDP port and the IP filter can be changed later in the options.
-
-### Changed
-
-- Input T15 is a contact (flow switch S15) by default in new installations. Existing installations
-  keep their setting; it can be changed in the options.
-- The contact on input T15 is called "Flow switch S15" ("Czujnik przepływu S15").
-- Temperatures of −50.0 °C and 130.0 °C (open or short circuit) are shown as the controller gives
-  them instead of "unknown"; the *Sensor T1–T16 status* entities say whether a measurement is correct.
-- Room inputs T12 and T13 used as thermostats keep showing their temperature as the controller gives
-  it, next to the *Room thermostat* sensors (it was unavailable before).
-
-## [1.0.0b3] - 2026-12-13
-
-### Changed
-
-- Numbers in the setup and options forms (port, minutes, interval, addresses) are typed into boxes
-  instead of sliders, and no field carries the "required" asterisk any more: every field has a default.
-- The mode description in the options is shorter.
-
-## [1.0.0b2] - 2026-12-13
-
-### Added
-
+- Serial number sensor (diagnostic) and "Last data": when controller data last arrived, to the minute.
+- Mixing valve configuration shown as none, heating circuit or heating installation.
+- Enum sensors have a `value` attribute with the number behind the state.
+- The expansion valve opening is shown in steps.
 - Mode setting, during setup and in the options. The default is still listen only.
   - **Polling next to ekontrol**: the integration also reads all values itself, only in the quiet
     moments between ekontrol's requests and spread between ekontrol's own full reads. Tested on the
@@ -99,27 +23,50 @@ All notable changes to this integration are listed here. Versions follow
     nothing if ekontrol is heard.
 - Polling settings: converter IP address and port, interval, the integration's own bus address.
 - Diagnostics: the mode and the integration's own requests, answers and timeouts.
-
-### Changed
-
-- Sensor T7 is called "Heating return temperature (T7)", as on the controller and in the ekontrol
-  portal, instead of the register name "hot water inlet to condenser".
-
-## [1.0.0b1] - 2026-12-13
-
-First beta of version 1.0.
-
-### Added
-
-- Serial number sensor (diagnostic) and "Last data": when controller data last arrived, to the minute.
-- Mixing valve configuration shown as none, heating circuit or heating installation.
-- Enum sensors have a `value` attribute with the number behind the state.
-- The expansion valve opening is shown in steps.
+- Attributes on every entity read from the controller: `value` (the number behind the state), `adr`
+  (register address), `name` (register name), `action` (`r` or `r/w`), `b` (bytes), `multiplier`,
+  `unit`; settings also `min`, `max` and `step` (ranges from the ekontrol portal); `form_array` for named
+  states, `array_bits_text` for bit fields, `bit` for single bits. These fixed details are not stored in
+  the history.
+- The UDP port and the IP filter can be changed later in the options.
+- Attribute `raw_value`: the value read directly from the register, before scaling.
 
 ### Changed
 
 - Controller time is shown as date and time to the minute (for example "2026-12-13 10:15") instead of
   "41 seconds ago", and changes at most once a minute. It is now a regular sensor, not a diagnostic one.
+- Sensor T7 is called "Heating return temperature (T7)", as on the controller and in the ekontrol
+  portal, instead of the register name "hot water inlet to condenser".
+- Numbers in the setup and options forms (port, minutes, interval, addresses) are typed into boxes
+  instead of sliders, and no field carries the "required" asterisk any more: every field has a default.
+- The mode description in the options is shorter.
+- Input T15 is a contact (flow switch S15) by default in new installations. Existing installations
+  keep their setting; it can be changed in the options.
+- The contact on input T15 is called "Flow switch S15" ("Czujnik przepływu S15").
+- Temperatures of −50.0 °C and 130.0 °C (open or short circuit) are shown as the controller gives
+  them instead of "unknown"; the *Sensor T1–T16 status* entities say whether a measurement is correct.
+- Room inputs T12 and T13 used as thermostats keep showing their temperature as the controller gives
+  it, next to the *Room thermostat* sensors (it was unavailable before).
+- The polling interval is at least 20 s; its description says shortly that it is the longest time
+  between two full reads.
+- Clearer names of the port and address fields in the setup and the options: "UDP port for incoming
+  data", "Sender IP address", "Converter IP address for requests" and "Converter port for requests",
+  each saying which converter setting it matches. The README lists every field.
+- "Last data" shows the time to the second, e.g. "2026-12-15 10:15:42". With ekontrol its state
+  changes about every 3 s.
+- When adding the integration, the converter IP address and port for requests are in the first form,
+  below the mode; before, they were in a second step that was easy to miss.
+- The required room temperature of circuit 1 (comfort and eco) is enabled by default, also in existing
+  installations (unless you disabled it yourself).
+- When adding the integration, the polling interval and the integration's physical and logical
+  address are in the first form too, below the converter fields; before, they could be changed only
+  later in the options.
+
+### Fixed
+
+- Entities enabled by default are enabled also when a removed device is added again. Home Assistant
+  remembers removed entities and brought them back disabled; now the integration enables them and
+  Home Assistant adds them about 30 seconds later. Entities you disabled yourself stay disabled.
 
 ## [0.2.1] - 2026-12-13
 
@@ -174,17 +121,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b10...HEAD
-[1.0.0b10]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b9...v1.0.0b10
-[1.0.0b9]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b8...v1.0.0b9
-[1.0.0b8]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b7...v1.0.0b8
-[1.0.0b7]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b6...v1.0.0b7
-[1.0.0b6]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b5...v1.0.0b6
-[1.0.0b5]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...v1.0.0b5
-[1.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b3...v1.0.0b4
-[1.0.0b3]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b2...v1.0.0b3
-[1.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b1...v1.0.0b2
-[1.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0b1
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0
 [0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ratajczykmarcin/ha-hewalex/releases/tag/v0.1.0
