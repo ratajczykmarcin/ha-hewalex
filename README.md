@@ -43,7 +43,7 @@ data on its own, without ekontrol (**not tested on a real device yet**), see [Mo
 
 > **IMPORTANT:** Switch off the power of the heat pump controller before connecting any wires!
 
-In the heat pump controller (PG-426 module), find the communication connector **RS485-2** (terminals
+In the heat pump controller (G-426 module), find the communication connector **RS485-2** (terminals
 **3, 4**). It is the same connector the panel uses to talk to the ekontrol modem: connect the converter
 in parallel to the same terminals. Connection: converter (gateway) – panel – ekontrol.
 
@@ -220,7 +220,7 @@ podłączony do portu **RS485-2** sterownika równolegle z modułem ekontrol (zo
 
 > **WAŻNE:** Przed podłączaniem przewodów wyłącz zasilanie sterownika pompy ciepła dla bezpieczeństwa!
 
-W sterowniku pompy ciepła (moduł PG-426) znajdź złącze komunikacyjne **RS485-2** (zaciski **3, 4**). To jest
+W sterowniku pompy ciepła (moduł G-426) znajdź złącze komunikacyjne **RS485-2** (zaciski **3, 4**). To jest
 to samo złącze, którym panel komunikuje się z modemem ekontrol: konwerter wpinamy równolegle pod te same
 zaciski. Połączenie: konwerter (bramka) – panel – ekontrol.
 

@@ -652,3 +652,5 @@
   (tak też portal ekontrol: „Stan kontrolera PG-426”), reszta README „G-426”: zostawione jak napisał,
   zapytany o ujednolicenie (bez odpowiedzi: zostaje PG-426 w sekcji, G-426 w reszcie). Urwane zdanie
   „Projekt testowany” usunięte na prośbę użytkownika. Commit i push bez nowej wersji.
+- README: nazwa sterownika ujednolicona na „G-426” w całym README (decyzja użytkownika; w sekcji
+  o przewodach było „PG-426”).
