@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b10] - 2026-12-21
+
 ### Changed
 
 - When adding the integration, the polling interval and the integration's physical and logical
@@ -172,7 +174,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b9...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b10...HEAD
+[1.0.0b10]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b9...v1.0.0b10
 [1.0.0b9]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b8...v1.0.0b9
 [1.0.0b8]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b7...v1.0.0b8
 [1.0.0b7]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b6...v1.0.0b7
