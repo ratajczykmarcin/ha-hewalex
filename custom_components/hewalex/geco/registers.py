@@ -7,10 +7,10 @@ Rejestry to adresy bajtów w sterowniku; wartości wielobajtowe są little-endia
 
 Source: parameter list of the original Node-RED flow (taken from the manufacturer's portal),
 corrected with real bus captures (2026-12-09). The manufacturer's "multiplier" is sometimes
-wrong, so every correction below was checked on data. See claude-memory/analiza-istniejacego-systemu.md.
+wrong, so every correction below was checked on data.
 Źródło: lista parametrów z pierwotnego flow Node-RED (pochodząca z portalu producenta),
 poprawiona na podstawie nagrań magistrali (2026-12-09). „multiplier” producenta bywa błędny,
-więc każda poprawka została sprawdzona na danych. Zob. claude-memory/analiza-istniejacego-systemu.md.
+więc każda poprawka została sprawdzona na danych.
 
 Corrections vs. the Node-RED list / poprawki względem listy Node-RED:
     - scale 0.1 (not 1): 1022, 1026, 1028, 1048, 1060 (confirmed by the user / potwierdzone)
