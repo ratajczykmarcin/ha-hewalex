@@ -93,7 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> b
         _start_polling(hass, entry, coordinator)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _remove_stale_entities(hass, entry, coordinator.unique_ids)
+    _update_registry(hass, entry, coordinator)
     return True
 
 
@@ -158,17 +158,33 @@ def _ekontrol_warning() -> Callable[[Frame, float], None]:
     return watch
 
 
-def _remove_stale_entities(
-    hass: HomeAssistant, entry: HewalexConfigEntry, unique_ids: set[str]
+def _update_registry(
+    hass: HomeAssistant, entry: HewalexConfigEntry, coordinator: HewalexCoordinator
 ) -> None:
-    """Remove entities this version no longer creates, e.g. after changing the T15 option.
+    """Keep the entity registry in line with the entities this version creates.
 
-    Usuwa encje, których ta wersja już nie tworzy, np. po zmianie opcji T15.
+    - Remove entities this version no longer creates, e.g. after changing the T15 option.
+    - Enable entities that are enabled by default but registered as disabled by the
+      integration: Home Assistant restores that state when a removed device is added again,
+      and older versions created some of them disabled. Entities the user disabled stay
+      disabled. Home Assistant reloads the entry 30 s later and adds them.
+
+    Rejestr encji zgodny z encjami, które tworzy ta wersja:
+    - usuwa encje, których ta wersja już nie tworzy, np. po zmianie opcji T15;
+    - włącza encje domyślnie włączone, a w rejestrze wyłączone przez integrację: Home Assistant
+      przywraca ten stan przy ponownym dodaniu usuniętego urządzenia, a starsze wersje
+      tworzyły część z nich jako wyłączone. Wyłączone przez użytkownika zostają wyłączone.
+      Home Assistant przeładowuje wpis 30 s później i dodaje je.
     """
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id not in unique_ids:
+        if entity.unique_id not in coordinator.unique_ids:
             registry.async_remove(entity.entity_id)
+        elif (
+            entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            and entity.unique_id in coordinator.enabled_by_default
+        ):
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
 
 
 def _enable_sensor(hass: HomeAssistant, entry: HewalexConfigEntry, key: str) -> None:

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.hewalex.catalog import BINARY, BITS, SCHEDULES, SENSOR, SPECS
 from custom_components.hewalex.const import (
@@ -314,6 +315,50 @@ async def test_migration_enables_room_temperatures(hass: HomeAssistant, port: in
     assert entry.minor_version == 3
     assert registry.async_get(comfort.entity_id).disabled_by is None
     assert registry.async_get(eco.entity_id).disabled_by is er.RegistryEntryDisabler.USER
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_readded_device_enables_default_entities(hass: HomeAssistant, port: int) -> None:
+    # Home Assistant remembers removed entities and restores "disabled by the integration"
+    # when the device is added again; entities enabled by default must come back enabled
+    # Home Assistant pamięta usunięte encje i przy ponownym dodaniu urządzenia przywraca
+    # „wyłączona przez integrację”; encje domyślnie włączone muszą wrócić jako włączone
+    registry = er.async_get(hass)
+    old = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port}, version=1, minor_version=3,
+        options={CONF_TIMEOUT: 5},
+    )  # fmt: skip
+    old.add_to_hass(hass)
+    for key, disabled_by in (
+        ("p1176", er.RegistryEntryDisabler.INTEGRATION),  # enabled by default now
+        ("p1178", er.RegistryEntryDisabler.USER),  # the user's choice / wybór użytkownika
+        ("p1180", er.RegistryEntryDisabler.INTEGRATION),  # disabled by default
+    ):
+        registry.async_get_or_create(
+            "sensor", DOMAIN, f"{SERIAL}_{key}", config_entry=old, disabled_by=disabled_by
+        )
+    assert await hass.config_entries.async_remove(old.entry_id)
+
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port}, version=1, minor_version=3,
+        options={CONF_TIMEOUT: 5},
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+
+    def disabled_by(key: str) -> er.RegistryEntryDisabler | None:
+        return registry.async_get(_entity_id(hass, "sensor", key)).disabled_by  # type: ignore[union-attr]
+
+    assert disabled_by("p1176") is None
+    assert disabled_by("p1178") is er.RegistryEntryDisabler.USER
+    assert disabled_by("p1180") is er.RegistryEntryDisabler.INTEGRATION
+    # Home Assistant reloads the entry 30 s after enabling; then the entity has a state
+    # Home Assistant przeładowuje wpis 30 s po włączeniu; wtedy encja ma stan
+    assert hass.states.get(_entity_id(hass, "sensor", "p1176")) is None
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(_entity_id(hass, "sensor", "p1176")) is not None
     await hass.config_entries.async_unload(entry.entry_id)
 
 

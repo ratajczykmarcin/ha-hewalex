@@ -6,6 +6,12 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- Entities enabled by default are enabled also when a removed device is added again. Home Assistant
+  remembers removed entities and brought them back disabled; now the integration enables them and
+  Home Assistant adds them about 30 seconds later. Entities you disabled yourself stay disabled.
+
 ## [1.0.0b8] - 2026-12-21
 
 ### Changed

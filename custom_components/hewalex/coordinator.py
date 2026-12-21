@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_TIMEOUT, DEFAULT_TIMEOUT, DOMAIN, REG_HARDWARE_VERSION, REG_SOFTWARE_VERSION
@@ -50,6 +51,8 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         self.device_id: str | None = None  # set by async_setup_entry
         # Unique IDs of the entities created by the platforms / encje utworzone przez platformy
         self.unique_ids: set[str] = set()
+        # ...and of those enabled by default / ...i tych domyślnie włączonych
+        self.enabled_by_default: set[str] = set()
         # Active polling, if the user turned it on / aktywne odpytywanie, jeśli włączone
         self.poller: Poller | None = None
         self.poller_task: asyncio.Task[None] | None = None
@@ -61,9 +64,13 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         """Register values / wartości rejestrów."""
         return self.listener.store
 
-    def add_unique_ids(self, unique_ids: Iterable[str | None]) -> None:
+    def add_entities(self, entities: Iterable[Entity]) -> None:
         """Remember created entities / zapamiętuje utworzone encje."""
-        self.unique_ids.update(uid for uid in unique_ids if uid)
+        for entity in entities:
+            if entity.unique_id:
+                self.unique_ids.add(entity.unique_id)
+                if entity.entity_registry_enabled_default:
+                    self.enabled_by_default.add(entity.unique_id)
 
     @callback
     def _handle_changes(self, changed: set[int]) -> None:

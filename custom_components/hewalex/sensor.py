@@ -80,7 +80,7 @@ async def async_setup_entry(
             entities.append(HewalexVersionSensor(coordinator, spec))
         else:
             entities.append(HewalexRegisterSensor(coordinator, spec, register))
-    coordinator.add_unique_ids(entity.unique_id for entity in entities)
+    coordinator.add_entities(entities)
     async_add_entities(entities)
 
 

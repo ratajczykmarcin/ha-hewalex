@@ -2,8 +2,11 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **2026-12-21:** temperatury pokojowe CO1 (komfort, ekonomiczny) domyślnie włączone, z migracją wpisu 1.3
-  (szczegóły w dzienniku na dole). Niezacommitowane; czeka na decyzję o commicie i wydaniu.
+- **2026-12-21: wersja 1.0.0b8 wypchnięta** (commity `d4f59fd` i `c193b49` „Release v1.0.0b8”, tag
+  `v1.0.0b8`): temperatury pokojowe CO1 (komfort, ekonomiczny) domyślnie włączone, z migracją wpisu 1.3
+  (szczegóły w dzienniku na dole). Wydanie na GitHubie tworzy użytkownik. 522 testy, ruff czysty.
+  Potem poprawka (niezacommitowana, czeka na decyzję o commicie i 1.0.0b9): po usunięciu i ponownym
+  dodaniu urządzenia encje 1176/1178 były wyłączone (opis w dzienniku na dole).
 - **KONIEC DNIA 2026-12-15. Wersja 1.0.0b7 wydana** (commit `109e658` „Release v1.0.0b7” + tag `v1.0.0b7`,
   wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b6: `5a80526` + tag `v1.0.0b6`).
   521 testów, ruff czysty. Lokalnie niezacommitowane tylko te notatki (`postep.md`).
@@ -587,3 +590,15 @@
   instalacjach, jeśli wyłączyła je integracja (wyłączone przez użytkownika zostają wyłączone). README (lista
   domyślnie włączonych, PL i EN), CHANGELOG (Unreleased), test migracji. 522 testy, ruff czysty.
   Niezacommitowane.
+- **Wydane 1.0.0b8 (2026-12-21):** commity d4f59fd i c193b49 „Release v1.0.0b8”, tag v1.0.0b8,
+  push. Wydanie na GitHubie tworzy użytkownik.
+- Użytkownik na RPi usunął urządzenie, zaktualizował do b8 i dodał je ponownie: 1176/1178 nie włączyły
+  się. Przyczyna (kod HA 2026.10, `entity_registry.async_get_or_create`): HA trzyma usunięte encje
+  w `deleted_entities` przez 30 dni (`ORPHANED_ENTITY_KEEP_SECONDS`) i przy ponownym utworzeniu encji
+  o tym samym unique_id przywraca m.in. `disabled_by`, także INTEGRATION; nowy wpis ma od razu
+  minor_version 3, więc migracja się nie wykonuje. Poprawka: `_update_registry` w `__init__.py` po
+  utworzeniu platform (oprócz usuwania nieaktualnych encji) włącza encje domyślnie włączone, które
+  w rejestrze są wyłączone przez integrację (USER zostaje); lista z `coordinator.add_entities`
+  (`enabled_by_default`). HA (`EntityRegistryDisabledHandler`) przeładowuje wpis po 30 s i dodaje encje.
+  Test `test_readded_device_enables_default_entities`. CHANGELOG (Unreleased, Fixed). 523 testy, ruff
+  czysty. Niezacommitowane.

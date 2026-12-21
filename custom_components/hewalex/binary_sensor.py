@@ -63,7 +63,7 @@ async def async_setup_entry(
     )
     if entry.options.get(CONF_T15_CONTACT, DEFAULT_T15_CONTACT):
         entities.append(HewalexContactSensor(coordinator, T15_INPUT))
-    coordinator.add_unique_ids(entity.unique_id for entity in entities)
+    coordinator.add_entities(entities)
     async_add_entities(entities)
 
 
