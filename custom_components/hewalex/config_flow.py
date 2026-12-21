@@ -158,7 +158,9 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a Hewalex heat pump / konfiguracja pompy ciepła Hewalex."""
 
     VERSION = 1
-    MINOR_VERSION = 2  # 1.2: controller time enabled (see __init__.async_migrate_entry)
+    # 1.2: controller time enabled, 1.3: CO1 room temperatures enabled (async_migrate_entry)
+    # 1.2: włączony czas sterownika, 1.3: włączone temperatury pokojowe CO1
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}

@@ -171,26 +171,40 @@ def _remove_stale_entities(
             registry.async_remove(entity.entity_id)
 
 
+def _enable_sensor(hass: HomeAssistant, entry: HewalexConfigEntry, key: str) -> None:
+    """Enable a sensor the integration created disabled; keep the user's choice.
+
+    Włącz sensor utworzony przez integrację jako wyłączony; wybór użytkownika zostaje.
+    """
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_{key}")
+    if entity_id is None:
+        return
+    disabled_by = registry.async_get(entity_id).disabled_by  # type: ignore[union-attr]
+    if disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+        registry.async_update_entity(entity_id, disabled_by=None)
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> bool:
     """Update entries from older versions / aktualizacja wpisów ze starszych wersji.
 
-    1.1 -> 1.2 (v0.2.1): the controller time became enabled by default; enable it also where
-    version 0.2.0 created it disabled (unless the user disabled it).
-    1.1 -> 1.2 (v0.2.1): czas sterownika jest domyślnie włączony; włącz go też tam, gdzie
-    wersja 0.2.0 utworzyła go jako wyłączony (chyba że wyłączył go użytkownik).
+    Entities that became enabled by default are enabled also where an older version created
+    them disabled (unless the user disabled them).
+    Encje, które stały się domyślnie włączone, włączamy też tam, gdzie starsza wersja utworzyła
+    je jako wyłączone (chyba że wyłączył je użytkownik).
+    1.1 -> 1.2 (v0.2.1): controller time / czas sterownika.
+    1.2 -> 1.3: required room temperature CO1, comfort and eco (1176, 1178)
+    / wymagana temperatura pokojowa CO1, komfort i ekonomiczny (1176, 1178).
     """
     if entry.version > 1:
         return False  # downgrade from a future version / powrót z przyszłej wersji
     if entry.minor_version < 2:
-        registry = er.async_get(hass)
-        clock = registry.async_get_entity_id(
-            "sensor", DOMAIN, f"{entry.unique_id}_controller_clock"
-        )
-        if clock is not None:
-            disabled_by = registry.async_get(clock).disabled_by  # type: ignore[union-attr]
-            if disabled_by is er.RegistryEntryDisabler.INTEGRATION:
-                registry.async_update_entity(clock, disabled_by=None)
+        _enable_sensor(hass, entry, "controller_clock")
         hass.config_entries.async_update_entry(entry, minor_version=2)
+    if entry.minor_version < 3:
+        for key in ("p1176", "p1178"):
+            _enable_sensor(hass, entry, key)
+        hass.config_entries.async_update_entry(entry, minor_version=3)
     return True
 
 

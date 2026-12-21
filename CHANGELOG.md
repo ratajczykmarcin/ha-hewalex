@@ -6,6 +6,11 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- The required room temperature of circuit 1 (comfort and eco) is enabled by default, also in existing
+  installations (unless you disabled it yourself).
+
 ## [1.0.0b7] - 2026-12-15
 
 ### Changed

@@ -2,7 +2,25 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **KONIEC DNIA 2026-12-14. Wersja 1.0.0b5 wydana** (commit `d3ff4e3` „Release v1.0.0b5” + tag `v1.0.0b5`,
+- **2026-12-21:** temperatury pokojowe CO1 (komfort, ekonomiczny) domyślnie włączone, z migracją wpisu 1.3
+  (szczegóły w dzienniku na dole). Niezacommitowane; czeka na decyzję o commicie i wydaniu.
+- **KONIEC DNIA 2026-12-15. Wersja 1.0.0b7 wydana** (commit `109e658` „Release v1.0.0b7” + tag `v1.0.0b7`,
+  wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b6: `5a80526` + tag `v1.0.0b6`).
+  521 testów, ruff czysty. Lokalnie niezacommitowane tylko te notatki (`postep.md`).
+  Co doszło 2026-12-15 (b6 + b7): „Ostatnie dane” co do sekundy (stan zmienia się co ~3 s → więcej wpisów
+  w historii; ewentualnie wyłączyć encję z recordera); README: testowana na PCCO SPLIT 13 kW, oprogramowanie
+  sterownika 2u; kreator dodawania: pola „Adres IP konwertera do zapytań” i „Port konwertera do zapytań”
+  w pierwszym formularzu (drugi krok usunięty); usunięte „(wielokrotność 32)” z README.
+  Przy następnej sesji:
+  1. Zapytać o wrażenia z b7: nowy formularz dodawania (po Ctrl+F5), czy opis repozytorium na GitHubie
+     zmieniony na „Monitoring pompy ciepła Hewalex” (robi użytkownik, brak `gh` na VM), czy włączył
+     *Wejście T15 to styk* na starych wpisach (mają zapisane False), adres IP nadawcy na RPi (puste albo
+     192.168.2.122: dane przychodzą przekazane z głównego HA, nie z konwertera).
+  2. Kandydaci na dalsze kroki (do ustalenia z użytkownikiem): przepięcie automatyzacji i kart na nowe
+     encje i usunięcie sensorów MQTT; tryb odpytywania na głównym HA zamiast Node-RED; sprawdzenie
+     Multi-host wyłączonego (zdublowane odpowiedzi); stabilne 1.0.0; etap 6 (zapis nastaw, zakresy z
+     `geco/limits.py` sprawdzić na sterowniku: lista Node-RED różni się w 18 nastawach).
+- **(Nieaktualne) KONIEC DNIA 2026-12-14. Wersja 1.0.0b5 wydana** (commit `d3ff4e3` „Release v1.0.0b5” + tag `v1.0.0b5`,
   wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b4). 520 testów, ruff czysty.
   Lokalnie niezacommitowane: usunięta pusta linia w sekcji 1.0.0b5 CHANGELOG i te notatki.
   Co doszło 2026-12-14 (b4 + b5): atrybuty rejestru przy każdej encji (`value`, `raw_value`, `adr`, `name`,
@@ -558,3 +576,14 @@
   wracają do kroku `user`; w trybie „tylko nasłuch” pola konwertera ignorowane. README krok 3, CHANGELOG.
   521 testów. Niezacommitowane.
 - **2026-12-15 (cd. 2):** README: usunięte „(a multiple of 32)” / „(wielokrotność 32)” przy Instruction Time out. Niezacommitowane.
+- **Wydane 1.0.0b7 (2026-12-15):** commity 69eb6d9 (pola konwertera w pierwszym formularzu, README) i 109e658
+  „Release v1.0.0b7”, tag v1.0.0b7, push. Wydanie na GitHubie tworzy użytkownik.
+- Wydanie v1.0.0b7 na GitHubie utworzone przez użytkownika. Koniec dnia 2026-12-15.
+
+### 2026-12-21
+- Prośba użytkownika: domyślnie włączone encje „Wymagana temperatura pokojowa CO1, komfort” (1176)
+  i „…, ekonomiczny” (1178); wersje dla chłodzenia (1180, 1182) bez zmian. Migracja wpisu 1.2 → 1.3
+  (`MINOR_VERSION = 3`, wspólna funkcja `_enable_sensor` w `__init__.py`): włącza je też w istniejących
+  instalacjach, jeśli wyłączyła je integracja (wyłączone przez użytkownika zostają wyłączone). README (lista
+  domyślnie włączonych, PL i EN), CHANGELOG (Unreleased), test migracji. 522 testy, ruff czysty.
+  Niezacommitowane.

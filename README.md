@@ -130,7 +130,8 @@ Every one of the 354 known controller registers is available, with English and P
 be enabled in Home Assistant (entity settings → Enabled).
 
 - **Enabled by default:** temperatures T1–T14, outdoor unit values, compressor and condenser pump gear,
-  controller and operating state, set temperatures and the main hot water and heating settings, PV
+  controller and operating state, set temperatures and the main hot water and heating settings, the
+  required room temperature of circuit 1 (comfort and eco), PV
   cooperation, heat storage, guest mode, pumps, valve and heaters, high tariff, the heat storage
   program, a summary **Alarm**, the **controller time** (date and time to the minute, e.g.
   "2026-12-13 10:15") and a diagnostic **Connection**. The device page shows the software and hardware
@@ -295,7 +296,8 @@ jest domyślnie włączonych (najczęściej używane wartości); pozostałe są 
 włączyć w Home Assistant (ustawienia encji → Włączona).
 
 - **Domyślnie włączone:** temperatury T1–T14, wartości jednostki zewnętrznej, bieg sprężarki i pompy
-  skraplacza, stan sterownika i stan pracy, temperatury zadane i główne ustawienia CWU i CO, współpraca z PV,
+  skraplacza, stan sterownika i stan pracy, temperatury zadane i główne ustawienia CWU i CO, wymagana
+  temperatura pokojowa CO1 (komfort i ekonomiczny), współpraca z PV,
   magazyn ciepła, tryb gości, pompy, zawór i grzałki, wysoka taryfa, program magazynu ciepła, zbiorczy
   **Alarm**, **czas sterownika** (data i godzina co do minuty, np. „2026-12-13 10:15”) i diagnostyczne
   **Połączenie**. Strona urządzenia pokazuje wersje

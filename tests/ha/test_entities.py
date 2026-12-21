@@ -288,8 +288,32 @@ async def test_migration_enables_controller_clock(hass: HomeAssistant, port: int
         disabled_by=er.RegistryEntryDisabler.INTEGRATION,
     )  # fmt: skip
     await _setup(hass, entry)
-    assert entry.minor_version == 2
+    assert entry.minor_version == 3
     assert registry.async_get(clock.entity_id).disabled_by is None
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_migration_enables_room_temperatures(hass: HomeAssistant, port: int) -> None:
+    # Entry 1.2 created the CO1 room temperatures disabled; the user's choice stays
+    # Wpis 1.2 utworzył temperatury pokojowe CO1 jako wyłączone; wybór użytkownika zostaje
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={"port": port}, version=1, minor_version=2,
+        options={CONF_TIMEOUT: 5},
+    )  # fmt: skip
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    comfort = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_p1176", config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+    )  # fmt: skip
+    eco = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_p1178", config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )  # fmt: skip
+    await _setup(hass, entry)
+    assert entry.minor_version == 3
+    assert registry.async_get(comfort.entity_id).disabled_by is None
+    assert registry.async_get(eco.entity_id).disabled_by is er.RegistryEntryDisabler.USER
     await hass.config_entries.async_unload(entry.entry_id)
 
 
