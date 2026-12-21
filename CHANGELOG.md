@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [1.0.0b8] - 2026-12-21
+
 ### Changed
 
 - The required room temperature of circuit 1 (comfort and eco) is enabled by default, also in existing
@@ -156,7 +158,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b7...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b8...HEAD
+[1.0.0b8]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b7...v1.0.0b8
 [1.0.0b7]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b6...v1.0.0b7
 [1.0.0b6]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b5...v1.0.0b6
 [1.0.0b5]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0b4...v1.0.0b5
