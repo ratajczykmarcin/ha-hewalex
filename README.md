@@ -91,7 +91,9 @@ next to ekontrol.
 2. Enter the **UDP port for incoming data** (4196 by default), optionally the **Sender IP address**,
    and choose the **Mode** (see [Modes](#modes); listen only by default).
 3. In the polling modes, enter in the same form the **Converter IP address for requests** and the
-   **Converter port for requests**: the integration sends its requests there.
+   **Converter port for requests**: the integration sends its requests there. The **Polling interval**
+   and the integration's **physical and logical address** have defaults; you can change them in the
+   same form or later in the options.
 4. The integration listens for up to 90 s until the controller's serial number shows up on the bus,
    then creates the device. In the mode without ekontrol it first listens for 10 s whether ekontrol is
    there after all (if so, it sends nothing and asks you to choose another mode), then asks the
@@ -257,7 +259,9 @@ Settings). Te ustawienia mają znaczenie tylko wtedy, gdy coś *nadaje* przez ko
 2. Podaj **Port UDP do odbioru danych** (domyślnie 4196), opcjonalnie **Adres IP nadawcy danych**
    i wybierz **Tryb pracy** (zob. [Tryby pracy](#tryby-pracy); domyślnie tylko nasłuch).
 3. W trybach z odpytywaniem podaj w tym samym formularzu **Adres IP konwertera do zapytań** i **Port
-   konwertera do zapytań**: tam integracja wysyła zapytania.
+   konwertera do zapytań**: tam integracja wysyła zapytania. **Interwał odpytywania** oraz **adres
+   fizyczny i logiczny integracji** mają wartości domyślne; można je zmienić w tym samym formularzu albo
+   później w opcjach.
 4. Integracja słucha do 90 s, aż na magistrali pojawi się numer seryjny sterownika, i tworzy urządzenie.
    W trybie bez ekontrol najpierw przez 10 s sprawdza, czy ekontrol jednak jest (jeśli tak, nic nie wysyła
    i prosi o wybór innego trybu), a potem sama pyta sterownik o numer seryjny.

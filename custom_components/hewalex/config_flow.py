@@ -100,18 +100,30 @@ MODE_SELECTOR = SelectSelector(
     )
 )
 
-# One form: Home Assistant cannot show fields depending on the chosen mode, so the converter
+# Polling fields, the same in the setup and in the options / pola odpytywania, te same przy
+# dodawaniu i w opcjach
+POLLING_FIELDS = {
+    vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
+    vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
+    vol.Optional(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): _number(
+        MIN_POLL_INTERVAL, 3600
+    ),
+    vol.Optional(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): _number(1, 254),
+    vol.Optional(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): _number(1, 65535),
+}
+
+# One form: Home Assistant cannot show fields depending on the chosen mode, so the polling
 # fields are always there, described as needed only for polling (a second step for them went
-# unnoticed, user 2026-12-15). Jeden formularz: HA nie pokazuje pól zależnie od wybranego
-# trybu, więc pola konwertera są zawsze, z opisem „tylko przy odpytywaniu” (drugi krok był
-# niezauważalny, użytkownik 2026-12-15).
+# unnoticed, and the interval and addresses were missing, user 2026-12-15 and 2026-12-21).
+# Jeden formularz: HA nie pokazuje pól zależnie od wybranego trybu, więc pola odpytywania są
+# zawsze, z opisem „tylko przy odpytywaniu” (drugi krok był niezauważalny, a interwału
+# i adresów brakowało, użytkownik 2026-12-15 i 2026-12-21).
 USER_SCHEMA = vol.Schema(
     {
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): _number(1, 65535),
         vol.Optional(CONF_SOURCE_HOST): str,
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
-        vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
-        vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
+        **POLLING_FIELDS,
     }
 )
 
@@ -123,13 +135,7 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): _number(1, 60),
         vol.Optional(CONF_T15_CONTACT, default=DEFAULT_T15_CONTACT): bool,
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
-        vol.Optional(CONF_CONVERTER_HOST): str,  # checked when polling / sprawdzany w trybie
-        vol.Optional(CONF_CONVERTER_PORT, default=DEFAULT_CONVERTER_PORT): _number(1, 65535),
-        vol.Optional(CONF_POLL_INTERVAL, default=DEFAULT_POLL_INTERVAL): _number(
-            MIN_POLL_INTERVAL, 3600
-        ),
-        vol.Optional(CONF_POLL_PHYS, default=DEFAULT_POLL_PHYS): _number(1, 254),
-        vol.Optional(CONF_POLL_LOG, default=DEFAULT_POLL_LOG): _number(1, 65535),
+        **POLLING_FIELDS,
     }
 )
 
@@ -165,7 +171,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._mode: str = POLLING_OFF
-        self._converter: dict[str, Any] = {}
+        self._polling: dict[str, Any] = {}  # converter, interval, addresses
         self._listener: GecoListener | None = None
         self._wait_task: asyncio.Task[int | None] | None = None
         self._serial: int | None = None
@@ -178,7 +184,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         return HewalexOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Port, sender IP, mode and the converter for polling / port, nadawca, tryb, konwerter."""
+        """Port, sender IP, mode and polling / port, nadawca, tryb i odpytywanie."""
         errors, self._errors = self._errors, {}
         if user_input is not None:
             port: int = user_input[CONF_PORT]
@@ -188,26 +194,44 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
             self._async_abort_entries_match({CONF_PORT: port})
             if source and not _valid_ip(source):
                 errors[CONF_SOURCE_HOST] = "invalid_host"
-            if mode != POLLING_OFF and not _valid_ip(host):
-                errors[CONF_CONVERTER_HOST] = "invalid_host"
+            if mode != POLLING_OFF:
+                if not _valid_ip(host):
+                    errors[CONF_CONVERTER_HOST] = "invalid_host"
+                if user_input[CONF_POLL_PHYS] in RESERVED_PHYS:
+                    errors[CONF_POLL_PHYS] = "address_taken"
+            if (
+                mode == POLLING_WITHOUT_EKONTROL
+                and user_input[CONF_POLL_INTERVAL] >= DEFAULT_TIMEOUT * 60
+            ):
+                # The entry starts with the default unavailability time / wpis zaczyna
+                # z domyślnym czasem do niedostępności
+                errors[CONF_POLL_INTERVAL] = "interval_too_long"
             if not errors:
                 self._data = {CONF_PORT: port}
                 if source:
                     self._data[CONF_SOURCE_HOST] = source
                 self._mode = mode
-                self._converter = (
+                self._polling = (
                     {}
                     if mode == POLLING_OFF
                     else {
                         CONF_CONVERTER_HOST: host,
-                        CONF_CONVERTER_PORT: user_input[CONF_CONVERTER_PORT],
+                        **{
+                            key: user_input[key]
+                            for key in (
+                                CONF_CONVERTER_PORT,
+                                CONF_POLL_INTERVAL,
+                                CONF_POLL_PHYS,
+                                CONF_POLL_LOG,
+                            )
+                        },
                     }
                 )
                 if await self._async_bind():
                     return await self.async_step_wait()
                 errors["base"] = "cannot_bind"
 
-        suggested = user_input or {**self._data, CONF_POLLING: self._mode, **self._converter}
+        suggested = user_input or {**self._data, CONF_POLLING: self._mode, **self._polling}
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
@@ -255,13 +279,7 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_T15_CONTACT: DEFAULT_T15_CONTACT,
         }
         if self._mode != POLLING_OFF:
-            options |= {
-                CONF_POLLING: self._mode,
-                **self._converter,
-                CONF_POLL_INTERVAL: DEFAULT_POLL_INTERVAL,
-                CONF_POLL_PHYS: DEFAULT_POLL_PHYS,
-                CONF_POLL_LOG: DEFAULT_POLL_LOG,
-            }
+            options |= {CONF_POLLING: self._mode, **self._polling}
         return self.async_create_entry(
             title=f"{MANUFACTURER} {MODEL}", data=self._data, options=options
         )
@@ -316,8 +334,8 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
         remove = listener.add_frame_handler(watch)
         poller = Poller(
             listener,
-            (self._converter[CONF_CONVERTER_HOST], self._converter[CONF_CONVERTER_PORT]),
-            address=(DEFAULT_POLL_PHYS, DEFAULT_POLL_LOG),
+            (self._polling[CONF_CONVERTER_HOST], self._polling[CONF_CONVERTER_PORT]),
+            address=(self._polling[CONF_POLL_PHYS], self._polling[CONF_POLL_LOG]),
         )
         try:
             await asyncio.sleep(EKONTROL_CHECK_SECONDS)

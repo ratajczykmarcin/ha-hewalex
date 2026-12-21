@@ -3,20 +3,26 @@
     "step": {
       "user": {
         "title": "Hewalex heat pump",
-        "description": "By default the integration only listens to RS485 traffic between the heat pump controller and the ekontrol module. Set your RS485-to-Ethernet converter (e.g. Waveshare in UDP mode) to send to this Home Assistant on the port below. After you submit, the integration waits up to {seconds} s for the controller's serial number. In the polling modes also enter the converter IP address and port for requests (the fields at the bottom of the form).",
+        "description": "By default the integration only listens to RS485 traffic between the heat pump controller and the ekontrol module. Set your RS485-to-Ethernet converter (e.g. Waveshare in UDP mode) to send to this Home Assistant on the port below. After you submit, the integration waits up to {seconds} s for the controller's serial number. In the polling modes also enter the converter IP address and port for requests; the interval and the integration's addresses have defaults (the fields at the bottom of the form).",
         "data": {
           "port": "UDP port for incoming data",
           "source_host": "Sender IP address (optional)",
           "polling": "Mode",
           "converter_host": "Converter IP address for requests",
-          "converter_port": "Converter port for requests"
+          "converter_port": "Converter port for requests",
+          "poll_interval": "Polling interval (seconds)",
+          "poll_phys": "Physical address of the integration",
+          "poll_log": "Logical address of the integration"
         },
         "data_description": {
           "port": "The port in Home Assistant that the converter sends data to (in the converter: Destination Port), 4196 by default.",
           "source_host": "Only data from this address is accepted, the rest is ignored. Usually the converter's IP address; if another device forwards the data, enter its address. Leave empty to accept data from any sender.",
           "polling": "Listen only: ekontrol polls the controller and the integration listens. Polling next to ekontrol: the integration also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol: only the converter is connected to the controller and the integration asks for all data itself (not tested on a real device yet).",
           "converter_host": "Only in the polling modes: the converter the integration sends its requests to (in the converter: Device IP).",
-          "converter_port": "Only in the polling modes: the port on which the converter receives requests (in the converter: Device Port), 4196 by default."
+          "converter_port": "Only in the polling modes: the port on which the converter receives requests (in the converter: Device Port), 4196 by default.",
+          "poll_interval": "Only in the polling modes: the longest time between two full reads, at least 20 s.",
+          "poll_phys": "Only in the polling modes: our address on the bus, 5 by default. Must differ from ekontrol (1) and the controller (4).",
+          "poll_log": "Only in the polling modes: our logical address, 4 by default."
         }
       }
     },
@@ -32,7 +38,9 @@
       "no_frames": "Data arrived, but it contains no Hewalex frames. Check the converter's serial settings (38400 8N1) and that its protocol is None.",
       "no_controller_data": "Hewalex frames arrived, but no answer with the controller's serial number. Make sure ekontrol is connected and working.",
       "ekontrol_present": "ekontrol is on the bus, so nothing was sent: two devices asking at once collide. Choose listen only or polling next to ekontrol.",
-      "no_answer": "The controller did not answer. Check the converter's IP address and port, that the converter sends data to this Home Assistant on the UDP port from the first step, and its serial settings (38400 8N1)."
+      "no_answer": "The controller did not answer. Check the converter's IP address and port, that the converter sends data to this Home Assistant on the UDP port from the first step, and its serial settings (38400 8N1).",
+      "address_taken": "This physical address is used by ekontrol (1) or the controller (4).",
+      "interval_too_long": "Without ekontrol the integration's reads are the only data, so the interval must be shorter than 300 s: after 5 minutes without data the entities become unavailable (this time can be changed later in the options)."
     },
     "abort": {
       "already_configured": "This heat pump or port is already configured."

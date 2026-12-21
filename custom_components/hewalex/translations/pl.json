@@ -3,20 +3,26 @@
     "step": {
       "user": {
         "title": "Pompa ciepła Hewalex",
-        "description": "Domyślnie integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika. W trybach z odpytywaniem podaj też adres IP i port konwertera do zapytań (pola na dole formularza).",
+        "description": "Domyślnie integracja tylko słucha ruchu RS485 między sterownikiem pompy ciepła a modułem ekontrol. Ustaw konwerter RS485-Ethernet (np. Waveshare w trybie UDP) tak, aby wysyłał dane do tego Home Assistanta na port podany niżej. Po zatwierdzeniu integracja czeka do {seconds} s na numer seryjny sterownika. W trybach z odpytywaniem podaj też adres IP i port konwertera do zapytań; interwał i adresy integracji mają wartości domyślne (pola na dole formularza).",
         "data": {
           "port": "Port UDP do odbioru danych",
           "source_host": "Adres IP nadawcy danych (opcjonalnie)",
           "polling": "Tryb pracy",
           "converter_host": "Adres IP konwertera do zapytań",
-          "converter_port": "Port konwertera do zapytań"
+          "converter_port": "Port konwertera do zapytań",
+          "poll_interval": "Interwał odpytywania (sekundy)",
+          "poll_phys": "Adres fizyczny integracji",
+          "poll_log": "Adres logiczny integracji"
         },
         "data_description": {
           "port": "Port w Home Assistant, na który konwerter wysyła dane (w konwerterze: Destination Port), domyślnie 4196.",
           "source_host": "Integracja przyjmie dane tylko z tego adresu, a inne odrzuci. Zwykle to adres IP konwertera; jeśli dane przekazuje inne urządzenie, podaj jego adres. Zostaw puste, aby przyjmować dane od każdego nadawcy.",
           "polling": "Tylko nasłuch: ekontrol odpytuje sterownik, a integracja słucha. Odpytywanie przy ekontrol: integracja dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol: do sterownika jest podłączony tylko konwerter, a integracja sama pyta o wszystkie dane (jeszcze nie testowane na prawdziwym urządzeniu).",
           "converter_host": "Tylko w trybach z odpytywaniem: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
-          "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196."
+          "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
+          "poll_interval": "Tylko w trybach z odpytywaniem: najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20 s.",
+          "poll_phys": "Tylko w trybach z odpytywaniem: nasz adres na magistrali, domyślnie 5. Musi być inny niż ekontrol (1) i sterownik (4).",
+          "poll_log": "Tylko w trybach z odpytywaniem: nasz adres logiczny, domyślnie 4."
         }
       }
     },
@@ -32,7 +38,9 @@
       "no_frames": "Dane przyszły, ale nie ma w nich ramek Hewalex. Sprawdź ustawienia portu szeregowego konwertera (38400 8N1) i czy protokół to None.",
       "no_controller_data": "Ramki Hewalex przyszły, ale bez odpowiedzi z numerem seryjnym sterownika. Sprawdź, czy ekontrol jest podłączony i działa.",
       "ekontrol_present": "Na magistrali jest ekontrol, więc nic nie zostało wysłane: dwa urządzenia pytające naraz kolidują. Wybierz tylko nasłuch albo odpytywanie przy ekontrol.",
-      "no_answer": "Sterownik nie odpowiedział. Sprawdź adres IP i port konwertera, czy konwerter wysyła dane do tego Home Assistanta na port UDP z pierwszego kroku oraz ustawienia portu szeregowego (38400 8N1)."
+      "no_answer": "Sterownik nie odpowiedział. Sprawdź adres IP i port konwertera, czy konwerter wysyła dane do tego Home Assistanta na port UDP z pierwszego kroku oraz ustawienia portu szeregowego (38400 8N1).",
+      "address_taken": "Ten adres fizyczny ma ekontrol (1) albo sterownik (4).",
+      "interval_too_long": "Bez ekontrol odczyty integracji to jedyne dane, więc interwał musi być krótszy niż 300 s: po 5 minutach bez danych encje stają się niedostępne (ten czas można później zmienić w opcjach)."
     },
     "abort": {
       "already_configured": "Ta pompa ciepła albo ten port są już skonfigurowane."

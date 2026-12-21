@@ -6,6 +6,12 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Changed
+
+- When adding the integration, the polling interval and the integration's physical and logical
+  address are in the first form too, below the converter fields; before, they could be changed only
+  later in the options.
+
 ## [1.0.0b9] - 2026-12-21
 
 ### Fixed

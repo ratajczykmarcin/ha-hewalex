@@ -5,8 +5,12 @@
 - **2026-12-21: wersja 1.0.0b8 wypchnięta** (commity `d4f59fd` i `c193b49` „Release v1.0.0b8”, tag
   `v1.0.0b8`): temperatury pokojowe CO1 (komfort, ekonomiczny) domyślnie włączone, z migracją wpisu 1.3
   (szczegóły w dzienniku na dole). Wydanie na GitHubie tworzy użytkownik. 522 testy, ruff czysty.
-  Potem poprawka (niezacommitowana, czeka na decyzję o commicie i 1.0.0b9): po usunięciu i ponownym
-  dodaniu urządzenia encje 1176/1178 były wyłączone (opis w dzienniku na dole).
+  Potem **1.0.0b9** (commity `b209022` i `59b74aa` „Release v1.0.0b9”, tag `v1.0.0b9`, push): po
+  usunięciu i ponownym dodaniu urządzenia encje domyślnie włączone wracały wyłączone (opis w dzienniku na
+  dole). Wydanie na GitHubie tworzy użytkownik. 523 testy. Następnie: zapytać, czy na RPi po b9 encje
+  1176/1178 włączyły się same (ok. 30 s po starcie HA).
+  Potem (niezacommitowane, czeka na decyzję o commicie i 1.0.0b10): interwał i adresy integracji
+  w formularzu dodawania (opis w dzienniku na dole).
 - **KONIEC DNIA 2026-12-15. Wersja 1.0.0b7 wydana** (commit `109e658` „Release v1.0.0b7” + tag `v1.0.0b7`,
   wydanie na GitHubie utworzone przez użytkownika; wcześniej tego dnia 1.0.0b6: `5a80526` + tag `v1.0.0b6`).
   521 testów, ruff czysty. Lokalnie niezacommitowane tylko te notatki (`postep.md`).
@@ -602,3 +606,13 @@
   (`enabled_by_default`). HA (`EntityRegistryDisabledHandler`) przeładowuje wpis po 30 s i dodaje encje.
   Test `test_readded_device_enables_default_entities`. CHANGELOG (Unreleased, Fixed). 523 testy, ruff
   czysty. Niezacommitowane.
+- **Wydane 1.0.0b9 (2026-12-21):** commity b209022 i 59b74aa „Release v1.0.0b9”, tag v1.0.0b9,
+  push. Wydanie na GitHubie tworzy użytkownik.
+- Użytkownik (zrzut z opcji): przy dodawaniu urządzenia brak pól „Interwał odpytywania”, „Adres fizyczny
+  integracji”, „Adres logiczny integracji” (były tylko w opcjach, kreator brał wartości domyślne).
+  Poprawka: wspólne `POLLING_FIELDS` w `config_flow.py` (USER_SCHEMA i OPTIONS_SCHEMA); w kreatorze
+  te same sprawdzenia co w opcjach: `address_taken` (1 i 4), w trybie bez ekontrol `interval_too_long`
+  względem domyślnych 5 minut (tekst błędu z „300 s” w config.error); zapytanie o numer seryjny w trybie
+  bez ekontrol z wybranego adresu. `self._converter` → `self._polling`. Tłumaczenia: pola w config.step.user
+  z przedrostkiem „Tylko w trybach z odpytywaniem:”, opis kroku. Nowy test: każde pole obu formularzy
+  ma nazwę i opis w en i pl. README krok 3 (PL i EN), CHANGELOG. 526 testów, ruff czysty. Niezacommitowane.
