@@ -2,7 +2,17 @@
 
 ## GDZIE JESTEŚMY (aktualizuj przy każdym kroku)
 
-- **2026-12-21: wersja 1.0.0b8 wypchnięta** (commity `d4f59fd` i `c193b49` „Release v1.0.0b8”, tag
+- **2026-12-21: WERSJA STABILNA 1.0.0 wypchnięta** (commity `05e70fe` „Prepare the stable 1.0.0” i
+  `1bca009` „Release v1.0.0”, tag `v1.0.0`; kod jak b10). **Wydanie v1.0.0 utworzone przez użytkownika**
+  jako stabilne („latest”); wydania v1.0.0b8, b9 i b10 usunięte (tagi zostały). 527 testów.
+  Liczba encji (2026-12-21, z katalogu, zgodna z testem `test_entities_and_default_enabled`): **469**
+  (273 sensory + 196 binarnych przy T15 jako styk; 274 + 195 przy T15 jako temperatura), domyślnie
+  włączonych **63** (62 przy T15 jako temperatura). Z 354 rejestrów: 270 sensorów, 32 binarne, 52 bez
+  własnej encji (zasilają 149 encji bitów z 13 rejestrów, 11 programów godzinowych, zegar, alarm itd.).
+  Przy następnej sesji: potwierdzić, że Marketplace proponuje 1.0.0 (z betami i bez); dalsze kroki
+  z listy kandydatów niżej (przepięcie kart i automatyzacji na nowe encje i usunięcie sensorów MQTT,
+  odpytywanie na głównym HA zamiast Node-RED, Multi-host, etap 6: zapis nastaw).
+- (Wcześniej tego dnia) **2026-12-21: wersja 1.0.0b8 wypchnięta** (commity `d4f59fd` i `c193b49` „Release v1.0.0b8”, tag
   `v1.0.0b8`): temperatury pokojowe CO1 (komfort, ekonomiczny) domyślnie włączone, z migracją wpisu 1.3
   (szczegóły w dzienniku na dole). Wydanie na GitHubie tworzy użytkownik. 522 testy, ruff czysty.
   Potem **1.0.0b9** (commity `b209022` i `59b74aa` „Release v1.0.0b9”, tag `v1.0.0b9`, push): po
@@ -631,3 +641,14 @@
   trafia już jako podsekcja do wersji stabilnej (`_split`, test). README: „Status: version 1.0.” /
   „Wersja 1.0.”. Po wydaniu użytkownik ma usunąć wydanie v1.0.0b10 (ten sam dzień: „v1.0.0b10” jako tekst
   przed „v1.0.0”, HACS z betami pokazywałby b10).
+- **Wydane 1.0.0 (2026-12-21):** commity 05e70fe i 1bca009 „Release v1.0.0”, tag v1.0.0, push. Sekcja
+  [1.0.0] w CHANGELOG zbiera bety b1–b10. Wydanie na GitHubie tworzy użytkownik.
+- Wydanie v1.0.0 na GitHubie utworzone przez użytkownika (stabilne, latest); wydanie v1.0.0b10 usunięte.
+- README (prośba użytkownika): nowa sekcja „Podłączenie przewodów” / „Wiring” z tekstem użytkownika
+  (WAŻNE: wyłącz zasilanie sterownika; złącze RS485-2, zaciski 3, 4, to samo co do ekontrol, konwerter
+  wpięty równolegle pod te same zaciski; połączenie konwerter (bramka) – panel – ekontrol). Wymagania:
+  „równolegle z modułem ekontrol” zamiast „w szeregu”. Schemat (EN): Home Assistant – UDP – konwerter –
+  RS485 – G-426 (RS485-2, zaciski 3, 4) – te same zaciski – ekontrol. Użytkownik pisze „moduł PG-426”
+  (tak też portal ekontrol: „Stan kontrolera PG-426”), reszta README „G-426”: zostawione jak napisał,
+  zapytany o ujednolicenie (bez odpowiedzi: zostaje PG-426 w sekcji, G-426 w reszcie). Urwane zdanie
+  „Projekt testowany” usunięte na prośbę użytkownika. Commit i push bez nowej wersji.

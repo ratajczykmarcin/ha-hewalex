@@ -17,13 +17,13 @@ a **PCCO SPLIT 13 kW** heat pump with controller software version **2u**.
 ## How it works
 
 ```
-G-426 controller (port RS485-2)
-   │ RS485
-ekontrol module (polls the controller)
-   │ RS485, the same bus in series
-RS485-to-Ethernet converter
-   │ UDP
 Home Assistant (this integration)
+   │ UDP
+RS485-to-Ethernet converter
+   │ RS485
+G-426 controller (port RS485-2, terminals 3, 4)
+   │ RS485, the same terminals
+ekontrol module (polls the controller)
 ```
 
 The **ekontrol** module is the bus master: about once a minute it reads all values from the controller.
@@ -36,8 +36,16 @@ data on its own, without ekontrol (**not tested on a real device yet**), see [Mo
 
 - Home Assistant 2026.3 or newer, with the **Marketplace** (built in since Home Assistant 2026.11) or
   [HACS](https://hacs.xyz/) on older versions.
-- An RS485-to-Ethernet converter connected to the controller's **RS485-2** port, in series with the
-  ekontrol module. Tested with **Waveshare RS485 TO ETH (B)**.
+- An RS485-to-Ethernet converter connected to the controller's **RS485-2** port, in parallel with the
+  ekontrol module (see [Wiring](#wiring)). Tested with **Waveshare RS485 TO ETH (B)**.
+
+## Wiring
+
+> **IMPORTANT:** Switch off the power of the heat pump controller before connecting any wires!
+
+In the heat pump controller (PG-426 module), find the communication connector **RS485-2** (terminals
+**3, 4**). It is the same connector the panel uses to talk to the ekontrol modem: connect the converter
+in parallel to the same terminals. Connection: converter (gateway) – panel – ekontrol.
 
 ## Converter settings
 
@@ -196,8 +204,6 @@ RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant. Testowana n
 
 > **Wersja 1.0.** Dostępne są wszystkie znane wartości. Tylko odczyt.
 
-Projekt testowany 
-
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
 magistrali. W trybie tym integracja **tylko słucha** i nic nie wysyła, więc nie zakłóca pracy ekontrol ani
@@ -207,7 +213,16 @@ testowane na prawdziwym urządzeniu**), zob. [Tryby pracy](#tryby-pracy).
 
 **Wymagania:** Home Assistant 2026.3 lub nowszy z **Marketplace** (wbudowany od Home Assistant 2026.11)
 albo z HACS w starszych wersjach, konwerter RS485-Ethernet (sprawdzony: Waveshare RS485 TO ETH (B))
-podłączony do portu **RS485-2** sterownika w szeregu z modułem ekontrol.
+podłączony do portu **RS485-2** sterownika równolegle z modułem ekontrol (zob.
+[Podłączenie przewodów](#podłączenie-przewodów)).
+
+### Podłączenie przewodów
+
+> **WAŻNE:** Przed podłączaniem przewodów wyłącz zasilanie sterownika pompy ciepła dla bezpieczeństwa!
+
+W sterowniku pompy ciepła (moduł PG-426) znajdź złącze komunikacyjne **RS485-2** (zaciski **3, 4**). To jest
+to samo złącze, którym panel komunikuje się z modemem ekontrol: konwerter wpinamy równolegle pod te same
+zaciski. Połączenie: konwerter (bramka) – panel – ekontrol.
 
 ### Ustawienia konwertera
 
