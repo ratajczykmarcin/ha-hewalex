@@ -69,7 +69,7 @@
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
           "t15_contact": "Domyślnie włączone: do wejścia T15 jest podłączony styk, np. czujnik przepływu S15, i pokazywany jest czujnik styku. Wyłącz, jeśli do T15 jest podłączony czujnik temperatury, a pojawi się temperatura T15.",
           "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
-          "write_settings": "Domyślnie wyłączone. Po włączeniu można zmieniać nastawy sterownika z Home Assistant (na razie temperaturę zadaną CWU, ekonomiczny): encja staje się polem do wpisania w grupie Konfiguracja. Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol i sprawdza go odczytem. Wymaga adresu IP i portu konwertera do zapytań.",
+          "write_settings": "Domyślnie wyłączone. Po włączeniu można z Home Assistant zmieniać nastawy CWU, obiegu CO1 i magazynu ciepła (pola w grupie Konfiguracja) oraz włączać grzanie CWU, tryb gościa i magazyn ciepła (przełączniki w grupie Sterowanie); zastępują one swoje sensory. Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol i sprawdza go odczytem. Wymaga adresu IP i portu konwertera do zapytań.",
           "converter_host": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
           "converter_port": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
           "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20 s.",
@@ -681,8 +681,29 @@
       }
     },
     "number": {
+      "p1012": {
+        "name": "Histereza załączenia CWU"
+      },
+      "p1022": {
+        "name": "Histereza załączenia CO"
+      },
+      "p1070": {
+        "name": "Temperatura zadana CWU, komfort"
+      },
       "p1072": {
         "name": "Temperatura zadana CWU, ekonomiczny"
+      },
+      "p1234": {
+        "name": "Minimalna temperatura zasilania z krzywej obwodu CO1"
+      },
+      "p1236": {
+        "name": "Maksymalna temperatura zasilania z krzywej obwodu CO1"
+      },
+      "p1258": {
+        "name": "Żądana temperatura wody magazynu ciepła (T2)"
+      },
+      "p1262": {
+        "name": "Maksymalny bieg sprężarki dla PV i magazynu ciepła"
       }
     },
     "sensor": {
@@ -1745,6 +1766,17 @@
           "off": "Pompa ciepła wyłączona"
         }
       }
+    },
+    "switch": {
+      "p1160": {
+        "name": "Grzanie CWU włączone"
+      },
+      "p1372": {
+        "name": "Tryb gościa CWU"
+      },
+      "schedule_heat_storage": {
+        "name": "Program czasowy magazynu ciepła"
+      }
     }
   },
   "exceptions": {
@@ -1774,6 +1806,9 @@
     },
     "write_timeout": {
       "message": "Nie było chwili ciszy na magistrali do zapisu. Spróbuj za chwilę."
+    },
+    "write_min_not_below_max": {
+      "message": "Minimalna temperatura zasilania musi być niższa od maksymalnej."
     }
   },
   "selector": {

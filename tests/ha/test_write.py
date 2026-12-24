@@ -13,13 +13,22 @@ from unittest.mock import patch
 import pytest
 from homeassistant.components.number import ATTR_VALUE, SERVICE_SET_VALUE
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
-from homeassistant.const import ATTR_ENTITY_ID, CONF_PORT, EntityCategory
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    CONF_PORT,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
+    STATE_OFF,
+    STATE_ON,
+    EntityCategory,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hewalex.catalog import WRITABLE_SETTINGS
+from custom_components.hewalex.catalog import NUMBER_SETTINGS, SWITCH_SETTINGS, WRITABLE_SETTINGS
 from custom_components.hewalex.const import (
     CONF_CONVERTER_HOST,
     CONF_CONVERTER_PORT,
@@ -134,6 +143,36 @@ async def test_one_entity_per_setting(hass: HomeAssistant, port: int, send_captu
     await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_every_setting_is_one_entity(hass: HomeAssistant, port: int) -> None:
+    # Numbers in Configuration and switches in Controls, instead of their sensors
+    # Pola w Konfiguracji i przełączniki w Sterowaniu zamiast ich sensorów
+    entry = _writing_entry(hass, port, 9)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+
+    def entity(platform: str, key: str) -> er.RegistryEntry | None:
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{SERIAL}_{key}")
+        return None if entity_id is None else registry.async_get(entity_id)
+
+    for address in NUMBER_SETTINGS:
+        number = entity("number", f"p{address}")
+        assert number is not None and number.disabled_by is None, address
+        assert entity("sensor", f"p{address}") is None, address
+    for key in (*(f"p{address}" for address in SWITCH_SETTINGS), "schedule_heat_storage"):
+        switch = entity("switch", key)
+        assert switch is not None and switch.disabled_by is None, key
+        assert switch.entity_category is None  # Controls / Sterowanie
+        assert entity("binary_sensor", key) is None, key
+    # Status sensors stay / czujniki stanu zostają: guest mode, heat storage
+    assert entity("binary_sensor", "p464") is not None
+    assert entity("binary_sensor", "p433") is not None
+    # Its own name, not the sensor's "Guest mode (setting)" / własna nazwa, nie nazwa sensora
+    guest = hass.states.get(entity("switch", "p1372").entity_id)  # type: ignore[union-attr]
+    assert guest is not None and guest.name.endswith("Guest mode, hot water")
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_writing_off_keeps_the_sensor(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -198,6 +237,54 @@ async def test_two_quick_changes_end_without_error(
     assert float(hass.states.get(number_id).state) == 40  # type: ignore[union-attr]
     stats = entry.runtime_data.poller.stats
     assert (stats.writes_failed, stats.write_errors) == (0, 0)
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def _switch(hass: HomeAssistant, entity_id: str, on: bool) -> None:
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_ON if on else SERVICE_TURN_OFF, {ATTR_ENTITY_ID: entity_id},
+        blocking=True,
+    )  # fmt: skip
+
+
+async def test_hot_water_heating_switch(
+    hass: HomeAssistant, port: int, fast_sync: None, controller: ControllerSimulator
+) -> None:
+    entry = _writing_entry(hass, port, controller.port)
+    await _ready(hass, entry)
+    switch_id = er.async_get(hass).async_get_entity_id("switch", DOMAIN, f"{SERIAL}_p1160")
+    assert switch_id is not None
+    await _switch(hass, switch_id, False)
+    assert hass.states.get(switch_id).state == STATE_OFF  # type: ignore[union-attr]
+    await _switch(hass, switch_id, True)
+    assert hass.states.get(switch_id).state == STATE_ON  # type: ignore[union-attr]
+    assert [(start, data) for start, data, _ in controller.writes][-2:] == [
+        (1160, b"\x00\x00"), (1160, b"\x01\x00"),
+    ]  # fmt: skip
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_heat_storage_switch_sets_every_day(
+    hass: HomeAssistant, port: int, fast_sync: None, controller: ControllerSimulator
+) -> None:
+    # Variant B: all hours of every day, or none (user 2026-12-24)
+    # Wariant B: wszystkie godziny każdego dnia albo żadna (użytkownik 2026-12-24)
+    entry = _writing_entry(hass, port, controller.port)
+    await _ready(hass, entry)
+    coordinator = entry.runtime_data
+    await _wait(lambda: all(coordinator.store.raw(a) is not None for a in (1246, 1250, 1254)))
+    switch_id = er.async_get(hass).async_get_entity_id(
+        "switch", DOMAIN, f"{SERIAL}_schedule_heat_storage"
+    )
+    assert switch_id is not None
+    await _switch(hass, switch_id, True)
+    assert hass.states.get(switch_id).state == STATE_ON  # type: ignore[union-attr]
+    assert all(coordinator.store.raw(a) == 0x00FFFFFF for a in (1246, 1250, 1254))
+    attributes = hass.states.get(switch_id).attributes  # type: ignore[union-attr]
+    assert attributes["saturday"] == list(range(24))
+    await _switch(hass, switch_id, False)
+    assert hass.states.get(switch_id).state == STATE_OFF  # type: ignore[union-attr]
+    assert all(coordinator.store.raw(a) == 0 for a in (1246, 1250, 1254))
     await hass.config_entries.async_unload(entry.entry_id)
 
 

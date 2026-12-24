@@ -16,7 +16,6 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.util import dt as dt_util
 
 from . import HewalexConfigEntry
 from .catalog import (
@@ -24,21 +23,18 @@ from .catalog import (
     BITS,
     CLOSED_HEATS,
     ROOM_INPUTS,
+    SCHEDULE_SWITCHES,
     SCHEDULES,
     SPECS,
+    SWITCH_SETTINGS,
     T15_INPUT,
     BitGroup,
-    ScheduleSpec,
     Spec,
 )
-from .const import CONF_T15_CONTACT, DEFAULT_T15_CONTACT
+from .const import CONF_T15_CONTACT, CONF_WRITE_SETTINGS, DEFAULT_T15_CONTACT
 from .coordinator import HewalexCoordinator
-from .entity import HewalexEntity
+from .entity import HewalexEntity, HewalexScheduleEntity
 from .geco.registers import NO_SENSOR_RAW
-
-REG_WEEKDAY = 123  # 0 = Monday ... 6 = Sunday / 0 = poniedziałek ... 6 = niedziela
-REG_HOUR = 124
-DAY_GROUPS = ("monday_friday", "saturday", "sunday")
 
 
 async def async_setup_entry(
@@ -48,12 +44,14 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     registers = coordinator.store.registers
+    # With writing on, settings are switches instead (switch.py) / przy zapisie przełączniki
+    writing = entry.options.get(CONF_WRITE_SETTINGS, False)
     entities: list[BinarySensorEntity] = [
         HewalexConnectionSensor(coordinator),
         HewalexAlarmSensor(coordinator),
     ]
     for spec in SPECS.values():
-        if spec.platform == BINARY:
+        if spec.platform == BINARY and not (writing and spec.address in SWITCH_SETTINGS):
             diagnostic = (
                 registers[spec.address].writable if spec.diagnostic is None else spec.diagnostic
             )
@@ -62,7 +60,11 @@ async def async_setup_entry(
         entities.extend(
             HewalexBitSensor(coordinator, address, bit, group) for bit in range(len(group.bits))
         )
-    entities.extend(HewalexScheduleSensor(coordinator, schedule) for schedule in SCHEDULES)
+    entities.extend(
+        HewalexScheduleSensor(coordinator, schedule)
+        for schedule in SCHEDULES
+        if not (writing and schedule.key in SCHEDULE_SWITCHES)
+    )
     entities.extend(
         HewalexThermostatSensor(coordinator, address, mode, enabled=address == 152)
         for address, mode in ROOM_INPUTS.items()
@@ -194,49 +196,16 @@ class HewalexAlarmSensor(HewalexEntity, BinarySensorEntity):
         return {"active": self._active(), **self.registers_attributes(list(ALARM_GROUPS))}
 
 
-class HewalexScheduleSensor(HewalexEntity, BinarySensorEntity):
-    """On when the hourly program is active now / włączony, gdy program godzinowy jest aktywny.
-
-    Day and hour come from the controller clock, or from Home Assistant if it is not known yet.
-    Bit 0 = 00:00-01:00, ..., bit 23 = 23:00-24:00 (confirmed on 2026-12-09).
-    Dzień i godzina pochodzą z zegara sterownika albo z Home Assistant, jeśli zegar nieznany.
-    """
-
-    def __init__(self, coordinator: HewalexCoordinator, schedule: ScheduleSpec) -> None:
-        self.schedule = schedule
-        super().__init__(
-            coordinator, schedule.key, watch={*schedule.registers, REG_WEEKDAY, REG_HOUR},
-            required=schedule.registers, enabled=schedule.enabled,
-        )  # fmt: skip
-
-    def _now(self) -> tuple[int, int]:
-        """(weekday 0 = Monday, hour) / (dzień tygodnia 0 = poniedziałek, godzina)."""
-        weekday, hour = self.store.raw(REG_WEEKDAY), self.store.raw(REG_HOUR)
-        if weekday is None or hour is None:
-            now = dt_util.now()
-            weekday, hour = now.weekday(), now.hour
-        return weekday, hour
-
-    def _register_for(self, weekday: int) -> int:
-        registers = self.schedule.registers
-        if len(registers) == 1:
-            return registers[0]
-        return registers[2] if weekday == 6 else registers[1] if weekday == 5 else registers[0]
+class HewalexScheduleSensor(HewalexScheduleEntity, BinarySensorEntity):
+    """On when the hourly program is active now / włączony, gdy program godzinowy jest aktywny."""
 
     @property
     def is_on(self) -> bool | None:
-        weekday, hour = self._now()
-        raw = self.store.raw(self._register_for(weekday))
-        return None if raw is None else bool(raw >> hour & 1)
+        return self._active()
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        names = DAY_GROUPS if len(self.schedule.registers) == 3 else ("every_day",)
-        attributes = self.registers_attributes(self.schedule.registers)
-        for name, address in zip(names, self.schedule.registers, strict=True):
-            raw = self.store.raw(address) or 0
-            attributes[name] = [hour for hour in range(24) if raw >> hour & 1]
-        return attributes
+        return self._schedule_attributes()
 
 
 class HewalexThermostatSensor(HewalexEntity, BinarySensorEntity):

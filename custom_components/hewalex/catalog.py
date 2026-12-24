@@ -24,11 +24,23 @@ SENSOR: Final = "sensor"  # number or enum sensor / sensor liczbowy albo enum
 BINARY: Final = "binary"  # on when the raw value > 0 / włączony, gdy surowa wartość > 0
 HIDDEN: Final = "hidden"  # shown by another entity / pokazywany przez inną encję
 
-# Settings that become number entities when writing is on; the same list as
-# geco.limits.WRITABLE (a test checks it; this module imports nothing)
-# Nastawy, które przy włączonym zapisie stają się encjami number; ta sama lista co
-# geco.limits.WRITABLE (sprawdza to test; ten moduł niczego nie importuje)
-WRITABLE_SETTINGS: Final = frozenset({1072})
+# Settings that can be written when writing is on (user 2026-12-24). The registers are the same
+# as geco.limits.WRITABLE (a test checks it; this module imports nothing). With writing on,
+# each one is a single entity: a number or a switch instead of its sensor.
+# Nastawy do zapisu przy włączonym zapisie (użytkownik 2026-12-24). Rejestry są te same co
+# geco.limits.WRITABLE (sprawdza to test; ten moduł niczego nie importuje). Przy włączonym
+# zapisie każda jest jedną encją: number albo przełącznikiem zamiast swojego sensora.
+NUMBER_SETTINGS: Final = (1070, 1072, 1012, 1258, 1262, 1234, 1236, 1022)
+# Register switches (on = 1, off = 0); names of the sensor unless given
+# Przełączniki rejestrów (włączony = 1, wyłączony = 0); nazwy sensora, chyba że podane
+SWITCH_SETTINGS: Final[dict[int, tuple[str, str] | None]] = {
+    1160: None,
+    1372: ("Guest mode, hot water", "Tryb gościa CWU"),  # the controller ends it / kończy sterownik
+}
+# Hourly program switched on for all hours of every day, or off (user 2026-12-24, variant B)
+# Program godzinowy włączany na wszystkie godziny każdego dnia albo wyłączany (wariant B)
+SCHEDULE_SWITCHES: Final = ("schedule_heat_storage",)
+WRITABLE_SETTINGS: Final = frozenset({*NUMBER_SETTINGS, *SWITCH_SETTINGS, 1246, 1250, 1254})
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -739,9 +751,17 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
     sensor: dict[str, dict[str, object]] = {}
     binary: dict[str, dict[str, object]] = {}
     number: dict[str, dict[str, object]] = {}
-    for address in WRITABLE_SETTINGS:
+    switch: dict[str, dict[str, object]] = {}
+    for address in NUMBER_SETTINGS:
         setting = SPECS[address]
         number[setting.key] = {"name": setting.en if index == 0 else setting.pl}
+    for address, names in SWITCH_SETTINGS.items():
+        setting = SPECS[address]
+        en, pl = names or (setting.en, setting.pl)
+        switch[setting.key] = {"name": en if index == 0 else pl}
+    for schedule in SCHEDULES:
+        if schedule.key in SCHEDULE_SWITCHES:
+            switch[schedule.key] = {"name": schedule.en if index == 0 else schedule.pl}
     for spec in SPECS.values():
         if spec.platform == HIDDEN:
             continue
@@ -767,6 +787,7 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
         "binary_sensor": dict(sorted(binary.items(), key=_natural)),
         "number": dict(sorted(number.items(), key=_natural)),
         "sensor": dict(sorted(sensor.items(), key=_natural)),
+        "switch": dict(sorted(switch.items(), key=_natural)),
     }
 
 

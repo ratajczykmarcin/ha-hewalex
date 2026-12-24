@@ -69,7 +69,7 @@
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
           "t15_contact": "On by default: input T15 has a contact, for example the flow switch S15, and a contact sensor is shown. Turn off if a temperature sensor is connected to T15, to get the T15 temperature instead.",
           "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller.",
-          "write_settings": "Off by default. When on, controller settings can be changed from Home Assistant (for now the hot water set temperature, eco): the entity becomes an input box in the Configuration group. The integration sends the write in a quiet moment between ekontrol's requests and checks it by reading the value back. Needs the converter IP address and port for requests.",
+          "write_settings": "Off by default. When on, Home Assistant can change the hot water, circuit 1 and heat storage settings (input boxes in the Configuration group) and switch the hot water heating, the guest mode and the heat storage (switches in the Controls group); they replace their sensors. The integration sends the write in a quiet moment between ekontrol's requests and checks it by reading the value back. Needs the converter IP address and port for requests.",
           "converter_host": "Only in the polling modes and when writing settings: the converter the integration sends its requests to (in the converter: Device IP).",
           "converter_port": "Only in the polling modes and when writing settings: the port on which the converter receives requests (in the converter: Device Port), 4196 by default.",
           "poll_interval": "The longest time between two full reads, at least 20 s.",
@@ -681,8 +681,29 @@
       }
     },
     "number": {
+      "p1012": {
+        "name": "Hot water hysteresis"
+      },
+      "p1022": {
+        "name": "Heating hysteresis"
+      },
+      "p1070": {
+        "name": "Hot water set temperature, comfort"
+      },
       "p1072": {
         "name": "Hot water set temperature, eco"
+      },
+      "p1234": {
+        "name": "Minimum supply temperature from curve, circuit 1"
+      },
+      "p1236": {
+        "name": "Maximum supply temperature from curve, circuit 1"
+      },
+      "p1258": {
+        "name": "Heat storage water temperature (T2)"
+      },
+      "p1262": {
+        "name": "Maximum compressor gear for PV and heat storage"
       }
     },
     "sensor": {
@@ -1745,6 +1766,17 @@
           "off": "Heat pump off"
         }
       }
+    },
+    "switch": {
+      "p1160": {
+        "name": "Hot water heating enabled"
+      },
+      "p1372": {
+        "name": "Guest mode, hot water"
+      },
+      "schedule_heat_storage": {
+        "name": "Heat storage program"
+      }
     }
   },
   "exceptions": {
@@ -1774,6 +1806,9 @@
     },
     "write_timeout": {
       "message": "There was no quiet moment on the bus for the write. Try again in a moment."
+    },
+    "write_min_not_below_max": {
+      "message": "The minimum supply temperature must be below the maximum."
     }
   },
   "selector": {

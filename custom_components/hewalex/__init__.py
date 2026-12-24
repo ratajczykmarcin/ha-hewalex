@@ -56,7 +56,12 @@ from .geco.poller import EKONTROL_PHYS, EkontrolSync, Poller
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 type HewalexConfigEntry = ConfigEntry[HewalexCoordinator]
 

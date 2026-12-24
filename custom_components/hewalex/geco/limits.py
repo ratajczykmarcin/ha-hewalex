@@ -16,9 +16,26 @@ w 18 nastawach (np. maksimum 65 zamiast 75 °C).
 
 from __future__ import annotations
 
-# Settings the integration may write, each checked on the real controller; LIMITS gives the
-# range / nastawy, które integracja może zapisywać, każda sprawdzona na sterowniku; zakres w LIMITS
-WRITABLE: frozenset[int] = frozenset({1072})  # CWU eco / CWU ekonomiczny
+# Settings the integration may write, with ranges agreed with the user (2026-12-24); LIMITS gives
+# the range, hourly programs take any 24 hours / nastawy, które integracja może zapisywać, z
+# zakresami ustalonymi z użytkownikiem (2026-12-24); zakres w LIMITS, programy godzinowe dowolne
+WRITABLE: frozenset[int] = frozenset({
+    1012,  # hot water switch-on hysteresis / histereza załączenia CWU
+    1022,  # heating switch-on hysteresis / histereza załączenia CO
+    1070,  # hot water comfort / CWU komfort
+    1072,  # hot water eco / CWU ekonomiczny
+    1160,  # hot water heating on / grzanie CWU włączone
+    1234,  # circuit 1 minimum supply temperature / min. temperatura zasilania CO1
+    1236,  # circuit 1 maximum supply temperature / maks. temperatura zasilania CO1
+    1246, 1250, 1254,  # heat storage program / program magazynu ciepła
+    1258,  # heat storage water temperature / temperatura wody magazynu ciepła
+    1262,  # maximum compressor gear for PV and heat storage / maks. bieg sprężarki dla PV
+    1372,  # guest mode / tryb gości
+})  # fmt: skip
+# Pairs (minimum, maximum) that must stay in this order / pary, które muszą zachować kolejność
+ORDERED: tuple[tuple[int, int], ...] = ((1234, 1236),)
+# All 24 hours of an hourly program / wszystkie 24 godziny programu godzinowego
+ALL_HOURS = 0x00FFFFFF
 
 # address: (min, max, step or None) / adres: (min, maks., krok albo None)
 LIMITS: dict[int, tuple[float, float, float | None]] = {
@@ -30,12 +47,12 @@ LIMITS: dict[int, tuple[float, float, float | None]] = {
     1006: (1, 180, 1),
     1008: (1, 60, 1),
     1010: (1, 1200, 1),
-    1012: (2, 15, 1),
+    1012: (4, 15, 1),  # user 2026-12-24 (portal 2-15) / użytkownik
     1014: (1, 15, 1),
     1016: (0, 60, 1),
     1018: (18, 30, 1),
     1020: (-25, 25, 1),
-    1022: (1, 15, 1),
+    1022: (4, 15, 1),  # user 2026-12-24 (portal 1-15) / użytkownik
     1024: (10, 50, 1),
     1026: (0, 15, 0.1),
     1028: (-5, 5, 0.1),
@@ -59,7 +76,7 @@ LIMITS: dict[int, tuple[float, float, float | None]] = {
     1064: (1, 1200, 1),
     1066: (1, 1200, 1),
     1068: (1, 20, 1),
-    1070: (10, 75, 1),
+    1070: (10, 65, 1),  # like CWU eco (portal 75) / jak CWU eko
     1072: (10, 65, 1),  # panel 10-65 °C, portal 75 (user 2026-12-24) / panel, portal 75
     1074: (0, 1, 1),
     1076: (20, 60, 1),
@@ -115,15 +132,15 @@ LIMITS: dict[int, tuple[float, float, float | None]] = {
     1228: (1, 60, 1),
     1230: (20, 40, 0.5),
     1232: (21, 50, 0.5),
-    1234: (11, 74, 1),
-    1236: (25, 75, 1),
+    1234: (11, 64, 1),  # user 2026-12-24 (portal 74) / użytkownik
+    1236: (25, 65, 1),  # user 2026-12-24 (portal 75) / użytkownik
     1238: (0, 1, 1),
     1240: (7, 25, 1),
     1242: (600, 1800, 1),
     1244: (0, 5, 0.1),
-    1258: (22, 75, 1),
+    1258: (25, 65, 1),  # user 2026-12-24 (portal 22-75) / użytkownik
     1260: (0, 1440, 1),
-    1262: (0, 3600, 1),
+    1262: (1, 10, 1),  # compressor gear, user 2026-12-24 (portal 0-3600) / bieg sprężarki
     1264: (0, 3600, 1),
     1266: (0, 30, 0.1),
     1268: (0, 30, 1),

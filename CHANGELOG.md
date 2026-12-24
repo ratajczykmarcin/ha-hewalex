@@ -6,6 +6,21 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- More settings can be written (with *Write settings* on), each one entity instead of its sensor:
+  hot water comfort (10–65 °C), hot water switch-on hysteresis (4–15 °C), heat storage water
+  temperature (25–65 °C), maximum compressor gear for PV and heat storage (1–10), minimum and
+  maximum supply temperature of circuit 1 (11–64 and 25–65 °C, the minimum below the maximum) and
+  heating switch-on hysteresis (4–15 °C) as input boxes; hot water heating, guest mode and the
+  heat storage program (all hours of every day, or none) as switches in the Controls group.
+
+### Changed
+
+- Writes of settings are at least 1 s apart (was 0.5 s): the controller sometimes still answered
+  "busy" after 0.5 s. Quick changes made meanwhile replace each other, so fewer values are written.
+- The attributes `min` and `max` of these settings show the ranges above.
+
 ## [2.0.0b2] - 2026-12-24
 
 ### Fixed

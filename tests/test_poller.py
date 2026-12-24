@@ -478,7 +478,7 @@ def test_write_failures(memory: dict, fast_writes: None, options: dict, reason: 
 @pytest.mark.parametrize(
     ("address", "value", "reason"),
     [
-        (1070, 50, "not_allowed"),  # CWU comfort: not on the list yet / jeszcze nie na liście
+        (1186, 30, "not_allowed"),  # CO1 comfort setpoint: not on the list / spoza listy
         (CWU_ECO, 66, "out_of_range"),  # 10-65 °C (user 2026-12-24)
         (CWU_ECO, 9, "out_of_range"),
         (CWU_ECO, 42.5, "out_of_range"),  # step 1 °C / krok 1 °C
@@ -494,6 +494,41 @@ def test_set_value_checks(memory: dict, address: int, value: float, reason: str)
             await _close(listener, simulator, poller)
         assert caught.value.reason == reason
         assert simulator.write_requests == 0
+
+    asyncio.run(scenario())
+
+
+def test_minimum_supply_stays_below_maximum(memory: dict) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            assert await poller.read(1234, 4) is not None  # 1234 min, 1236 max
+            maximum = listener.store.value(1236)
+            minimum = listener.store.value(1234)
+            with pytest.raises(WriteError) as low:
+                await poller.set_value(1234, maximum)
+            with pytest.raises(WriteError) as high:
+                await poller.set_value(1236, minimum)
+        finally:
+            await _close(listener, simulator, poller)
+        assert low.value.reason == high.value.reason == "min_not_below_max"
+        assert simulator.write_requests == 0
+
+    asyncio.run(scenario())
+
+
+def test_hourly_program_takes_any_hours(memory: dict, fast_writes: None) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            assert await poller.read(1246, 4) is not None
+            assert await poller.set_value(1246, 0x00FFFFFF) == 0x00FFFFFF
+            with pytest.raises(WriteError) as caught:
+                await poller.set_value(1250, 0x01000000)  # a 25th hour / 25. godzina
+        finally:
+            await _close(listener, simulator, poller)
+        assert simulator.writes == [(1246, b"\xff\xff\xff\x00", (5, 4))]
+        assert caught.value.reason == "out_of_range"
 
     asyncio.run(scenario())
 

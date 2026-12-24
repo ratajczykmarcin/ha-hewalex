@@ -28,9 +28,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from .frame import Frame, Function, build_frame
-from .limits import LIMITS, WRITABLE
+from .limits import ALL_HOURS, LIMITS, ORDERED, WRITABLE
 from .listener import GecoListener
-from .registers import PCCO_READ_BLOCKS
+from .registers import PCCO_READ_BLOCKS, Kind
 from .store import CONTROLLER_LOG, CONTROLLER_PHYS
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,9 +56,11 @@ TRANSACTION = 0.12
 # ok. 0,4 s (2026-12-09); po zapisie odczyt potwierdza wartość
 WRITE_ATTEMPTS = 3
 WRITE_RETRY_DELAY = 0.5
-# Least time between two writes: a write 0.09 s after another got "busy" (RPi, 2026-12-24)
-# Najmniejszy odstęp między zapisami: zapis 0,09 s po innym dostał „zajęty” (RPi, 2026-12-24)
-WRITE_SPACING = 0.5
+# Least time between two writes: "busy" came 0.09 s and once 0.52 s after another write, never
+# after 0.68 s (2026-12-24); while waiting, newer changes replace older ones
+# Najmniejszy odstęp między zapisami: „zajęty” przyszło 0,09 s i raz 0,52 s po innym zapisie,
+# nigdy po 0,68 s (2026-12-24); w czasie czekania nowsze zmiany zastępują starsze
+WRITE_SPACING = 1.0
 CONFIRM_ATTEMPTS = 3
 CONFIRM_DELAY = 0.5
 
@@ -67,11 +69,13 @@ class WriteError(Exception):
     """A setting was not written / nastawa nie została zapisana.
 
     ``reason``: ``not_allowed`` (not on the list of writable settings), ``out_of_range``,
-    ``no_data`` (the current value is not known yet), ``no_answer``, ``rejected`` (error answer,
-    ``code`` set), ``not_confirmed`` (the read after the write shows another value).
+    ``min_not_below_max`` (a minimum not below its maximum), ``no_data`` (the current value is
+    not known yet), ``no_answer``, ``rejected`` (error answer, ``code`` set), ``not_confirmed``
+    (the read after the write shows another value).
     ``reason``: ``not_allowed`` (spoza listy zapisywalnych nastaw), ``out_of_range``,
-    ``no_data`` (bieżąca wartość jeszcze nieznana), ``no_answer``, ``rejected`` (odpowiedź
-    z błędem, ustawione ``code``), ``not_confirmed`` (odczyt po zapisie pokazuje inną wartość).
+    ``min_not_below_max`` (minimum nie niższe od maksimum), ``no_data`` (bieżąca wartość jeszcze
+    nieznana), ``no_answer``, ``rejected`` (odpowiedź z błędem, ustawione ``code``),
+    ``not_confirmed`` (odczyt po zapisie pokazuje inną wartość).
     """
 
     def __init__(self, reason: str, *, address: int, code: int | None = None) -> None:
@@ -590,13 +594,26 @@ class Poller:
         return confirmed
 
     def _check(self, address: int, value: float) -> None:
-        if address not in WRITABLE or address not in LIMITS:
+        store = self.listener.store
+        if address not in WRITABLE or address not in store.registers:
+            raise WriteError("not_allowed", address=address)
+        if store.registers[address].kind is Kind.SCHEDULE:
+            # Any set of the 24 hours / dowolny zestaw 24 godzin
+            if value != int(value) or not 0 <= value <= ALL_HOURS:
+                raise WriteError("out_of_range", address=address)
+            return
+        if address not in LIMITS:
             raise WriteError("not_allowed", address=address)
         minimum, maximum, step = LIMITS[address]
         if not minimum <= value <= maximum or (
             step and abs((value - minimum) / step - round((value - minimum) / step)) > 1e-6
         ):
             raise WriteError("out_of_range", address=address)
+        for low, high in ORDERED:
+            if address == low and (other := store.value(high)) is not None and value >= other:
+                raise WriteError("min_not_below_max", address=address)
+            if address == high and (other := store.value(low)) is not None and value <= other:
+                raise WriteError("min_not_below_max", address=address)
 
     async def _set_value(self, address: int, value: float) -> int | float:
         store = self.listener.store

@@ -9,11 +9,17 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .attributes import STATIC_ATTRIBUTES, register_attributes, registers_attributes
+from .catalog import ScheduleSpec
 from .const import DOMAIN
 from .coordinator import HewalexCoordinator
 from .geco import RegisterStore
+
+REG_WEEKDAY = 123  # 0 = Monday ... 6 = Sunday / 0 = poniedziałek ... 6 = niedziela
+REG_HOUR = 124
+DAY_GROUPS = ("monday_friday", "saturday", "sunday")
 
 
 class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
@@ -82,3 +88,47 @@ class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
         """The same for several registers / to samo dla kilku rejestrów."""
         registers = [self.store.registers[address] for address in addresses]
         return registers_attributes(registers, [self.store.raw(a) for a in addresses])
+
+
+class HewalexScheduleEntity(HewalexEntity):
+    """Hourly program: active now by the controller's clock / program godzinowy: aktywny teraz.
+
+    Day and hour come from the controller clock, or from Home Assistant if it is not known yet.
+    Bit 0 = 00:00-01:00, ..., bit 23 = 23:00-24:00 (confirmed on 2026-12-09).
+    Dzień i godzina pochodzą z zegara sterownika albo z Home Assistant, jeśli zegar nieznany.
+    """
+
+    def __init__(self, coordinator: HewalexCoordinator, schedule: ScheduleSpec) -> None:
+        self.schedule = schedule
+        super().__init__(
+            coordinator, schedule.key, watch={*schedule.registers, REG_WEEKDAY, REG_HOUR},
+            required=schedule.registers, enabled=schedule.enabled,
+        )  # fmt: skip
+
+    def _now(self) -> tuple[int, int]:
+        """(weekday 0 = Monday, hour) / (dzień tygodnia 0 = poniedziałek, godzina)."""
+        weekday, hour = self.store.raw(REG_WEEKDAY), self.store.raw(REG_HOUR)
+        if weekday is None or hour is None:
+            now = dt_util.now()
+            weekday, hour = now.weekday(), now.hour
+        return weekday, hour
+
+    def _register_for(self, weekday: int) -> int:
+        registers = self.schedule.registers
+        if len(registers) == 1:
+            return registers[0]
+        return registers[2] if weekday == 6 else registers[1] if weekday == 5 else registers[0]
+
+    def _active(self) -> bool | None:
+        weekday, hour = self._now()
+        raw = self.store.raw(self._register_for(weekday))
+        return None if raw is None else bool(raw >> hour & 1)
+
+    def _schedule_attributes(self) -> dict[str, Any]:
+        """Programmed hours of every day group / zaprogramowane godziny każdej grupy dni."""
+        names = DAY_GROUPS if len(self.schedule.registers) == 3 else ("every_day",)
+        attributes = self.registers_attributes(self.schedule.registers)
+        for name, address in zip(names, self.schedule.registers, strict=True):
+            raw = self.store.raw(address) or 0
+            attributes[name] = [hour for hour in range(24) if raw >> hour & 1]
+        return attributes

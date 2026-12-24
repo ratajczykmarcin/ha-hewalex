@@ -3,11 +3,13 @@
 Nastawy do zapisu: encje number, tylko gdy użytkownik włączył zapis.
 
 Each setting is one entity (user's decision 2026-12-24): while writing is off it is a read-only
-sensor (sensor.py), when it is on a number entity here, and the sensor is removed. The value
-always comes from the controller (ekontrol's reads, our polling or the read that confirms a
-write), so a change on the panel or in the ekontrol portal shows up here too.
+sensor (sensor.py), when it is on a number entity here (enabled by default: the user asked for
+these settings), and the sensor is removed. The value always comes from the controller
+(ekontrol's reads, our polling or the read that confirms a write), so a change on the panel or
+in the ekontrol portal shows up here too.
 Każda nastawa to jedna encja (decyzja użytkownika 2026-12-24): przy wyłączonym zapisie jest
-sensorem tylko do odczytu (sensor.py), po włączeniu encją number tutaj, a sensor jest usuwany.
+sensorem tylko do odczytu (sensor.py), po włączeniu encją number tutaj (domyślnie włączoną:
+użytkownik chciał te nastawy), a sensor jest usuwany.
 Wartość zawsze pochodzi ze sterownika (odczyty ekontrol, nasze odpytywanie albo odczyt
 potwierdzający zapis), więc zmiana na panelu albo w portalu ekontrol też jest tu widoczna.
 """
@@ -29,7 +31,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import HewalexConfigEntry
-from .catalog import SPECS, WRITABLE_SETTINGS, Spec
+from .catalog import NUMBER_SETTINGS, SPECS, Spec
 from .const import CONF_WRITE_SETTINGS
 from .coordinator import HewalexCoordinator
 from .entity import HewalexEntity
@@ -53,7 +55,7 @@ async def async_setup_entry(
         registers = coordinator.store.registers
         entities = [
             HewalexSettingNumber(coordinator, SPECS[address], registers[address])
-            for address in sorted(WRITABLE_SETTINGS)
+            for address in NUMBER_SETTINGS
         ]
     coordinator.add_entities(NUMBER_DOMAIN, entities)
     async_add_entities(entities)
@@ -66,7 +68,7 @@ class HewalexSettingNumber(HewalexEntity, NumberEntity):
 
     def __init__(self, coordinator: HewalexCoordinator, spec: Spec, register: Register) -> None:
         self.address = spec.address
-        super().__init__(coordinator, spec.key, watch={spec.address}, enabled=spec.enabled)
+        super().__init__(coordinator, spec.key, watch={spec.address})
         self._attr_entity_category = EntityCategory.CONFIG
         minimum, maximum, step = LIMITS[spec.address]
         self._attr_native_min_value = minimum

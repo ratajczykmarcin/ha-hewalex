@@ -12,8 +12,8 @@ a **PCCO SPLIT 13 kW** heat pump with controller software version **2u**.
 
 **[Polski opis niżej](#polski)**
 
-> **Status: beta of version 2.0.** All known values are available. Settings can be written once
-> this is turned on in the options (for now the hot water set temperature, eco).
+> **Status: beta of version 2.0.** All known values are available. Settings of hot water, circuit 1
+> and heat storage can be written once this is turned on in the options.
 
 ## How it works
 
@@ -142,9 +142,27 @@ Off by default. Turn on **Write settings** in the integration options (the gear 
 **Converter IP address for requests** and the **Converter port for requests**, also in the listen-only
 mode.
 
-- For now one setting can be written: **Hot water set temperature, eco** (10–65 °C, step 1 °C). With
-  writing on it is an input box in the device's *Configuration* group instead of the sensor, so it
-  stays one entity (its ID changes from `sensor.…` to `number.…`).
+- With writing on, each setting below is one entity instead of its sensor (its ID changes from
+  `sensor.…` or `binary_sensor.…` to `number.…` or `switch.…`):
+
+  | Entity | Register | Range | Group |
+  |---|---|---|---|
+  | Hot water set temperature, comfort | 1070 | 10–65 °C, step 1 | Configuration |
+  | Hot water set temperature, eco | 1072 | 10–65 °C, step 1 | Configuration |
+  | Hot water switch-on hysteresis | 1012 | 4–15 °C, step 1 | Configuration |
+  | Heat storage water temperature (T2) | 1258 | 25–65 °C, step 1 | Configuration |
+  | Maximum compressor gear for PV and heat storage | 1262 | 1–10 | Configuration |
+  | Minimum supply temperature from the curve, circuit 1 | 1234 | 11–64 °C, step 1, below the maximum | Configuration |
+  | Maximum supply temperature from the curve, circuit 1 | 1236 | 25–65 °C, step 1, above the minimum | Configuration |
+  | Heating switch-on hysteresis | 1022 | 4–15 °C, step 1 | Configuration |
+  | Hot water heating enabled | 1160 | on / off | Controls |
+  | Guest mode, hot water | 1372 | on / off; the controller ends it once the water is heated | Controls |
+  | Heat storage program | 1246, 1250, 1254 | on = all hours of every day, off = none | Controls |
+
+- The **heat storage program** switch shows whether the program is active now (by the controller's
+  clock), so hours set in the ekontrol portal show too (its attributes list the hours of each day
+  group). Switching it on or off overwrites those hours. The *Heat storage* sensor shows whether
+  the storage is running, the *Guest mode* sensor whether the guest mode is running.
 - The integration sends the write in a quiet moment between ekontrol's requests, waits for the
   controller's confirmation and reads the value back: the entity shows the value the controller
   confirmed. If the write fails, Home Assistant says why.
@@ -224,7 +242,7 @@ RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant. Testowana n
 13 kW** z oprogramowaniem sterownika w wersji **2u**.
 
 > **Wersja beta 2.0.** Dostępne są wszystkie znane wartości. Po włączeniu w opcjach można zapisywać
-> nastawy (na razie temperaturę zadaną CWU, ekonomiczny).
+> nastawy CWU, obiegu CO1 i magazynu ciepła.
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
@@ -337,9 +355,27 @@ Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta.
 Domyślnie wyłączony. Włącz **Zapis nastaw** w opcjach integracji (koło zębate). Wymaga **Adresu IP
 konwertera do zapytań** i **Portu konwertera do zapytań**, także w trybie tylko nasłuchu.
 
-- Na razie można zapisywać jedną nastawę: **Temperatura zadana CWU, ekonomiczny** (10–65 °C, krok 1 °C).
-  Przy włączonym zapisie jest polem do wpisania w grupie *Konfiguracja* urządzenia zamiast sensora,
-  więc nadal jest jedną encją (jej identyfikator zmienia się z `sensor.…` na `number.…`).
+- Przy włączonym zapisie każda nastawa z tabeli jest jedną encją zamiast swojego sensora (jej
+  identyfikator zmienia się z `sensor.…` albo `binary_sensor.…` na `number.…` albo `switch.…`):
+
+  | Encja | Rejestr | Zakres | Grupa |
+  |---|---|---|---|
+  | Temperatura zadana CWU, komfort | 1070 | 10–65 °C, krok 1 | Konfiguracja |
+  | Temperatura zadana CWU, ekonomiczny | 1072 | 10–65 °C, krok 1 | Konfiguracja |
+  | Histereza załączenia CWU | 1012 | 4–15 °C, krok 1 | Konfiguracja |
+  | Żądana temperatura wody magazynu ciepła (T2) | 1258 | 25–65 °C, krok 1 | Konfiguracja |
+  | Maksymalny bieg sprężarki dla PV i magazynu ciepła | 1262 | 1–10 | Konfiguracja |
+  | Minimalna temperatura zasilania z krzywej obwodu CO1 | 1234 | 11–64 °C, krok 1, niższa od maksymalnej | Konfiguracja |
+  | Maksymalna temperatura zasilania z krzywej obwodu CO1 | 1236 | 25–65 °C, krok 1, wyższa od minimalnej | Konfiguracja |
+  | Histereza załączenia CO | 1022 | 4–15 °C, krok 1 | Konfiguracja |
+  | Grzanie CWU włączone | 1160 | włączone / wyłączone | Sterowanie |
+  | Tryb gościa CWU | 1372 | włączony / wyłączony; sterownik kończy go po nagrzaniu wody | Sterowanie |
+  | Program czasowy magazynu ciepła | 1246, 1250, 1254 | włączony = wszystkie godziny każdego dnia, wyłączony = żadna | Sterowanie |
+
+- Przełącznik **programu magazynu ciepła** pokazuje, czy program działa teraz (według zegara
+  sterownika), więc widać też godziny ustawione w portalu ekontrol (atrybuty podają godziny każdej
+  grupy dni). Włączenie albo wyłączenie nadpisuje te godziny. Czujnik *Magazyn ciepła* pokazuje, czy
+  magazyn pracuje, a czujnik *Tryb gości*, czy trwa tryb gościa.
 - Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol, czeka na potwierdzenie sterownika
   i odczytuje wartość: encja pokazuje wartość potwierdzoną przez sterownik. Gdy zapis się nie uda,
   Home Assistant pokaże dlaczego.

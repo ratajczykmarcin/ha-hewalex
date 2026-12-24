@@ -37,13 +37,13 @@ from . import HewalexConfigEntry
 from .catalog import (
     BITS,
     CLOCK_REGISTERS,
+    NUMBER_SETTINGS,
     OPERATING_STATE_REGISTER,
     OPERATING_STATES,
     SENSOR,
     SPECS,
     STATE_SETS,
     T15_INPUT,
-    WRITABLE_SETTINGS,
     Spec,
 )
 from .const import CONF_T15_CONTACT, CONF_WRITE_SETTINGS, DEFAULT_T15_CONTACT
@@ -82,7 +82,7 @@ async def async_setup_entry(
     for spec in SPECS.values():
         if spec.platform != SENSOR or (spec.address == T15_INPUT and t15_contact):
             continue
-        if writing and spec.address in WRITABLE_SETTINGS:
+        if writing and spec.address in NUMBER_SETTINGS:
             continue  # one entity per setting: a number instead / jedna encja: number zamiast
         register = registers[spec.address]
         if spec.states:
