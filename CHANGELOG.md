@@ -6,6 +6,13 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+
+- Two quick changes of a setting (e.g. 41 and then 40 °C at once) are written one after the other,
+  each with its confirming read, at least 0.5 s apart; a change replaced while waiting is skipped.
+  Before, the second write came too soon ("busy", then retried) and the first change ended with
+  "the read shows another value".
+
 ## [2.0.0b1] - 2026-12-24
 
 ### Added

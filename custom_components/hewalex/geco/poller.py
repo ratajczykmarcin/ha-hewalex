@@ -56,6 +56,9 @@ TRANSACTION = 0.12
 # ok. 0,4 s (2026-12-09); po zapisie odczyt potwierdza wartość
 WRITE_ATTEMPTS = 3
 WRITE_RETRY_DELAY = 0.5
+# Least time between two writes: a write 0.09 s after another got "busy" (RPi, 2026-12-24)
+# Najmniejszy odstęp między zapisami: zapis 0,09 s po innym dostał „zajęty” (RPi, 2026-12-24)
+WRITE_SPACING = 0.5
 CONFIRM_ATTEMPTS = 3
 CONFIRM_DELAY = 0.5
 
@@ -354,6 +357,7 @@ class PollerStats:
     write_errors: int = 0  # error answers / odpowiedzi z błędem
     write_timeouts: int = 0
     writes_failed: int = 0
+    writes_superseded: int = 0  # skipped: a newer value came / pominięte: przyszła nowsza
     last_write_error: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
@@ -374,6 +378,7 @@ class PollerStats:
             "write_errors": self.write_errors,
             "write_timeouts": self.write_timeouts,
             "writes_failed": self.writes_failed,
+            "writes_superseded": self.writes_superseded,
             "last_write_error": self.last_write_error,
         }
 
@@ -428,6 +433,13 @@ class Poller:
         # (expected answer, start, future) / (oczekiwana odpowiedź, adres, future)
         self._pending: tuple[int, int, asyncio.Future[Frame]] | None = None
         self._bus = asyncio.Lock()
+        # One change of a setting at a time, with its confirming read; per register the number
+        # of the newest request, so that only the newest of quick changes is written
+        # Jedna zmiana nastawy naraz, razem z odczytem potwierdzającym; dla każdego rejestru
+        # numer najnowszego żądania, żeby z szybkich zmian zapisać tylko najnowszą
+        self._setting = asyncio.Lock()
+        self._newest: dict[int, int] = {}
+        self._last_write_at: float | None = None
         self._removers = [listener.add_frame_handler(self._on_frame)]
         if sync is not None:
             self._removers.append(listener.add_frame_handler(sync.observe))
@@ -527,12 +539,17 @@ class Poller:
         """
         request = write_request(start, data, src=self.address, dst=self.controller)
         last_error: Frame | None = None
+        if self._last_write_at is not None:
+            wait = self._last_write_at + WRITE_SPACING - self._clock()
+            if wait > 0:
+                await asyncio.sleep(wait)
         async with self._bus:
             for attempt in range(WRITE_ATTEMPTS):
                 if attempt:
                     await asyncio.sleep(WRITE_RETRY_DELAY)
                 self.stats.write_requests += 1
                 frame = await self._transaction(request, Function.WRITE_RESPONSE, start)
+                self._last_write_at = self._clock()
                 if frame is None:
                     self.stats.write_timeouts += 1
                 elif frame.is_error:
@@ -544,19 +561,28 @@ class Poller:
             raise WriteError("rejected", address=start, code=last_error.error_code)
         raise WriteError("no_answer", address=start)
 
-    async def set_value(self, address: int, value: float) -> int | float:
+    async def set_value(self, address: int, value: float) -> int | float | None:
         """Write one setting and confirm it by reading it back; returns the confirmed value.
 
         Zapis jednej nastawy z potwierdzeniem przez odczyt; zwraca potwierdzoną wartość.
 
         Only settings in ``WRITABLE``, within ``LIMITS``. Nothing is sent when the controller
-        already has the value. Raises WriteError.
+        already has the value. Changes go one at a time; when a newer value for the same
+        setting comes while this one waits, this one is skipped and None is returned (e.g. a
+        box sends 41 and then 40 at once: seen on 2026-12-24). Raises WriteError.
         Tylko nastawy z ``WRITABLE``, w granicach ``LIMITS``. Nic nie jest wysyłane, gdy
-        sterownik już ma tę wartość. Zgłasza WriteError.
+        sterownik już ma tę wartość. Zmiany idą po kolei; gdy podczas czekania przyjdzie nowsza
+        wartość tej samej nastawy, ta jest pomijana i zwracane jest None (np. pole wysyła 41,
+        a zaraz potem 40: widziane 2026-12-24). Zgłasza WriteError.
         """
         try:
             self._check(address, value)
-            confirmed = await self._set_value(address, value)
+            number = self._newest[address] = self._newest.get(address, 0) + 1
+            async with self._setting:
+                if self._newest[address] != number:
+                    self.stats.writes_superseded += 1
+                    return None
+                confirmed = await self._set_value(address, value)
         except WriteError as err:
             self.stats.writes_failed += 1
             self.stats.last_write_error = str(err)

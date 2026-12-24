@@ -60,6 +60,7 @@ def fast_sync() -> Generator[None]:
         patch("custom_components.hewalex.make_sync", _fast_sync),
         patch("custom_components.hewalex.geco.poller.WRITE_RETRY_DELAY", 0.05),
         patch("custom_components.hewalex.geco.poller.CONFIRM_DELAY", 0.05),
+        patch("custom_components.hewalex.geco.poller.WRITE_SPACING", 0.2),
     ):
         yield
 
@@ -182,6 +183,21 @@ async def test_set_value_writes_the_controller(
     # The same value again sends nothing / ta sama wartość niczego nie wysyła
     await _set(hass, number_id, new)
     assert len(controller.writes) == 1
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_two_quick_changes_end_without_error(
+    hass: HomeAssistant, port: int, fast_sync: None, controller: ControllerSimulator
+) -> None:
+    # Two values sent at once (seen on the RPi, 2026-12-24) / dwie wartości naraz (RPi)
+    controller.write_busy_time = 0.1
+    entry = _writing_entry(hass, port, controller.port)
+    number_id = await _ready(hass, entry)
+    await asyncio.gather(_set(hass, number_id, 41), _set(hass, number_id, 40))
+    await hass.async_block_till_done()
+    assert float(hass.states.get(number_id).state) == 40  # type: ignore[union-attr]
+    stats = entry.runtime_data.poller.stats
+    assert (stats.writes_failed, stats.write_errors) == (0, 0)
     await hass.config_entries.async_unload(entry.entry_id)
 
 

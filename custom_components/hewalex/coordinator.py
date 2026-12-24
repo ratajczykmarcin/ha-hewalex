@@ -85,8 +85,11 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
                 if entity.entity_registry_enabled_default:
                     self.enabled_by_default.add(key)
 
-    async def async_set_value(self, address: int, value: float) -> int | float:
+    async def async_set_value(self, address: int, value: float) -> int | float | None:
         """Write a setting and wait for the confirming read / zapis nastawy z potwierdzeniem.
+
+        None when a newer value replaced this one before it was sent (it is no error).
+        None, gdy przed wysłaniem tę wartość zastąpiła nowsza (to nie jest błąd).
 
         Errors become HomeAssistantError with a translated message (shown in the UI).
         Błędy stają się HomeAssistantError z przetłumaczonym komunikatem (widocznym w UI).

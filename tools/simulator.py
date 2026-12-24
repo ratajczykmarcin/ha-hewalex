@@ -60,6 +60,7 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         reject_writes: int = 0,
         ignore_writes: int = 0,
         apply_writes: bool = True,
+        write_busy_time: float = 0.0,
     ) -> None:
         self.memory = memory
         self.destination = destination
@@ -74,6 +75,10 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         self.reject_writes = reject_writes
         self.ignore_writes = ignore_writes
         self.apply_writes = apply_writes
+        # Like the controller: "busy" (error 9) to a write that comes this soon after the last
+        # accepted one / jak sterownik: „zajęty” na zapis tak szybko po ostatnim przyjętym
+        self.write_busy_time = write_busy_time
+        self._last_accepted_write: float | None = None
         self.write_requests = 0
         self.writes: list[tuple[int, bytes, tuple[int, int]]] = []  # (start, data, from)
         self.requests = 0
@@ -173,14 +178,21 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         if not self._occupy(f"integration write {frame.start}"):
             return
         src = (frame.src_phys, frame.src_log)
-        if self.reject_writes > 0:
-            self.reject_writes -= 1
+        now = asyncio.get_running_loop().time()
+        busy = (
+            self._last_accepted_write is not None
+            and now - self._last_accepted_write < self.write_busy_time
+        )
+        if self.reject_writes > 0 or busy:
+            if not busy:
+                self.reject_writes -= 1
             answer = build_error_frame(
                 dst_phys=src[0], src_phys=CONTROLLER[0], dst_log=src[1], src_log=CONTROLLER[1],
                 function=Function.WRITE_RESPONSE, code=9,
             )  # fmt: skip
         else:
             self.writes.append((frame.start, frame.data, src))
+            self._last_accepted_write = now
             if self.apply_writes:
                 for offset, byte in enumerate(frame.data):
                     self.memory[frame.start + offset] = byte

@@ -335,6 +335,7 @@ def fast_writes(monkeypatch: pytest.MonkeyPatch) -> None:
     # Dłużej, niż symulowana magistrala jest zajęta po odpowiedzi (answer_time 21 ms)
     monkeypatch.setattr(poller_module, "WRITE_RETRY_DELAY", 0.05)
     monkeypatch.setattr(poller_module, "CONFIRM_DELAY", 0.02)
+    monkeypatch.setattr(poller_module, "WRITE_SPACING", 0.2)
 
 
 async def _writer(
@@ -377,6 +378,47 @@ def test_set_value_writes_and_confirms(memory: dict, fast_writes: None) -> None:
         stats = poller.stats
         assert (stats.write_requests, stats.writes_confirmed, stats.writes_failed) == (1, 1, 0)
         assert listener.sent_datagrams == 3  # read, write, confirming read / odczyt, zapis, odczyt
+
+    asyncio.run(scenario())
+
+
+def test_quick_changes_one_after_another(memory: dict, fast_writes: None) -> None:
+    # Seen on 2026-12-24: the box sent two values at once; the second write came 0.09 s after
+    # the first, got "busy", and the first change ended "not confirmed"
+    # Widziane 2026-12-24: pole wysłało dwie wartości naraz; drugi zapis 0,09 s po pierwszym
+    # dostał „zajęty”, a pierwsza zmiana skończyła się „niepotwierdzona”
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory, write_busy_time=0.15)
+        try:
+            results = await asyncio.gather(
+                poller.set_value(CWU_ECO, 41), poller.set_value(CWU_ECO, 40)
+            )
+        finally:
+            await _close(listener, simulator, poller)
+        assert results == [41, 40]
+        assert listener.store.value(CWU_ECO) == 40
+        assert [data for _, data, _ in simulator.writes] == [b"\x9a\x01", b"\x90\x01"]
+        stats = poller.stats
+        assert (stats.write_errors, stats.writes_failed, stats.writes_confirmed) == (0, 0, 2)
+
+    asyncio.run(scenario())
+
+
+def test_only_the_newest_waiting_change_is_written(memory: dict, fast_writes: None) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            results = await asyncio.gather(
+                poller.set_value(CWU_ECO, 41),
+                poller.set_value(CWU_ECO, 40),  # replaced while waiting / zastąpiona w kolejce
+                poller.set_value(CWU_ECO, 39),
+            )
+        finally:
+            await _close(listener, simulator, poller)
+        assert results == [41, None, 39]
+        assert [data for _, data, _ in simulator.writes] == [b"\x9a\x01", b"\x86\x01"]
+        assert poller.stats.writes_superseded == 1
+        assert poller.stats.writes_failed == 0
 
     asyncio.run(scenario())
 
