@@ -9,7 +9,9 @@ line-length = 100
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["geco", "capture", "gen_translations", "release", "replay", "simulator"]
+known-first-party = [
+    "geco", "capture", "gen_translations", "listen", "release", "replay", "simulator",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # Data table: one register per line, names as written by the manufacturer

@@ -49,6 +49,7 @@ from .const import (
     CONF_SOURCE_HOST,
     CONF_T15_CONTACT,
     CONF_TIMEOUT,
+    CONF_WRITE_SETTINGS,
     DEFAULT_CONVERTER_PORT,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_POLL_LOG,
@@ -135,6 +136,9 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): _number(1, 60),
         vol.Optional(CONF_T15_CONTACT, default=DEFAULT_T15_CONTACT): bool,
         vol.Optional(CONF_POLLING, default=POLLING_OFF): MODE_SELECTOR,
+        # Only in the options: turned on on purpose, after the setup (user 2026-12-24)
+        # Tylko w opcjach: włączany świadomie, po dodaniu urządzenia (użytkownik 2026-12-24)
+        vol.Optional(CONF_WRITE_SETTINGS, default=False): bool,
         **POLLING_FIELDS,
     }
 )
@@ -379,9 +383,11 @@ class HewalexConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HewalexOptionsFlow(OptionsFlowWithReload):
-    """Options: UDP port and IP filter, unavailability time, input T15, mode and polling.
+    """Options: UDP port and IP filter, unavailability time, input T15, mode, writing settings
+    and polling.
 
-    Opcje: port UDP i filtr IP, czas do niedostępności, wejście T15, tryb i odpytywanie.
+    Opcje: port UDP i filtr IP, czas do niedostępności, wejście T15, tryb, zapis nastaw
+    i odpytywanie.
 
     The port and the IP filter live in the entry data (the setup needs them); they are shown
     here too, so that everything can be changed in one place (user's decision 2026-12-14).
@@ -401,7 +407,8 @@ class HewalexOptionsFlow(OptionsFlowWithReload):
             else:
                 options.pop(CONF_CONVERTER_HOST, None)
             mode = options[CONF_POLLING]
-            if mode != POLLING_OFF:
+            # Polling and writing both send to the converter / odpytywanie i zapis nadają
+            if mode != POLLING_OFF or options[CONF_WRITE_SETTINGS]:
                 if not _valid_ip(host):
                     errors[CONF_CONVERTER_HOST] = "invalid_host"
                 if options[CONF_POLL_PHYS] in RESERVED_PHYS:

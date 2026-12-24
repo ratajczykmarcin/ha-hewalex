@@ -186,9 +186,10 @@ def build_frame(
     data: bytes = b"",
     status: int = STATUS_OK,
 ) -> bytes:
-    """Build a complete frame (used by tests and tools; the integration never sends).
+    """Build a complete frame / buduje kompletną ramkę.
 
-    Buduje kompletną ramkę (dla testów i narzędzi; integracja niczego nie wysyła).
+    The integration sends frames only in modes the user turned on (polling, writing settings).
+    Integracja wysyła ramki tylko w trybach włączonych przez użytkownika (odpytywanie, zapis).
     """
     payload = bytes(
         [
@@ -206,6 +207,29 @@ def build_frame(
     ) + bytes(data)
     crc16 = crc16_xmodem(payload)
     payload += crc16.to_bytes(2, "big")
+    header = bytes([FRAME_START, dst_phys, src_phys, FRAME_TYPE_NORMAL, 0x00, 0x00, len(payload)])
+    return header + bytes([crc8_dvb_s2(header)]) + payload
+
+
+def build_error_frame(
+    *,
+    dst_phys: int,
+    src_phys: int,
+    dst_log: int,
+    src_log: int,
+    function: int,
+    code: int,
+) -> bytes:
+    """Build an error answer (status 0xC0, no start, no data), as the controller sends.
+
+    Buduje odpowiedź z błędem (status 0xC0, bez adresu i danych), jak wysyła ją sterownik.
+
+    Seen on 2026-12-09: code 9 to a write that came right after another write (busy).
+    Widziana 2026-12-09: kod 9 na zapis tuż po innym zapisie (zajęty).
+    """
+    addresses = [dst_log & 0xFF, dst_log >> 8, src_log & 0xFF, src_log >> 8]
+    payload = bytes([*addresses, function, STATUS_ERROR, 0x00, code])
+    payload += crc16_xmodem(payload).to_bytes(2, "big")
     header = bytes([FRAME_START, dst_phys, src_phys, FRAME_TYPE_NORMAL, 0x00, 0x00, len(payload)])
     return header + bytes([crc8_dvb_s2(header)]) + payload
 

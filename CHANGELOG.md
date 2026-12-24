@@ -6,6 +6,19 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- Writing settings, off by default: turn on *Write settings* in the integration options. It needs the
+  converter IP address and port for requests, also in the listen-only mode. For now the hot water set
+  temperature, eco (10–65 °C, step 1 °C): with writing on it is an input box in the Configuration
+  group instead of the sensor. Writes go in the quiet moments between ekontrol's requests and are
+  checked by reading the value back; if a write fails, Home Assistant says why. Tested on the real bus.
+- Diagnostics: counters of the writes.
+
+### Changed
+
+- The hot water set temperature, eco, has the range of the panel, 10–65 °C (its `max` attribute was 75).
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

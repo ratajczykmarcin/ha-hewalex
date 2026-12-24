@@ -3,11 +3,13 @@
 
 Symulowany konwerter ze sterownikiem G-426 za nim, do testów odpytywania bez pompy.
 
-It answers read requests from a register snapshot (taken from a capture) and can also play
-ekontrol's traffic: register 76 every ``poll_period`` and the full read series every
-``cycle_period``. Like the real converter it forwards everything "on the bus" to one destination.
-A request that arrives while the bus is busy counts as a collision and gets no answer.
-Odpowiada na zapytania odczytu z kopii rejestrów (z nagrania) i może odgrywać ruch ekontrol:
+It answers read requests from a register snapshot (taken from a capture), takes writes into it
+(answering like the controller, optionally with "busy" errors) and can also play ekontrol's
+traffic: register 76 every ``poll_period`` and the full read series every ``cycle_period``.
+Like the real converter it forwards everything "on the bus" to one destination. A request that
+arrives while the bus is busy counts as a collision and gets no answer.
+Odpowiada na zapytania odczytu z kopii rejestrów (z nagrania), przyjmuje do niej zapisy
+(odpowiadając jak sterownik, opcjonalnie błędem „zajęty”) i może odgrywać ruch ekontrol:
 rejestr 76 co ``poll_period`` i pełną serię co ``cycle_period``. Jak prawdziwy konwerter
 przesyła wszystko „z magistrali” do jednego odbiorcy. Zapytanie, które przyjdzie przy zajętej
 magistrali, liczy się jako kolizja i zostaje bez odpowiedzi.
@@ -27,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "hewalex"))
 
-from geco import FrameParser, Function, RegisterStore, build_frame
+from geco import Frame, FrameParser, Function, RegisterStore, build_error_frame, build_frame
 from geco.registers import PCCO_READ_BLOCKS
 from replay import load_records
 
@@ -55,6 +57,9 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         answer_delay: float = 0.025,
         answer_time: float = 0.021,
         drop_requests: int = 0,
+        reject_writes: int = 0,
+        ignore_writes: int = 0,
+        apply_writes: bool = True,
     ) -> None:
         self.memory = memory
         self.destination = destination
@@ -63,6 +68,14 @@ class ControllerSimulator(asyncio.DatagramProtocol):
         # Magistrala jest zajęta od zapytania do końca odpowiedzi (80 B trwa ok. 21 ms)
         self.answer_time = answer_time
         self.drop_requests = drop_requests  # ignore the first N requests / pomiń N pierwszych
+        # Writes: answer the first N with error 9 ("busy"), leave the first N unanswered, or
+        # confirm without changing the value / zapisy: pierwszym N odpowiedz błędem 9
+        # („zajęty”), pierwsze N zostaw bez odpowiedzi albo potwierdzaj bez zmiany wartości
+        self.reject_writes = reject_writes
+        self.ignore_writes = ignore_writes
+        self.apply_writes = apply_writes
+        self.write_requests = 0
+        self.writes: list[tuple[int, bytes, tuple[int, int]]] = []  # (start, data, from)
         self.requests = 0
         self.answered = 0
         self.collisions = 0
@@ -124,22 +137,58 @@ class ControllerSimulator(asyncio.DatagramProtocol):
     def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
         """A request from the integration goes onto the bus / zapytanie integracji na magistralę."""
         for frame in self._parser.feed(data):
-            if frame.function != Function.READ_REQUEST or frame.start is None:
+            if frame.start is None:
+                continue
+            if frame.function == Function.WRITE_REQUEST:
+                self._write_received(frame)
+                continue
+            if frame.function != Function.READ_REQUEST:
                 continue
             self.requests += 1
             if self.drop_requests > 0:
                 self.drop_requests -= 1
                 continue
-            now = asyncio.get_running_loop().time()
-            if (
-                self._last_ekontrol_answer is not None
-                and now - self._last_ekontrol_answer < self.ekontrol_quiet_after
-            ):
-                self.ekontrol_repeats += 1
+            self._check_ekontrol_quiet()
             if not self._occupy(f"integration {frame.start}"):
                 continue  # garbled by a collision / zniekształcone przez kolizję
             answer = self._answer((frame.src_phys, frame.src_log), frame.start, frame.count or 0)
             asyncio.get_running_loop().call_later(self.answer_delay, self._send_answer, answer)
+
+    def _check_ekontrol_quiet(self) -> None:
+        now = asyncio.get_running_loop().time()
+        if (
+            self._last_ekontrol_answer is not None
+            and now - self._last_ekontrol_answer < self.ekontrol_quiet_after
+        ):
+            self.ekontrol_repeats += 1
+
+    def _write_received(self, frame: Frame) -> None:
+        """A write from the integration, answered like the controller does / zapis integracji."""
+        assert frame.start is not None
+        self.write_requests += 1
+        if self.ignore_writes > 0:
+            self.ignore_writes -= 1
+            return
+        self._check_ekontrol_quiet()
+        if not self._occupy(f"integration write {frame.start}"):
+            return
+        src = (frame.src_phys, frame.src_log)
+        if self.reject_writes > 0:
+            self.reject_writes -= 1
+            answer = build_error_frame(
+                dst_phys=src[0], src_phys=CONTROLLER[0], dst_log=src[1], src_log=CONTROLLER[1],
+                function=Function.WRITE_RESPONSE, code=9,
+            )  # fmt: skip
+        else:
+            self.writes.append((frame.start, frame.data, src))
+            if self.apply_writes:
+                for offset, byte in enumerate(frame.data):
+                    self.memory[frame.start + offset] = byte
+            answer = build_frame(
+                dst_phys=src[0], src_phys=CONTROLLER[0], dst_log=src[1], src_log=CONTROLLER[1],
+                function=Function.WRITE_RESPONSE, start=frame.start, count=frame.count or 0,
+            )  # fmt: skip
+        asyncio.get_running_loop().call_later(self.answer_delay, self._forward, answer)
 
     def _send_answer(self, answer: bytes) -> None:
         self.answered += 1

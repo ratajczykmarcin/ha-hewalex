@@ -20,13 +20,21 @@ from time import monotonic
 from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_TIMEOUT, DEFAULT_TIMEOUT, DOMAIN, REG_HARDWARE_VERSION, REG_SOFTWARE_VERSION
+from .const import (
+    CONF_TIMEOUT,
+    DEFAULT_TIMEOUT,
+    DOMAIN,
+    REG_HARDWARE_VERSION,
+    REG_SOFTWARE_VERSION,
+    WRITE_TIMEOUT,
+)
 from .geco import GecoListener, RegisterStore, format_version
-from .geco.poller import Poller
+from .geco.poller import Poller, WriteError
 
 if TYPE_CHECKING:
     from . import HewalexConfigEntry
@@ -49,11 +57,15 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         self.timeout = 60 * entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT)
         self.data = frozenset()
         self.device_id: str | None = None  # set by async_setup_entry
-        # Unique IDs of the entities created by the platforms / encje utworzone przez platformy
-        self.unique_ids: set[str] = set()
+        # (platform, unique ID) of the entities created by the platforms: a setting has the
+        # same unique ID as a sensor and as a number / (platforma, unique ID) encji utworzonych
+        # przez platformy: nastawa ma ten sam unique ID jako sensor i jako number
+        self.unique_ids: set[tuple[str, str]] = set()
         # ...and of those enabled by default / ...i tych domyślnie włączonych
-        self.enabled_by_default: set[str] = set()
-        # Active polling, if the user turned it on / aktywne odpytywanie, jeśli włączone
+        self.enabled_by_default: set[tuple[str, str]] = set()
+        # Active polling or writing settings, if the user turned either on; it runs its own
+        # polling task only in a polling mode / aktywne odpytywanie albo zapis nastaw, jeśli
+        # użytkownik włączył któreś; własne zadanie odpytywania tylko w trybie odpytywania
         self.poller: Poller | None = None
         self.poller_task: asyncio.Task[None] | None = None
         self._started = monotonic()
@@ -64,13 +76,36 @@ class HewalexCoordinator(DataUpdateCoordinator[frozenset[int]]):
         """Register values / wartości rejestrów."""
         return self.listener.store
 
-    def add_entities(self, entities: Iterable[Entity]) -> None:
+    def add_entities(self, platform: str, entities: Iterable[Entity]) -> None:
         """Remember created entities / zapamiętuje utworzone encje."""
         for entity in entities:
             if entity.unique_id:
-                self.unique_ids.add(entity.unique_id)
+                key = (platform, entity.unique_id)
+                self.unique_ids.add(key)
                 if entity.entity_registry_enabled_default:
-                    self.enabled_by_default.add(entity.unique_id)
+                    self.enabled_by_default.add(key)
+
+    async def async_set_value(self, address: int, value: float) -> int | float:
+        """Write a setting and wait for the confirming read / zapis nastawy z potwierdzeniem.
+
+        Errors become HomeAssistantError with a translated message (shown in the UI).
+        Błędy stają się HomeAssistantError z przetłumaczonym komunikatem (widocznym w UI).
+        """
+        if self.poller is None:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="write_disabled")
+        try:
+            async with asyncio.timeout(WRITE_TIMEOUT):
+                return await self.poller.set_value(address, value)
+        except TimeoutError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="write_timeout"
+            ) from err
+        except WriteError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key=f"write_{err.reason}",
+                translation_placeholders={"code": str(err.code)},
+            ) from err
 
     @callback
     def _handle_changes(self, changed: set[int]) -> None:

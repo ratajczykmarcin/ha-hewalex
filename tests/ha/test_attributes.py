@@ -26,7 +26,7 @@ def test_setting_has_its_range() -> None:
         "multiplier": 10,
         "unit": "°C",
         "min": 10,
-        "max": 75,
+        "max": 65,  # the panel's range, not the portal's 75 (user 2026-12-24) / zakres panelu
         "step": 1,
     }
 

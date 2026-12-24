@@ -56,6 +56,7 @@
           "timeout": "Niedostępne po (minuty bez danych)",
           "t15_contact": "Wejście T15 to styk (np. czujnik przepływu S15)",
           "polling": "Tryb pracy",
+          "write_settings": "Zapis nastaw",
           "converter_host": "Adres IP konwertera do zapytań",
           "converter_port": "Port konwertera do zapytań",
           "poll_interval": "Interwał odpytywania (sekundy)",
@@ -68,8 +69,9 @@
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
           "t15_contact": "Domyślnie włączone: do wejścia T15 jest podłączony styk, np. czujnik przepływu S15, i pokazywany jest czujnik styku. Wyłącz, jeśli do T15 jest podłączony czujnik temperatury, a pojawi się temperatura T15.",
           "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
-          "converter_host": "Tylko w trybach z odpytywaniem: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
-          "converter_port": "Tylko w trybach z odpytywaniem: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
+          "write_settings": "Domyślnie wyłączone. Po włączeniu można zmieniać nastawy sterownika z Home Assistant (na razie temperaturę zadaną CWU, ekonomiczny): encja staje się polem do wpisania w grupie Konfiguracja. Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol i sprawdza go odczytem. Wymaga adresu IP i portu konwertera do zapytań.",
+          "converter_host": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
+          "converter_port": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
           "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20 s.",
           "poll_phys": "Nasz adres na magistrali, domyślnie 5. Musi być inny niż ekontrol (1) i sterownik (4).",
           "poll_log": "Nasz adres logiczny, domyślnie 4."
@@ -676,6 +678,11 @@
       },
       "schedule_silent": {
         "name": "Program czasowy trybu cichego"
+      }
+    },
+    "number": {
+      "p1072": {
+        "name": "Temperatura zadana CWU, ekonomiczny"
       }
     },
     "sensor": {
@@ -1743,6 +1750,30 @@
   "exceptions": {
     "cannot_bind": {
       "message": "Nie można nasłuchiwać na porcie UDP {port}: {error}"
+    },
+    "write_disabled": {
+      "message": "Zapis nastaw jest wyłączony w opcjach integracji."
+    },
+    "write_not_allowed": {
+      "message": "Tej nastawy integracja nie zapisuje."
+    },
+    "write_out_of_range": {
+      "message": "Wartość jest poza zakresem nastawy."
+    },
+    "write_no_data": {
+      "message": "Bieżąca wartość nastawy nie jest jeszcze znana. Spróbuj za chwilę."
+    },
+    "write_no_answer": {
+      "message": "Sterownik nie potwierdził zapisu. Sprawdź adres IP i port konwertera do zapytań."
+    },
+    "write_rejected": {
+      "message": "Sterownik odrzucił zapis (kod {code})."
+    },
+    "write_not_confirmed": {
+      "message": "Sterownik przyjął zapis, ale odczyt pokazuje inną wartość."
+    },
+    "write_timeout": {
+      "message": "Nie było chwili ciszy na magistrali do zapisu. Spróbuj za chwilę."
     }
   },
   "selector": {

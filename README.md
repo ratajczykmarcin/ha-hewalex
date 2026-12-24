@@ -12,7 +12,8 @@ a **PCCO SPLIT 13 kW** heat pump with controller software version **2u**.
 
 **[Polski opis niżej](#polski)**
 
-> **Status: version 1.0.** All known values are available. Read-only.
+> **Status: beta of version 2.0.** All known values are available. Settings can be written once
+> this is turned on in the options (for now the hot water set temperature, eco).
 
 ## How it works
 
@@ -30,7 +31,8 @@ The **ekontrol** module is the bus master: about once a minute it reads all valu
 The converter forwards everything it hears on the bus to Home Assistant over UDP. In the default mode
 the integration **only listens** and sends nothing, so it does not disturb ekontrol or the heat pump.
 In a polling mode the integration also sends requests the other way. It can also ask the controller for
-data on its own, without ekontrol (**not tested on a real device yet**), see [Modes](#modes).
+data on its own, without ekontrol (**not tested on a real device yet**), see [Modes](#modes). With
+**writing settings** turned on it can also change settings, see [Writing settings](#writing-settings).
 
 ## Requirements
 
@@ -124,6 +126,7 @@ The UDP port must not be used by anything else on the Home Assistant host.
 | Converter port for requests | polling modes only: in the converter Device Port, 4196 by default |
 | Polling interval (seconds) | the longest time between two full reads, at least 20, 20 by default |
 | Physical and logical address of the integration | the integration's own address for the communication protocol, 5 and 4 by default |
+| Write settings | only in the options: off by default, see [Writing settings](#writing-settings) |
 
 ### Modes
 
@@ -132,6 +135,24 @@ The UDP port must not be used by anything else on the Home Assistant host.
 | **Listen only** (default) | Only listens; ekontrol polls the controller. Nothing is sent to the bus. |
 | **Polling next to ekontrol** | Also reads all values itself, only in the quiet moments between ekontrol's requests, and spread between ekontrol's own full reads (about once a minute), so the data is never older than the interval. Tested on the real bus. |
 | **Without ekontrol** (**not tested on a real device yet**) | Only the converter is connected to the controller: the integration is the only device asking for data and reads all values every interval. If ekontrol is heard after all, the integration keeps to its quiet moments and writes a warning to the log. |
+
+### Writing settings
+
+Off by default. Turn on **Write settings** in the integration options (the gear icon). It needs the
+**Converter IP address for requests** and the **Converter port for requests**, also in the listen-only
+mode.
+
+- For now one setting can be written: **Hot water set temperature, eco** (10–65 °C, step 1 °C). With
+  writing on it is an input box in the device's *Configuration* group instead of the sensor, so it
+  stays one entity (its ID changes from `sensor.…` to `number.…`).
+- The integration sends the write in a quiet moment between ekontrol's requests, waits for the
+  controller's confirmation and reads the value back: the entity shows the value the controller
+  confirmed. If the write fails, Home Assistant says why.
+- A change made on the panel or in the ekontrol portal shows up in the entity too, at ekontrol's next
+  full read (about once a minute).
+- Tested on the real bus next to ekontrol.
+- Change settings only when needed (not every minute from an automation): the controller keeps them
+  in its memory.
 
 ## Entities
 
@@ -202,14 +223,16 @@ Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje da
 RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant. Testowana na pompie **PCCO SPLIT
 13 kW** z oprogramowaniem sterownika w wersji **2u**.
 
-> **Wersja 1.0.** Dostępne są wszystkie znane wartości. Tylko odczyt.
+> **Wersja beta 2.0.** Dostępne są wszystkie znane wartości. Po włączeniu w opcjach można zapisywać
+> nastawy (na razie temperaturę zadaną CWU, ekonomiczny).
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na
 magistrali. W trybie tym integracja **tylko słucha** i nic nie wysyła, więc nie zakłóca pracy ekontrol ani
 pompy.
 W trybie z odpytywaniem integracja wysyła też zapytania w drugą stronę. Opcjonalnie może też sama pytać sterownik o dane: sterowanie bez ekontrol (**jeszcze nie
-testowane na prawdziwym urządzeniu**), zob. [Tryby pracy](#tryby-pracy). 
+testowane na prawdziwym urządzeniu**), zob. [Tryby pracy](#tryby-pracy). Po włączeniu **zapisu nastaw**
+może też zmieniać nastawy, zob. [Zapis nastaw](#zapis-nastaw).
 
 **Wymagania:** Home Assistant 2026.3 lub nowszy z **Marketplace** (wbudowany od Home Assistant 2026.11)
 albo z HACS w starszych wersjach, konwerter RS485-Ethernet (sprawdzony: Waveshare RS485 TO ETH (B))
@@ -299,6 +322,7 @@ Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta.
 | Port konwertera do zapytań | tylko tryby z odpytywaniem: w konwerterze Device Port, domyślnie 4196 |
 | Interwał odpytywania (sekundy) | najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20, domyślnie 20 |
 | Adres fizyczny i logiczny integracji | własny adres integracji dla protokołu komunikacyjnego, domyślnie 5 i 4 |
+| Zapis nastaw | tylko w opcjach: domyślnie wyłączone, zob. [Zapis nastaw](#zapis-nastaw) |
 
 ### Tryby pracy
 
@@ -307,6 +331,23 @@ Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta.
 | **Tylko nasłuch** (domyślny) | Tylko słucha; sterownik odpytuje ekontrol. Nic nie jest wysyłane na magistralę. |
 | **Odpytywanie przy ekontrol** | Dodatkowo sama odczytuje wszystkie wartości, wyłącznie w chwilach ciszy między zapytaniami ekontrol i pomiędzy jego własnymi pełnymi odczytami (mniej więcej raz na minutę), tak żeby dane nie były starsze niż interwał. Sprawdzone na prawdziwej magistrali. |
 | **Bez ekontrol** (**jeszcze nie testowane na prawdziwym urządzeniu**) | Do sterownika jest podłączony tylko konwerter: integracja jako jedyna pyta o dane i odczytuje wszystko co interwał. Jeśli jednak usłyszy ekontrol, trzyma się jego chwil ciszy i zapisuje ostrzeżenie w logu. |
+
+### Zapis nastaw
+
+Domyślnie wyłączony. Włącz **Zapis nastaw** w opcjach integracji (koło zębate). Wymaga **Adresu IP
+konwertera do zapytań** i **Portu konwertera do zapytań**, także w trybie tylko nasłuchu.
+
+- Na razie można zapisywać jedną nastawę: **Temperatura zadana CWU, ekonomiczny** (10–65 °C, krok 1 °C).
+  Przy włączonym zapisie jest polem do wpisania w grupie *Konfiguracja* urządzenia zamiast sensora,
+  więc nadal jest jedną encją (jej identyfikator zmienia się z `sensor.…` na `number.…`).
+- Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol, czeka na potwierdzenie sterownika
+  i odczytuje wartość: encja pokazuje wartość potwierdzoną przez sterownik. Gdy zapis się nie uda,
+  Home Assistant pokaże dlaczego.
+- Zmiana na panelu albo w portalu ekontrol też pojawi się w encji, przy najbliższym pełnym odczycie
+  ekontrol (mniej więcej raz na minutę).
+- Sprawdzone na prawdziwej magistrali przy ekontrol.
+- Zmieniaj nastawy tylko wtedy, gdy trzeba (nie co minutę z automatyzacji): sterownik zapamiętuje je
+  na stałe.
 
 ### Encje
 

@@ -12,6 +12,7 @@ from geco import (
     FrameError,
     FrameParser,
     Function,
+    build_error_frame,
     build_frame,
     decode_frame,
     parse_frames,
@@ -89,6 +90,17 @@ def test_decode_write_error() -> None:
     assert frame.start is None
     assert frame.end is None
     assert "ERROR code=9" in frame.describe()
+
+
+def test_build_write_error_like_the_controller() -> None:
+    # The simulator answers "busy" with exactly the controller's bytes
+    # Symulator odpowiada „zajęty” dokładnie bajtami sterownika
+    assert (
+        build_error_frame(
+            dst_phys=1, src_phys=4, dst_log=1, src_log=2, function=Function.WRITE_RESPONSE, code=9
+        )
+        == WRITE_ERROR
+    )
 
 
 def test_decode_unknown_frame_type() -> None:

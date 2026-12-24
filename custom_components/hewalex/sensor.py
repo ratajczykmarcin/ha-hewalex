@@ -11,7 +11,14 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.components.sensor import (
+    DOMAIN as SENSOR_DOMAIN,
+)
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.const import (
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
@@ -36,9 +43,10 @@ from .catalog import (
     SPECS,
     STATE_SETS,
     T15_INPUT,
+    WRITABLE_SETTINGS,
     Spec,
 )
-from .const import CONF_T15_CONTACT, DEFAULT_T15_CONTACT
+from .const import CONF_T15_CONTACT, CONF_WRITE_SETTINGS, DEFAULT_T15_CONTACT
 from .coordinator import HewalexCoordinator
 from .entity import HewalexEntity
 from .geco.registers import Register, format_version
@@ -64,6 +72,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     t15_contact = entry.options.get(CONF_T15_CONTACT, DEFAULT_T15_CONTACT)
+    writing = entry.options.get(CONF_WRITE_SETTINGS, False)
     registers = coordinator.store.registers
     entities: list[SensorEntity] = [
         HewalexOperatingStateSensor(coordinator),
@@ -73,6 +82,8 @@ async def async_setup_entry(
     for spec in SPECS.values():
         if spec.platform != SENSOR or (spec.address == T15_INPUT and t15_contact):
             continue
+        if writing and spec.address in WRITABLE_SETTINGS:
+            continue  # one entity per setting: a number instead / jedna encja: number zamiast
         register = registers[spec.address]
         if spec.states:
             entities.append(HewalexEnumSensor(coordinator, spec, register))
@@ -80,7 +91,7 @@ async def async_setup_entry(
             entities.append(HewalexVersionSensor(coordinator, spec))
         else:
             entities.append(HewalexRegisterSensor(coordinator, spec, register))
-    coordinator.add_entities(entities)
+    coordinator.add_entities(SENSOR_DOMAIN, entities)
     async_add_entities(entities)
 
 

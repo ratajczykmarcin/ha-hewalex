@@ -26,6 +26,14 @@ POLLING_WITH_EKONTROL: Final = "with_ekontrol"  # extra requests next to ekontro
 # Integracja jest jedynym masterem (bez ekontrol); jeszcze NIE testowane na prawdziwym urządzeniu
 POLLING_WITHOUT_EKONTROL: Final = "without_ekontrol"
 POLLING_MODES: Final = (POLLING_OFF, POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKONTROL)
+# Writing settings (off by default; user's decision 2026-12-24): the settings become number
+# entities and writes go to the converter set for polling, in ekontrol's quiet windows
+# Zapis nastaw (domyślnie wyłączony; decyzja użytkownika 2026-12-24): nastawy stają się encjami
+# number, a zapisy idą do konwertera ustawionego dla odpytywania, w oknach ciszy ekontrol
+CONF_WRITE_SETTINGS: Final = "write_settings"
+# Longest wait for one write: right after a start, learning ekontrol takes up to ~70 s
+# Najdłuższe czekanie na jeden zapis: tuż po starcie nauka ekontrol trwa do ok. 70 s
+WRITE_TIMEOUT: Final = 90
 
 DEFAULT_PORT: Final = 4196
 DEFAULT_TIMEOUT: Final = 5  # minutes / minuty

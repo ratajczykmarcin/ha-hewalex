@@ -24,6 +24,12 @@ SENSOR: Final = "sensor"  # number or enum sensor / sensor liczbowy albo enum
 BINARY: Final = "binary"  # on when the raw value > 0 / włączony, gdy surowa wartość > 0
 HIDDEN: Final = "hidden"  # shown by another entity / pokazywany przez inną encję
 
+# Settings that become number entities when writing is on; the same list as
+# geco.limits.WRITABLE (a test checks it; this module imports nothing)
+# Nastawy, które przy włączonym zapisie stają się encjami number; ta sama lista co
+# geco.limits.WRITABLE (sprawdza to test; ten moduł niczego nie importuje)
+WRITABLE_SETTINGS: Final = frozenset({1072})
+
 
 @dataclass(frozen=True, kw_only=True)
 class Spec:
@@ -732,6 +738,10 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
     index = {"en": 0, "pl": 1}[language]
     sensor: dict[str, dict[str, object]] = {}
     binary: dict[str, dict[str, object]] = {}
+    number: dict[str, dict[str, object]] = {}
+    for address in WRITABLE_SETTINGS:
+        setting = SPECS[address]
+        number[setting.key] = {"name": setting.en if index == 0 else setting.pl}
     for spec in SPECS.values():
         if spec.platform == HIDDEN:
             continue
@@ -755,6 +765,7 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
         binary[key] = {"name": names[index]}
     return {
         "binary_sensor": dict(sorted(binary.items(), key=_natural)),
+        "number": dict(sorted(number.items(), key=_natural)),
         "sensor": dict(sorted(sensor.items(), key=_natural)),
     }
 

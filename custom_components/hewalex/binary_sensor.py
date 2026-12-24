@@ -7,7 +7,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
+from homeassistant.components.binary_sensor import (
+    DOMAIN as BINARY_SENSOR_DOMAIN,
+)
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -63,7 +69,7 @@ async def async_setup_entry(
     )
     if entry.options.get(CONF_T15_CONTACT, DEFAULT_T15_CONTACT):
         entities.append(HewalexContactSensor(coordinator, T15_INPUT))
-    coordinator.add_entities(entities)
+    coordinator.add_entities(BINARY_SENSOR_DOMAIN, entities)
     async_add_entities(entities)
 
 

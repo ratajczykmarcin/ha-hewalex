@@ -1,6 +1,8 @@
-"""Active polling: read requests sent by the integration (only when the user turns it on).
+"""Active polling and writing settings: frames sent by the integration (only when the user
+turns it on).
 
-Aktywne odpytywanie: zapytania odczytu wysyłane przez integrację (tylko gdy włączy to użytkownik).
+Aktywne odpytywanie i zapis nastaw: ramki wysyłane przez integrację (tylko gdy włączy to
+użytkownik).
 
 ekontrol is normally the bus master and a second master collides with it (measured on
 2026-12-10: ~800 repeated ekontrol requests per hour while Node-RED was polling). Therefore, with
@@ -26,6 +28,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .frame import Frame, Function, build_frame
+from .limits import LIMITS, WRITABLE
 from .listener import GecoListener
 from .registers import PCCO_READ_BLOCKS
 from .store import CONTROLLER_LOG, CONTROLLER_PHYS
@@ -47,6 +50,33 @@ QUIET_GAP = 0.05  # s of silence before we send / sekundy ciszy przed nadaniem
 # Czas na jedno zapytanie z odpowiedzią: najdłuższa odpowiedź (80 B) trwa ok. 21 ms przy 38400,
 # zapytanie ok. 5 ms, a sterownik odpowiada po ok. 25 ms; z zapasem.
 TRANSACTION = 0.12
+# Writes: the controller answers "busy" (error code 9) to a write right after another one and
+# ekontrol then repeats after ~0.4 s (2026-12-09); after the write a read confirms the value
+# Zapis: na zapis tuż po innym sterownik odpowiada „zajęty” (kod błędu 9), a ekontrol ponawia po
+# ok. 0,4 s (2026-12-09); po zapisie odczyt potwierdza wartość
+WRITE_ATTEMPTS = 3
+WRITE_RETRY_DELAY = 0.5
+CONFIRM_ATTEMPTS = 3
+CONFIRM_DELAY = 0.5
+
+
+class WriteError(Exception):
+    """A setting was not written / nastawa nie została zapisana.
+
+    ``reason``: ``not_allowed`` (not on the list of writable settings), ``out_of_range``,
+    ``no_data`` (the current value is not known yet), ``no_answer``, ``rejected`` (error answer,
+    ``code`` set), ``not_confirmed`` (the read after the write shows another value).
+    ``reason``: ``not_allowed`` (spoza listy zapisywalnych nastaw), ``out_of_range``,
+    ``no_data`` (bieżąca wartość jeszcze nieznana), ``no_answer``, ``rejected`` (odpowiedź
+    z błędem, ustawione ``code``), ``not_confirmed`` (odczyt po zapisie pokazuje inną wartość).
+    """
+
+    def __init__(self, reason: str, *, address: int, code: int | None = None) -> None:
+        detail = f" (code {code})" if code is not None else ""
+        super().__init__(f"register {address}: {reason}{detail}")
+        self.reason = reason
+        self.address = address
+        self.code = code
 
 
 def read_request(
@@ -60,6 +90,20 @@ def read_request(
     return build_frame(
         dst_phys=dst[0], src_phys=src[0], dst_log=dst[1], src_log=src[1],
         function=Function.READ_REQUEST, start=start, count=count,
+    )  # fmt: skip
+
+
+def write_request(
+    start: int,
+    data: bytes,
+    *,
+    src: tuple[int, int] = (POLLER_PHYS, POLLER_LOG),
+    dst: tuple[int, int] = (CONTROLLER_PHYS, CONTROLLER_LOG),
+) -> bytes:
+    """Write request frame, as ekontrol sends it / ramka zapisu, taka jak wysyła ekontrol."""
+    return build_frame(
+        dst_phys=dst[0], src_phys=src[0], dst_log=dst[1], src_log=src[1],
+        function=Function.WRITE_REQUEST, start=start, count=len(data), data=data,
     )  # fmt: skip
 
 
@@ -304,6 +348,13 @@ class PollerStats:
     # Odstępy między odczytami rej. 76 zużyte przez ostatni odczyt: ekontrol powtarza następny
     # odczyt po każdym odstępie z naszym ruchem, więc najlepiej 1
     last_cycle_windows: int | None = None
+    # Writes of settings / zapisy nastaw
+    write_requests: int = 0
+    writes_confirmed: int = 0
+    write_errors: int = 0  # error answers / odpowiedzi z błędem
+    write_timeouts: int = 0
+    writes_failed: int = 0
+    last_write_error: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -318,18 +369,26 @@ class PollerStats:
             else round(self.last_cycle_seconds, 2),
             "last_cycle_complete": self.last_cycle_complete,
             "last_cycle_windows": self.last_cycle_windows,
+            "write_requests": self.write_requests,
+            "writes_confirmed": self.writes_confirmed,
+            "write_errors": self.write_errors,
+            "write_timeouts": self.write_timeouts,
+            "writes_failed": self.writes_failed,
+            "last_write_error": self.last_write_error,
         }
 
 
 class Poller:
-    """Sends read requests through the listener and waits for the controller's answers.
+    """Sends read and write requests through the listener and waits for the controller's answers.
 
-    Wysyła zapytania odczytu przez odbiornik i czeka na odpowiedzi sterownika.
+    Wysyła zapytania odczytu i zapisu przez odbiornik i czeka na odpowiedzi sterownika.
 
     The answers reach the register store the usual way (the listener decodes them); the poller
-    only matches them to its requests. One request at a time.
+    only matches them to its requests. One request at a time: reads and writes share a lock,
+    so a write waits at most for the read going on (it is not queued behind a whole cycle).
     Odpowiedzi trafiają do magazynu rejestrów zwykłą drogą (dekoduje je odbiornik); poller tylko
-    dopasowuje je do swoich zapytań. Jedno zapytanie naraz.
+    dopasowuje je do swoich zapytań. Jedno zapytanie naraz: odczyty i zapisy mają wspólną
+    blokadę, więc zapis czeka najwyżej na trwający odczyt (nie na cały cykl).
     """
 
     def __init__(
@@ -366,7 +425,9 @@ class Poller:
         self.request_time = transaction
         self._prev_sent: float | None = None
         self._clock = clock
-        self._pending: tuple[int, asyncio.Future[Frame]] | None = None
+        # (expected answer, start, future) / (oczekiwana odpowiedź, adres, future)
+        self._pending: tuple[int, int, asyncio.Future[Frame]] | None = None
+        self._bus = asyncio.Lock()
         self._removers = [listener.add_frame_handler(self._on_frame)]
         if sync is not None:
             self._removers.append(listener.add_frame_handler(sync.observe))
@@ -383,10 +444,10 @@ class Poller:
     def _on_frame(self, frame: Frame, now: float) -> None:
         if self._pending is None:
             return
-        start, future = self._pending
+        function, start, future = self._pending
         if (
             not future.done()
-            and frame.function == Function.READ_RESPONSE
+            and frame.function == function
             and (frame.src_phys, frame.src_log) == self.controller
             and (frame.dst_phys, frame.dst_log) == self.address
             and (frame.is_error or frame.start == start)
@@ -400,43 +461,135 @@ class Poller:
                 return
             await asyncio.sleep(self.quiet_gap / 2)
 
+    async def _transaction(self, request: bytes, answer: Function, start: int) -> Frame | None:
+        """Send one request in a safe moment and wait for its answer; None on timeout.
+
+        Wysyła jedno zapytanie w bezpiecznej chwili i czeka na odpowiedź; None po timeoucie.
+
+        The caller holds the bus lock / wywołujący trzyma blokadę magistrali.
+        """
+        if self.sync is not None:
+            await self.sync.wait_for_window(self.transaction)
+        else:
+            await self._wait_quiet()
+        future: asyncio.Future[Frame] = asyncio.get_running_loop().create_future()
+        self._pending = (answer, start, future)
+        if self.sync is not None and self.sync.window_from is not None:
+            self._windows.add(self.sync.window_from)
+        sent = self._clock()
+        if (
+            answer == Function.READ_RESPONSE
+            and self._prev_sent is not None
+            and sent - self._prev_sent < self.timeout
+        ):
+            # Only after a prompt answer, not after a timeout or a wait for the next window
+            # Tylko po szybkiej odpowiedzi, nie po timeoucie ani czekaniu na następne okno
+            self.request_time += 0.2 * (sent - self._prev_sent - self.request_time)
+        self._prev_sent = sent if answer == Function.READ_RESPONSE else None
+        try:
+            self.listener.send(request, self.target)
+            async with asyncio.timeout(self.timeout):
+                return await future
+        except TimeoutError:
+            return None
+        finally:
+            self._pending = None
+
     async def read(self, start: int, count: int) -> Frame | None:
         """Read one block; returns the answer or None / odczyt jednego bloku."""
         request = read_request(start, count, src=self.address, dst=self.controller)
-        loop = asyncio.get_running_loop()
-        for attempt in range(1 + self.retries):
-            if attempt:
-                self.stats.retries += 1
-            if self.sync is not None:
-                await self.sync.wait_for_window(self.transaction)
-            else:
-                await self._wait_quiet()
-            future: asyncio.Future[Frame] = loop.create_future()
-            self._pending = (start, future)
-            if self.sync is not None and self.sync.window_from is not None:
-                self._windows.add(self.sync.window_from)
-            sent = self._clock()
-            if self._prev_sent is not None and sent - self._prev_sent < self.timeout:
-                # Only after a prompt answer, not after a timeout or a wait for the next window
-                # Tylko po szybkiej odpowiedzi, nie po timeoucie ani czekaniu na następne okno
-                self.request_time += 0.2 * (sent - self._prev_sent - self.request_time)
-            self._prev_sent = sent
-            try:
-                self.listener.send(request, self.target)
+        async with self._bus:
+            for attempt in range(1 + self.retries):
+                if attempt:
+                    self.stats.retries += 1
                 self.stats.requests += 1
-                async with asyncio.timeout(self.timeout):
-                    frame = await future
-            except TimeoutError:
-                self.stats.timeouts += 1
-                continue
-            finally:
-                self._pending = None
-            if frame.is_error:
-                self.stats.error_responses += 1
-            else:
-                self.stats.responses += 1
-            return frame
+                frame = await self._transaction(request, Function.READ_RESPONSE, start)
+                if frame is None:
+                    self.stats.timeouts += 1
+                    continue
+                if frame.is_error:
+                    self.stats.error_responses += 1
+                else:
+                    self.stats.responses += 1
+                return frame
         return None
+
+    async def write(self, start: int, data: bytes) -> Frame:
+        """Write registers; returns the controller's confirmation.
+
+        Zapis rejestrów; zwraca potwierdzenie sterownika.
+
+        An error answer or no answer is retried after ``WRITE_RETRY_DELAY`` (``WRITE_ATTEMPTS``
+        in all), like ekontrol does. Raises WriteError (``no_answer`` or ``rejected``).
+        Odpowiedź z błędem albo jej brak ponawiamy po ``WRITE_RETRY_DELAY`` (razem
+        ``WRITE_ATTEMPTS`` prób), tak jak ekontrol. Zgłasza WriteError (``no_answer`` albo
+        ``rejected``).
+        """
+        request = write_request(start, data, src=self.address, dst=self.controller)
+        last_error: Frame | None = None
+        async with self._bus:
+            for attempt in range(WRITE_ATTEMPTS):
+                if attempt:
+                    await asyncio.sleep(WRITE_RETRY_DELAY)
+                self.stats.write_requests += 1
+                frame = await self._transaction(request, Function.WRITE_RESPONSE, start)
+                if frame is None:
+                    self.stats.write_timeouts += 1
+                elif frame.is_error:
+                    self.stats.write_errors += 1
+                    last_error = frame
+                else:
+                    return frame
+        if last_error is not None:
+            raise WriteError("rejected", address=start, code=last_error.error_code)
+        raise WriteError("no_answer", address=start)
+
+    async def set_value(self, address: int, value: float) -> int | float:
+        """Write one setting and confirm it by reading it back; returns the confirmed value.
+
+        Zapis jednej nastawy z potwierdzeniem przez odczyt; zwraca potwierdzoną wartość.
+
+        Only settings in ``WRITABLE``, within ``LIMITS``. Nothing is sent when the controller
+        already has the value. Raises WriteError.
+        Tylko nastawy z ``WRITABLE``, w granicach ``LIMITS``. Nic nie jest wysyłane, gdy
+        sterownik już ma tę wartość. Zgłasza WriteError.
+        """
+        try:
+            self._check(address, value)
+            confirmed = await self._set_value(address, value)
+        except WriteError as err:
+            self.stats.writes_failed += 1
+            self.stats.last_write_error = str(err)
+            raise
+        return confirmed
+
+    def _check(self, address: int, value: float) -> None:
+        if address not in WRITABLE or address not in LIMITS:
+            raise WriteError("not_allowed", address=address)
+        minimum, maximum, step = LIMITS[address]
+        if not minimum <= value <= maximum or (
+            step and abs((value - minimum) / step - round((value - minimum) / step)) > 1e-6
+        ):
+            raise WriteError("out_of_range", address=address)
+
+    async def _set_value(self, address: int, value: float) -> int | float:
+        store = self.listener.store
+        register = store.registers[address]
+        raw = register.raw_from_value(value)
+        current = store.raw(address)
+        if current is None:
+            raise WriteError("no_data", address=address)
+        if current == raw:
+            return register.value_from_raw(raw)
+        await self.write(address, register.raw_to_bytes(raw))
+        for attempt in range(CONFIRM_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(CONFIRM_DELAY)
+            frame = await self.read(address, register.size)
+            if frame is not None and not frame.is_error and store.raw(address) == raw:
+                self.stats.writes_confirmed += 1
+                return register.value_from_raw(raw)
+        raise WriteError("not_confirmed", address=address)
 
     async def poll_once(self) -> bool:
         """Read every block once; True if all answered / odczyt wszystkich bloków raz.

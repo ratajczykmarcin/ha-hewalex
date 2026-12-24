@@ -12,7 +12,13 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import HewalexConfigEntry
-from .const import CONF_CONVERTER_HOST, CONF_POLLING, CONF_SOURCE_HOST, REG_SERIAL_NUMBER
+from .const import (
+    CONF_CONVERTER_HOST,
+    CONF_POLLING,
+    CONF_SOURCE_HOST,
+    CONF_WRITE_SETTINGS,
+    REG_SERIAL_NUMBER,
+)
 
 TO_REDACT = {CONF_SOURCE_HOST, CONF_CONVERTER_HOST, "unique_id", "serial_number"}
 
@@ -33,6 +39,7 @@ async def async_get_config_entry_diagnostics(
         sync = poller.sync
         polling = {
             "mode": entry.options.get(CONF_POLLING),
+            "write_settings": entry.options.get(CONF_WRITE_SETTINGS, False),
             "sent_datagrams": listener.sent_datagrams,
             "stats": poller.stats.as_dict(),
             "address": list(poller.address),

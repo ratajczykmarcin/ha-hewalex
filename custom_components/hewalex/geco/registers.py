@@ -119,6 +119,17 @@ class Register:
             return raw
         return round(raw * self.scale, 3)
 
+    def raw_from_value(self, value: float) -> int:
+        """Raw integer for a scaled value / surowa liczba dla wartości po przeskalowaniu."""
+        return round(value / self.scale)
+
+    def raw_to_bytes(self, raw: int) -> bytes:
+        """Bytes of a raw value, for a write; OverflowError if it does not fit.
+
+        Bajty surowej wartości do zapisu; OverflowError, gdy się nie mieści.
+        """
+        return raw.to_bytes(self.size, "little", signed=self.type.signed)
+
 
 # Shared option dictionaries / wspólne słowniki opcji
 SENSOR_STATUS = {

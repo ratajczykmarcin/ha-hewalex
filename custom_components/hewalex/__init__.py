@@ -5,11 +5,13 @@ Pompy ciepła Hewalex (PCCO, sterownik G-426): RS485 przez UDP.
 By default the integration only listens to the traffic between the controller and the ekontrol
 module, forwarded by an RS485-to-Ethernet converter, and never sends anything to the bus. Only
 in a polling mode chosen by the user does it send its own read requests: next to ekontrol in
-its quiet windows, or without ekontrol as the only master (not tested on a real device).
+its quiet windows, or without ekontrol as the only master (not tested on a real device). Only
+with writing settings turned on does it write settings, also in ekontrol's quiet windows.
 Domyślnie integracja tylko słucha ruchu między sterownikiem a modułem ekontrol, przesyłanego
 przez konwerter RS485-Ethernet, i nic nie wysyła na magistralę. Własne zapytania odczytu wysyła
 tylko w trybie odpytywania wybranym przez użytkownika: obok ekontrol w jego oknach ciszy albo
-bez ekontrol jako jedyny master (nie testowane na prawdziwym urządzeniu).
+bez ekontrol jako jedyny master (nie testowane na prawdziwym urządzeniu). Nastawy zapisuje
+tylko po włączeniu zapisu nastaw, także w oknach ciszy ekontrol.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ from .const import (
     CONF_POLL_PHYS,
     CONF_POLLING,
     CONF_SOURCE_HOST,
+    CONF_WRITE_SETTINGS,
     DEFAULT_CONVERTER_PORT,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_POLL_LOG,
@@ -53,7 +56,7 @@ from .geco.poller import EKONTROL_PHYS, EkontrolSync, Poller
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
 
 type HewalexConfigEntry = ConfigEntry[HewalexCoordinator]
 
@@ -89,8 +92,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HewalexConfigEntry) -> b
     )
     coordinator.device_id = device.id
 
-    if entry.options.get(CONF_POLLING) in (POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKONTROL):
-        _start_polling(hass, entry, coordinator)
+    polling = entry.options.get(CONF_POLLING) in (POLLING_WITH_EKONTROL, POLLING_WITHOUT_EKONTROL)
+    if polling or entry.options.get(CONF_WRITE_SETTINGS, False):
+        _start_master(hass, entry, coordinator, polling=polling)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _update_registry(hass, entry, coordinator)
@@ -105,15 +109,23 @@ def make_sync() -> EkontrolSync:
     return EkontrolSync()
 
 
-def _start_polling(
-    hass: HomeAssistant, entry: HewalexConfigEntry, coordinator: HewalexCoordinator
+def _start_master(
+    hass: HomeAssistant,
+    entry: HewalexConfigEntry,
+    coordinator: HewalexCoordinator,
+    *,
+    polling: bool,
 ) -> None:
-    """Send our own read requests (user's choice) / wysyłaj własne zapytania (wybór użytkownika).
+    """Send our own frames (user's choice): read requests in a polling mode, and writes of
+    settings when writing is on / wysyłaj własne ramki (wybór użytkownika): zapytania odczytu
+    w trybie odpytywania i zapisy nastaw, gdy zapis jest włączony.
 
-    Both modes use the same ekontrol tracker: without ekontrol it only waits for a quiet bus,
-    and if ekontrol shows up after all, requests go only into its quiet windows.
-    Oba tryby używają tego samego śledzenia ekontrol: bez ekontrol czeka tylko na cichą
-    magistralę, a gdy ekontrol jednak się pojawi, zapytania idą tylko w jego okna ciszy.
+    Both use the same ekontrol tracker: without ekontrol it only waits for a quiet bus, and if
+    ekontrol shows up after all, frames go only into its quiet windows. Reads and writes share
+    one poller, so they never overlap.
+    Oba używają tego samego śledzenia ekontrol: bez ekontrol czeka tylko na cichą magistralę,
+    a gdy ekontrol jednak się pojawi, ramki idą tylko w jego okna ciszy. Odczyty i zapisy mają
+    wspólny poller, więc nigdy się nie nakładają.
     """
     options = entry.options
     poller = Poller(
@@ -127,10 +139,12 @@ def _start_polling(
         ),
     )
     coordinator.poller = poller
+    entry.async_on_unload(poller.close)
+    if not polling:
+        return  # only writes, on demand / tylko zapisy na żądanie
     coordinator.poller_task = entry.async_create_background_task(
         hass, poller.run(), f"{DOMAIN} polling"
     )
-    entry.async_on_unload(poller.close)
     if options.get(CONF_POLLING) == POLLING_WITHOUT_EKONTROL:
         entry.async_on_unload(coordinator.listener.add_frame_handler(_ekontrol_warning()))
 
@@ -163,14 +177,16 @@ def _update_registry(
 ) -> None:
     """Keep the entity registry in line with the entities this version creates.
 
-    - Remove entities this version no longer creates, e.g. after changing the T15 option.
+    - Remove entities this version no longer creates, e.g. after changing the T15 option or
+      turning writing on (a setting's sensor becomes a number).
     - Enable entities that are enabled by default but registered as disabled by the
       integration: Home Assistant restores that state when a removed device is added again,
       and older versions created some of them disabled. Entities the user disabled stay
       disabled. Home Assistant reloads the entry 30 s later and adds them.
 
     Rejestr encji zgodny z encjami, które tworzy ta wersja:
-    - usuwa encje, których ta wersja już nie tworzy, np. po zmianie opcji T15;
+    - usuwa encje, których ta wersja już nie tworzy, np. po zmianie opcji T15 albo włączeniu
+      zapisu (sensor nastawy staje się encją number);
     - włącza encje domyślnie włączone, a w rejestrze wyłączone przez integrację: Home Assistant
       przywraca ten stan przy ponownym dodaniu usuniętego urządzenia, a starsze wersje
       tworzyły część z nich jako wyłączone. Wyłączone przez użytkownika zostają wyłączone.
@@ -178,11 +194,14 @@ def _update_registry(
     """
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id not in coordinator.unique_ids:
+        key = (entity.domain, entity.unique_id)
+        if key not in coordinator.unique_ids:
+            # Also the sensor of a setting once writing is on (a number instead)
+            # Także sensor nastawy po włączeniu zapisu (zamiast niego number)
             registry.async_remove(entity.entity_id)
         elif (
             entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
-            and entity.unique_id in coordinator.enabled_by_default
+            and key in coordinator.enabled_by_default
         ):
             registry.async_update_entity(entity.entity_id, disabled_by=None)
 

@@ -251,9 +251,42 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {
-        CONF_TIMEOUT: 10, CONF_T15_CONTACT: True, "polling": "off", "converter_port": 4196,
-        "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
+        CONF_TIMEOUT: 10, CONF_T15_CONTACT: True, "polling": "off", "write_settings": False,
+        "converter_port": 4196, "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
     }  # fmt: skip
+
+
+async def test_options_write_settings_need_converter(hass: HomeAssistant) -> None:
+    # Writing sends to the converter like polling, also in the listen-only mode
+    # Zapis nadaje do konwertera jak odpytywanie, także w trybie tylko nasłuchu
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=SERIAL, data={CONF_PORT: 1}, options={CONF_TIMEOUT: 5}
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_TIMEOUT: 5, "write_settings": True}
+    )
+    assert result["errors"] == {"converter_host": "invalid_host"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_TIMEOUT: 5, "write_settings": True, "converter_host": "192.168.1.20", "poll_phys": 1},
+    )
+    assert result["errors"] == {"poll_phys": "address_taken"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_TIMEOUT: 5, "write_settings": True, "converter_host": " 192.168.1.20 "},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["write_settings"] is True
+    assert entry.options["polling"] == "off"
+    assert entry.options["converter_host"] == "192.168.1.20"
+
+
+def test_write_setting_is_only_in_the_options() -> None:
+    # Turned on on purpose after the setup (user 2026-12-24) / włączany świadomie po dodaniu
+    assert "write_settings" not in {str(key) for key in USER_SCHEMA.schema}
+    assert "write_settings" in {str(key) for key in OPTIONS_SCHEMA.schema}
 
 
 async def test_flow_with_ekontrol_mode(hass: HomeAssistant, port: int, records: list, sent) -> None:
@@ -409,8 +442,8 @@ def test_form_fields_have_names_and_descriptions(language: str) -> None:
 
 
 FULL_OPTIONS = {
-    CONF_TIMEOUT: 5, CONF_T15_CONTACT: True, "polling": "off", "converter_port": 4196,
-    "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
+    CONF_TIMEOUT: 5, CONF_T15_CONTACT: True, "polling": "off", "write_settings": False,
+    "converter_port": 4196, "poll_interval": 20, "poll_phys": 5, "poll_log": 4,
 }  # fmt: skip
 
 

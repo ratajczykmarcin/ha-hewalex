@@ -16,6 +16,10 @@ w 18 nastawach (np. maksimum 65 zamiast 75 °C).
 
 from __future__ import annotations
 
+# Settings the integration may write, each checked on the real controller; LIMITS gives the
+# range / nastawy, które integracja może zapisywać, każda sprawdzona na sterowniku; zakres w LIMITS
+WRITABLE: frozenset[int] = frozenset({1072})  # CWU eco / CWU ekonomiczny
+
 # address: (min, max, step or None) / adres: (min, maks., krok albo None)
 LIMITS: dict[int, tuple[float, float, float | None]] = {
     400: (1, 20, 1),
@@ -56,7 +60,7 @@ LIMITS: dict[int, tuple[float, float, float | None]] = {
     1066: (1, 1200, 1),
     1068: (1, 20, 1),
     1070: (10, 75, 1),
-    1072: (10, 75, 1),
+    1072: (10, 65, 1),  # panel 10-65 °C, portal 75 (user 2026-12-24) / panel, portal 75
     1074: (0, 1, 1),
     1076: (20, 60, 1),
     1078: (0, 2, 1),

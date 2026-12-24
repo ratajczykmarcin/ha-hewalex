@@ -56,6 +56,7 @@
           "timeout": "Unavailable after (minutes without data)",
           "t15_contact": "Input T15 is a contact (e.g. flow switch S15)",
           "polling": "Mode",
+          "write_settings": "Write settings",
           "converter_host": "Converter IP address for requests",
           "converter_port": "Converter port for requests",
           "poll_interval": "Polling interval (seconds)",
@@ -68,8 +69,9 @@
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
           "t15_contact": "On by default: input T15 has a contact, for example the flow switch S15, and a contact sensor is shown. Turn off if a temperature sensor is connected to T15, to get the T15 temperature instead.",
           "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller.",
-          "converter_host": "Only in the polling modes: the converter the integration sends its requests to (in the converter: Device IP).",
-          "converter_port": "Only in the polling modes: the port on which the converter receives requests (in the converter: Device Port), 4196 by default.",
+          "write_settings": "Off by default. When on, controller settings can be changed from Home Assistant (for now the hot water set temperature, eco): the entity becomes an input box in the Configuration group. The integration sends the write in a quiet moment between ekontrol's requests and checks it by reading the value back. Needs the converter IP address and port for requests.",
+          "converter_host": "Only in the polling modes and when writing settings: the converter the integration sends its requests to (in the converter: Device IP).",
+          "converter_port": "Only in the polling modes and when writing settings: the port on which the converter receives requests (in the converter: Device Port), 4196 by default.",
           "poll_interval": "The longest time between two full reads, at least 20 s.",
           "poll_phys": "Our address on the bus, 5 by default. Must differ from ekontrol (1) and the controller (4).",
           "poll_log": "Our logical address, 4 by default."
@@ -676,6 +678,11 @@
       },
       "schedule_silent": {
         "name": "Silent mode program"
+      }
+    },
+    "number": {
+      "p1072": {
+        "name": "Hot water set temperature, eco"
       }
     },
     "sensor": {
@@ -1743,6 +1750,30 @@
   "exceptions": {
     "cannot_bind": {
       "message": "Cannot listen on UDP port {port}: {error}"
+    },
+    "write_disabled": {
+      "message": "Writing settings is turned off in the integration options."
+    },
+    "write_not_allowed": {
+      "message": "The integration does not write this setting."
+    },
+    "write_out_of_range": {
+      "message": "The value is out of the setting's range."
+    },
+    "write_no_data": {
+      "message": "The current value of the setting is not known yet. Try again in a moment."
+    },
+    "write_no_answer": {
+      "message": "The controller did not confirm the write. Check the converter IP address and port for requests."
+    },
+    "write_rejected": {
+      "message": "The controller rejected the write (code {code})."
+    },
+    "write_not_confirmed": {
+      "message": "The controller accepted the write, but reading it back shows another value."
+    },
+    "write_timeout": {
+      "message": "There was no quiet moment on the bus for the write. Try again in a moment."
     }
   },
   "selector": {

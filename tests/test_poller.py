@@ -10,8 +10,9 @@ from pathlib import Path
 
 import pytest
 
+import geco.poller as poller_module
 from geco import FrameParser, GecoListener, RegisterStore, build_frame, decode_frame
-from geco.poller import EkontrolSync, Poller, read_request
+from geco.poller import EkontrolSync, Poller, WriteError, read_request, write_request
 from geco.registers import PCCO_READ_BLOCKS
 from replay import load_records
 from simulator import ControllerSimulator, memory_from_capture
@@ -54,6 +55,18 @@ def test_read_request_frame() -> None:
     frame = decode_frame(read_request(100, 60))
     assert (frame.src_phys, frame.src_log, frame.dst_phys, frame.dst_log) == (3, 3, 4, 2)
     assert (frame.function, frame.start, frame.count) == (0x40, 100, 60)
+
+
+def test_write_request_frame_like_ekontrol() -> None:
+    # Byte for byte the write ekontrol sent on 2026-12-09 (heat storage schedule Mon-Fri)
+    # Bajt w bajt zapis, który ekontrol wysłał 2026-12-09 (program magazynu ciepła Pn-Pt)
+    assert write_request(1246, bytes.fromhex("feffff00"), src=(1, 1)) == bytes.fromhex(
+        "69040184000010890200010060800004de04feffff009c4e"
+    )
+    # CWU eco 43 °C (raw 430), from our address / CWU eko 43 °C (surowo 430) z naszego adresu
+    frame = decode_frame(write_request(1072, (430).to_bytes(2, "little"), src=(5, 4)))
+    assert (frame.src_phys, frame.src_log, frame.dst_phys, frame.dst_log) == (5, 4, 4, 2)
+    assert (frame.function, frame.start, frame.count, frame.data) == (0x60, 1072, 2, b"\xae\x01")
 
 
 def test_sync_window_after_register_76() -> None:
@@ -307,5 +320,193 @@ def test_polling_next_to_ekontrol_causes_no_collisions(memory: dict, expected: d
         assert poller.stats.responses == 2 * len(PCCO_READ_BLOCKS)
         values = listener.store.values()
         assert {a: values[a] for a in expected} == expected
+
+    asyncio.run(scenario())
+
+
+# --- Writing settings / zapis nastaw ---
+
+CWU_ECO = 1072
+
+
+@pytest.fixture
+def fast_writes(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Longer than the simulated bus stays busy after an answer (answer_time 21 ms)
+    # Dłużej, niż symulowana magistrala jest zajęta po odpowiedzi (answer_time 21 ms)
+    monkeypatch.setattr(poller_module, "WRITE_RETRY_DELAY", 0.05)
+    monkeypatch.setattr(poller_module, "CONFIRM_DELAY", 0.02)
+
+
+async def _writer(
+    memory: dict[int, int], **options
+) -> tuple[GecoListener, ControllerSimulator, Poller]:
+    """Listener, simulator and poller that already know the current CWU eco setting.
+
+    Odbiornik, symulator i poller, które już znają bieżącą nastawę CWU eko.
+    """
+    # The simulator forwards an answer when it starts and keeps the bus busy for answer_time;
+    # the real converter forwards it when it is complete, so keep that short here
+    # Symulator przekazuje odpowiedź na jej początku i trzyma magistralę przez answer_time;
+    # prawdziwy konwerter przekazuje ją po całości, więc tutaj ten czas jest krótki
+    listener, simulator = await _start(
+        dict(memory), answer_delay=0.005, answer_time=0.002, **options
+    )
+    poller = Poller(listener, _target(simulator), timeout=0.1, quiet_gap=0.005, address=(5, 4))
+    assert await poller.read(CWU_ECO, 2) is not None
+    return listener, simulator, poller
+
+
+async def _close(listener: GecoListener, simulator: ControllerSimulator, poller: Poller) -> None:
+    await poller.stop()
+    await simulator.stop()
+    await listener.async_stop()
+
+
+def test_set_value_writes_and_confirms(memory: dict, fast_writes: None) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            before = listener.store.value(CWU_ECO)
+            new = 41 if before != 41 else 42
+            assert await poller.set_value(CWU_ECO, new) == new
+            # Shown only after the controller's answer to the read / dopiero po odczycie
+            assert listener.store.value(CWU_ECO) == new
+        finally:
+            await _close(listener, simulator, poller)
+        assert simulator.writes == [(CWU_ECO, (new * 10).to_bytes(2, "little"), (5, 4))]
+        stats = poller.stats
+        assert (stats.write_requests, stats.writes_confirmed, stats.writes_failed) == (1, 1, 0)
+        assert listener.sent_datagrams == 3  # read, write, confirming read / odczyt, zapis, odczyt
+
+    asyncio.run(scenario())
+
+
+def test_set_value_unchanged_sends_nothing(memory: dict) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            current = listener.store.value(CWU_ECO)
+            assert await poller.set_value(CWU_ECO, current) == current
+        finally:
+            await _close(listener, simulator, poller)
+        assert simulator.write_requests == 0
+        assert listener.sent_datagrams == 1  # only the first read / tylko pierwszy odczyt
+
+    asyncio.run(scenario())
+
+
+def test_write_retried_after_busy_answer(memory: dict, fast_writes: None) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory, reject_writes=1)
+        try:
+            await poller.set_value(CWU_ECO, 30)
+        finally:
+            await _close(listener, simulator, poller)
+        assert (poller.stats.write_requests, poller.stats.write_errors) == (2, 1)
+        assert poller.stats.writes_confirmed == 1
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("options", "reason"),
+    [
+        ({"reject_writes": 5}, "rejected"),  # always busy / ciągle zajęty
+        ({"ignore_writes": 5}, "no_answer"),
+        ({"apply_writes": False}, "not_confirmed"),  # confirmed, value kept / wartość bez zmian
+    ],
+)
+def test_write_failures(memory: dict, fast_writes: None, options: dict, reason: str) -> None:
+    async def scenario() -> WriteError:
+        listener, simulator, poller = await _writer(memory, **options)
+        try:
+            with pytest.raises(WriteError) as caught:
+                await poller.set_value(CWU_ECO, 30)
+        finally:
+            await _close(listener, simulator, poller)
+        assert poller.stats.writes_failed == 1
+        assert poller.stats.last_write_error is not None
+        return caught.value
+
+    error = asyncio.run(scenario())
+    assert (error.reason, error.address) == (reason, CWU_ECO)
+    assert error.code == (9 if reason == "rejected" else None)
+
+
+@pytest.mark.parametrize(
+    ("address", "value", "reason"),
+    [
+        (1070, 50, "not_allowed"),  # CWU comfort: not on the list yet / jeszcze nie na liście
+        (CWU_ECO, 66, "out_of_range"),  # 10-65 °C (user 2026-12-24)
+        (CWU_ECO, 9, "out_of_range"),
+        (CWU_ECO, 42.5, "out_of_range"),  # step 1 °C / krok 1 °C
+    ],
+)
+def test_set_value_checks(memory: dict, address: int, value: float, reason: str) -> None:
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            with pytest.raises(WriteError) as caught:
+                await poller.set_value(address, value)
+        finally:
+            await _close(listener, simulator, poller)
+        assert caught.value.reason == reason
+        assert simulator.write_requests == 0
+
+    asyncio.run(scenario())
+
+
+def test_set_value_needs_current_value() -> None:
+    async def scenario() -> None:
+        listener = GecoListener()
+        await listener.start("127.0.0.1", 0)
+        poller = Poller(listener, ("127.0.0.1", 9), quiet_gap=0.005)
+        try:
+            with pytest.raises(WriteError) as caught:
+                await poller.set_value(CWU_ECO, 40)
+        finally:
+            await poller.stop()
+            await listener.async_stop()
+        assert caught.value.reason == "no_data"
+        assert listener.sent_datagrams == 0
+
+    asyncio.run(scenario())
+
+
+def test_write_during_polling_next_to_ekontrol(memory: dict, fast_writes: None) -> None:
+    """A write while a full read is going on, with ekontrol on the bus (time scaled down).
+
+    Zapis w trakcie pełnego odczytu, przy ekontrol na magistrali (czas przeskalowany).
+    """
+
+    async def scenario() -> None:
+        listener, simulator = await _start(dict(memory), answer_delay=0.008, answer_time=0.01)
+        simulator.start_ekontrol(
+            poll_period=1.6, cycle_period=6.0, series_spacing=0.03, first_series_after=0.1,
+            write_period=4.4, quiet_after=0.12,
+        )  # fmt: skip
+        sync = EkontrolSync(
+            poll_period=1.6, after_poll=0.2, guard=0.15, cycle_period=6.0, series_length=0.7,
+            write_period=4.4, write_length=0.05, event_guard=0.2, activity_hold=0.15,
+            quiet_gap=0.01, presence_timeout=4.0, events_timeout=8.0,
+        )  # fmt: skip
+        poller = Poller(
+            listener, _target(simulator), sync=sync, timeout=0.15, transaction=0.05,
+            quiet_gap=0.01, address=(5, 4),
+        )  # fmt: skip
+        try:
+            assert await poller.poll_once()  # knows the current value / zna bieżącą wartość
+            current = listener.store.value(CWU_ECO)
+            new = 40 if current != 40 else 41
+            read, written = await asyncio.gather(poller.poll_once(), poller.set_value(CWU_ECO, new))
+        finally:
+            await poller.stop()
+            await simulator.stop()
+            await listener.async_stop()
+        assert read and written == new
+        assert listener.store.value(CWU_ECO) == new
+        assert simulator.collisions == 0
+        assert simulator.ekontrol_repeats == 0  # never right after ekontrol's answer
+        assert len(simulator.writes) == 1
 
     asyncio.run(scenario())
