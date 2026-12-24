@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [2.0.0b1] - 2026-12-24
+
 ### Added
 
 - Writing settings, off by default: turn on *Write settings* in the integration options. It needs the
@@ -134,7 +136,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b1...HEAD
+[2.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...v2.0.0b1
 [1.0.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0
 [0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
