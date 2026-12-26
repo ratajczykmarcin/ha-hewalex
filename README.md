@@ -12,8 +12,8 @@ a **PCCO SPLIT 13 kW** heat pump with controller software version **2u**.
 
 **[Polski opis niżej](#polski)**
 
-> **Status: beta of version 2.0.** All known values are available. Settings of hot water, circuit 1
-> and heat storage can be written once this is turned on in the options.
+> **Status: version 2.0.** All known values are available. Settings of hot water, circuit 1, heat
+> storage and the heaters can be written once this is turned on in the options.
 
 ## How it works
 
@@ -251,8 +251,8 @@ Integracja dla **pomp ciepła Hewalex PCCO ze sterownikiem G-426**. Odczytuje da
 RS485 przez konwerter RS485-Ethernet i pokazuje je w Home Assistant. Testowana na pompie **PCCO SPLIT
 13 kW** z oprogramowaniem sterownika w wersji **2u**.
 
-> **Wersja beta 2.0.** Dostępne są wszystkie znane wartości. Po włączeniu w opcjach można zapisywać
-> nastawy CWU, obiegu CO1 i magazynu ciepła.
+> **Wersja 2.0.** Dostępne są wszystkie znane wartości. Po włączeniu w opcjach można zapisywać
+> nastawy CWU, obiegu CO1, magazynu ciepła i grzałek.
 
 **Jak to działa.** Masterem magistrali jest moduł **ekontrol**: mniej więcej raz na minutę odczytuje
 wszystkie wartości ze sterownika. Konwerter przesyła do Home Assistanta przez UDP wszystko, co słyszy na

@@ -6,73 +6,40 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
-## [2.0.0b4] - 2026-12-26
+## [2.0.0] - 2026-12-26
 
 ### Added
 
-- More settings can be written: required room temperature of circuit 1, comfort and eco (10–30 °C,
-  step 0.1), heating curve of circuit 1 (0–12) and its correction (−5 to 7 °C, step 0.1), and the
-  bivalent temperatures of hot water and heating (−20 to 50 °C) as input boxes; *Heat pump
-  enabled* (turning it off stops all heating), *Circuit 1 enabled* and the hot water and heating
-  heaters as switches. The README lists every value that can be changed.
+- Writing settings, off by default: turn on *Write settings* in the integration options. It needs the
+  converter IP address and port for requests, also in the listen-only mode. The settings listed in
+  the README then become input boxes and switches in the device's Controls group, instead of their
+  sensors: hot water (comfort and eco temperature, hysteresis, heating, guest mode), circuit 1
+  (on, heating curve and its correction, minimum and maximum supply temperature, room temperature
+  comfort and eco), heating hysteresis, heat storage (program for every day, water temperature,
+  maximum compressor gear for PV), the hot water and heating heaters with their bivalent
+  temperatures, and *Heat pump enabled*. The ranges are those of the panel.
+- Writes go in the quiet moments between ekontrol's requests, at least 1 s apart, and are checked by
+  reading the value back: the entity shows the value the controller confirmed, and a failed write
+  says why. Quick changes are written one after the other; a change replaced while waiting is
+  skipped. A change made on the panel or in the ekontrol portal shows up in the entity too. Tested
+  on the real bus next to ekontrol.
 - *Hot water program mode*, *Circuit 1 program mode* and *Circuit 2 program mode*: inactive, eco or
-  comfort now, like in the ekontrol portal (from the on-program and the comfort program).
+  comfort now, like in the ekontrol portal.
+- Diagnostics: counters of the writes.
 
 ### Changed
 
-- The settings' input boxes are in the Controls group, together with the switches (they were in
-  the Configuration group).
 - The sensors of the settings that can be written are enabled by default, so the values can be
   watched also with writing off.
+- The `min` and `max` attributes of these settings show the panel's ranges (e.g. 10–65 °C for hot
+  water instead of 75).
 - Registers 1378 and 1414 are called "Bivalent temperature, hot water / heating (heater below it)",
-  as in the ekontrol portal, instead of "Maximum outdoor temperature to start the boiler".
-- Shorter description of *Write settings* in the options.
+  as in the ekontrol portal.
 
 ### Fixed
 
 - *Compressor control range for heating (auto)* is in °C with one decimal: it showed 50 where the
   ekontrol portal shows 5.
-
-## [2.0.0b3] - 2026-12-24
-
-### Added
-
-- More settings can be written (with *Write settings* on), each one entity instead of its sensor:
-  hot water comfort (10–65 °C), hot water switch-on hysteresis (4–15 °C), heat storage water
-  temperature (25–65 °C), maximum compressor gear for PV and heat storage (1–10), minimum and
-  maximum supply temperature of circuit 1 (11–64 and 25–65 °C, the minimum below the maximum) and
-  heating switch-on hysteresis (4–15 °C) as input boxes; hot water heating, guest mode and the
-  heat storage program (all hours of every day, or none) as switches in the Controls group.
-
-### Changed
-
-- Writes of settings are at least 1 s apart (was 0.5 s): the controller sometimes still answered
-  "busy" after 0.5 s. Quick changes made meanwhile replace each other, so fewer values are written.
-- The attributes `min` and `max` of these settings show the ranges above.
-
-## [2.0.0b2] - 2026-12-24
-
-### Fixed
-
-- Two quick changes of a setting (e.g. 41 and then 40 °C at once) are written one after the other,
-  each with its confirming read, at least 0.5 s apart; a change replaced while waiting is skipped.
-  Before, the second write came too soon ("busy", then retried) and the first change ended with
-  "the read shows another value".
-
-## [2.0.0b1] - 2026-12-24
-
-### Added
-
-- Writing settings, off by default: turn on *Write settings* in the integration options. It needs the
-  converter IP address and port for requests, also in the listen-only mode. For now the hot water set
-  temperature, eco (10–65 °C, step 1 °C): with writing on it is an input box in the Configuration
-  group instead of the sensor. Writes go in the quiet moments between ekontrol's requests and are
-  checked by reading the value back; if a write fails, Home Assistant says why. Tested on the real bus.
-- Diagnostics: counters of the writes.
-
-### Changed
-
-- The hot water set temperature, eco, has the range of the panel, 10–65 °C (its `max` attribute was 75).
 
 ## [1.0.0] - 2026-12-21
 
@@ -189,11 +156,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b4...HEAD
-[2.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b3...v2.0.0b4
-[2.0.0b3]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b2...v2.0.0b3
-[2.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b1...v2.0.0b2
-[2.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...v2.0.0b1
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.1...v1.0.0
 [0.2.1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v0.1.0...v0.2.0
