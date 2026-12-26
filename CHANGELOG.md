@@ -6,6 +6,8 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+## [2.0.0b4] - 2026-12-26
+
 ### Added
 
 - More settings can be written: required room temperature of circuit 1, comfort and eco (10–30 °C,
@@ -187,7 +189,8 @@ First test release.
 - English and Polish translations.
 - Integration icon (Home Assistant 2026.3 or newer).
 
-[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b3...HEAD
+[Unreleased]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b4...HEAD
+[2.0.0b4]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b3...v2.0.0b4
 [2.0.0b3]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b2...v2.0.0b3
 [2.0.0b2]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v2.0.0b1...v2.0.0b2
 [2.0.0b1]: https://github.com/ratajczykmarcin/ha-hewalex/compare/v1.0.0...v2.0.0b1
