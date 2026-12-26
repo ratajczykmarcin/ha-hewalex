@@ -6,6 +6,31 @@ All notable changes to this integration are listed here. Versions follow
 
 ## [Unreleased]
 
+### Added
+
+- More settings can be written: required room temperature of circuit 1, comfort and eco (10–30 °C,
+  step 0.1), heating curve of circuit 1 (0–12) and its correction (−5 to 7 °C, step 0.1), and the
+  bivalent temperatures of hot water and heating (−20 to 50 °C) as input boxes; *Heat pump
+  enabled* (turning it off stops all heating), *Circuit 1 enabled* and the hot water and heating
+  heaters as switches. The README lists every value that can be changed.
+- *Hot water program mode*, *Circuit 1 program mode* and *Circuit 2 program mode*: inactive, eco or
+  comfort now, like in the ekontrol portal (from the on-program and the comfort program).
+
+### Changed
+
+- The settings' input boxes are in the Controls group, together with the switches (they were in
+  the Configuration group).
+- The sensors of the settings that can be written are enabled by default, so the values can be
+  watched also with writing off.
+- Registers 1378 and 1414 are called "Bivalent temperature, hot water / heating (heater below it)",
+  as in the ekontrol portal, instead of "Maximum outdoor temperature to start the boiler".
+- Shorter description of *Write settings* in the options.
+
+### Fixed
+
+- *Compressor control range for heating (auto)* is in °C with one decimal: it showed 50 where the
+  ekontrol portal shows 5.
+
 ## [2.0.0b3] - 2026-12-24
 
 ### Added

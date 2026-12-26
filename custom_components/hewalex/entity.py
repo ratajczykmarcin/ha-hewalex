@@ -22,6 +22,35 @@ REG_HOUR = 124
 DAY_GROUPS = ("monday_friday", "saturday", "sunday")
 
 
+def controller_now(store: RegisterStore) -> tuple[int, int]:
+    """(weekday 0 = Monday, hour) by the controller clock, or by Home Assistant if unknown.
+
+    (dzień tygodnia 0 = poniedziałek, godzina) według zegara sterownika albo Home Assistant.
+    """
+    weekday, hour = store.raw(REG_WEEKDAY), store.raw(REG_HOUR)
+    if weekday is None or hour is None:
+        now = dt_util.now()
+        weekday, hour = now.weekday(), now.hour
+    return weekday, hour
+
+
+def program_register(registers: tuple[int, ...], weekday: int) -> int:
+    """Register of an hourly program for the day / rejestr programu godzinowego dla dnia."""
+    if len(registers) == 1:
+        return registers[0]
+    return registers[2] if weekday == 6 else registers[1] if weekday == 5 else registers[0]
+
+
+def program_active(store: RegisterStore, registers: tuple[int, ...]) -> bool | None:
+    """Is the hourly program on now? Bit 0 = 00:00-01:00 (confirmed on 2026-12-09).
+
+    Czy program godzinowy jest teraz włączony? Bit 0 = 00:00-01:00 (potwierdzone 2026-12-09).
+    """
+    weekday, hour = controller_now(store)
+    raw = store.raw(program_register(registers, weekday))
+    return None if raw is None else bool(raw >> hour & 1)
+
+
 class HewalexEntity(CoordinatorEntity[HewalexCoordinator]):
     """Entity of the heat pump device / encja urządzenia pompy ciepła.
 
@@ -105,24 +134,8 @@ class HewalexScheduleEntity(HewalexEntity):
             required=schedule.registers, enabled=schedule.enabled,
         )  # fmt: skip
 
-    def _now(self) -> tuple[int, int]:
-        """(weekday 0 = Monday, hour) / (dzień tygodnia 0 = poniedziałek, godzina)."""
-        weekday, hour = self.store.raw(REG_WEEKDAY), self.store.raw(REG_HOUR)
-        if weekday is None or hour is None:
-            now = dt_util.now()
-            weekday, hour = now.weekday(), now.hour
-        return weekday, hour
-
-    def _register_for(self, weekday: int) -> int:
-        registers = self.schedule.registers
-        if len(registers) == 1:
-            return registers[0]
-        return registers[2] if weekday == 6 else registers[1] if weekday == 5 else registers[0]
-
     def _active(self) -> bool | None:
-        weekday, hour = self._now()
-        raw = self.store.raw(self._register_for(weekday))
-        return None if raw is None else bool(raw >> hour & 1)
+        return program_active(self.store, self.schedule.registers)
 
     def _schedule_attributes(self) -> dict[str, Any]:
         """Programmed hours of every day group / zaprogramowane godziny każdej grupy dni."""

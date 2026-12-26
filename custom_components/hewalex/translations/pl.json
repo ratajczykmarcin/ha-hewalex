@@ -69,7 +69,7 @@
           "timeout": "ekontrol odczytuje wszystkie wartości mniej więcej raz na minutę, więc ustaw więcej niż 2 minuty.",
           "t15_contact": "Domyślnie włączone: do wejścia T15 jest podłączony styk, np. czujnik przepływu S15, i pokazywany jest czujnik styku. Wyłącz, jeśli do T15 jest podłączony czujnik temperatury, a pojawi się temperatura T15.",
           "polling": "Tylko nasłuch: integracja tylko słucha. Odpytywanie przy ekontrol: dodatkowo pyta sterownik o dane, wyłącznie w chwilach ciszy między zapytaniami ekontrol. Bez ekontrol (jeszcze nie testowane na prawdziwym urządzeniu): integracja jako jedyna pyta sterownik.",
-          "write_settings": "Domyślnie wyłączone. Po włączeniu można z Home Assistant zmieniać nastawy CWU, obiegu CO1 i magazynu ciepła (pola w grupie Konfiguracja) oraz włączać grzanie CWU, tryb gościa i magazyn ciepła (przełączniki w grupie Sterowanie); zastępują one swoje sensory. Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol i sprawdza go odczytem. Wymaga adresu IP i portu konwertera do zapytań.",
+          "write_settings": "Domyślnie wyłączone. Po włączeniu nastawy z listy w README można zmieniać z Home Assistant, w grupie Sterowanie. Wymaga adresu IP i portu konwertera do zapytań.",
           "converter_host": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: konwerter, do którego integracja wysyła zapytania (w konwerterze: Device IP).",
           "converter_port": "Tylko w trybach z odpytywaniem i przy zapisie nastaw: port, na którym konwerter odbiera zapytania (w konwerterze: Device Port), domyślnie 4196.",
           "poll_interval": "Najdłuższy czas między dwoma pełnymi odczytami, co najmniej 20 s.",
@@ -693,6 +693,18 @@
       "p1072": {
         "name": "Temperatura zadana CWU, ekonomiczny"
       },
+      "p1176": {
+        "name": "Wymagana temperatura pokojowa CO1, komfort"
+      },
+      "p1178": {
+        "name": "Wymagana temperatura pokojowa CO1, ekonomiczny"
+      },
+      "p1192": {
+        "name": "Numer krzywej grzania obwodu CO1"
+      },
+      "p1222": {
+        "name": "Korekta krzywej obwodu CO1"
+      },
       "p1234": {
         "name": "Minimalna temperatura zasilania z krzywej obwodu CO1"
       },
@@ -704,6 +716,12 @@
       },
       "p1262": {
         "name": "Maksymalny bieg sprężarki dla PV i magazynu ciepła"
+      },
+      "p1378": {
+        "name": "Temperatura biwalentna CWU (grzałka poniżej)"
+      },
+      "p1414": {
+        "name": "Temperatura biwalentna CO (grzałka poniżej)"
       }
     },
     "sensor": {
@@ -1706,7 +1724,7 @@
         "name": "Timer przyrostów temperatury KCWU"
       },
       "p1378": {
-        "name": "Maksymalna temperatura zewnętrzna uruchomienia KCWU"
+        "name": "Temperatura biwalentna CWU (grzałka poniżej)"
       },
       "p1380": {
         "name": "Rezerwa 1380"
@@ -1727,7 +1745,7 @@
         "name": "Timer przyrostów temperatury KCO"
       },
       "p1414": {
-        "name": "Maksymalna temperatura zewnętrzna uruchomienia KCO"
+        "name": "Temperatura biwalentna CO (grzałka poniżej)"
       },
       "p1416": {
         "name": "Tp dla warunku 2 rozmrażania"
@@ -1765,14 +1783,50 @@
           "hot_water": "Grzanie CWU",
           "off": "Pompa ciepła wyłączona"
         }
+      },
+      "schedule_mode_circuit_1": {
+        "name": "Tryb programu czasowego CO1",
+        "state": {
+          "inactive": "Nieaktywny",
+          "eco": "Ekonomiczny",
+          "comfort": "Komfort"
+        }
+      },
+      "schedule_mode_circuit_2": {
+        "name": "Tryb programu czasowego CO2",
+        "state": {
+          "inactive": "Nieaktywny",
+          "eco": "Ekonomiczny",
+          "comfort": "Komfort"
+        }
+      },
+      "schedule_mode_hot_water": {
+        "name": "Tryb programu czasowego CWU",
+        "state": {
+          "inactive": "Nieaktywny",
+          "eco": "Ekonomiczny",
+          "comfort": "Komfort"
+        }
       }
     },
     "switch": {
+      "p1000": {
+        "name": "Włączenie pompy ciepła"
+      },
       "p1160": {
         "name": "Grzanie CWU włączone"
       },
+      "p1172": {
+        "name": "Obieg CO1 włączony"
+      },
+      "p1370": {
+        "name": "Grzałka CWU włączona"
+      },
       "p1372": {
         "name": "Tryb gościa CWU"
+      },
+      "p1410": {
+        "name": "Grzałka CO włączona"
       },
       "schedule_heat_storage": {
         "name": "Program czasowy magazynu ciepła"

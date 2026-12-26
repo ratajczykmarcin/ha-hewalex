@@ -20,17 +20,26 @@ from __future__ import annotations
 # the range, hourly programs take any 24 hours / nastawy, które integracja może zapisywać, z
 # zakresami ustalonymi z użytkownikiem (2026-12-24); zakres w LIMITS, programy godzinowe dowolne
 WRITABLE: frozenset[int] = frozenset({
+    1000,  # heat pump on (off stops all heating) / pompa ciepła (wyłączona nic nie grzeje)
     1012,  # hot water switch-on hysteresis / histereza załączenia CWU
     1022,  # heating switch-on hysteresis / histereza załączenia CO
     1070,  # hot water comfort / CWU komfort
     1072,  # hot water eco / CWU ekonomiczny
     1160,  # hot water heating on / grzanie CWU włączone
+    1172,  # circuit 1 on / obieg CO1 włączony
+    1176, 1178,  # circuit 1 room temperature comfort, eco / temp. pokojowa CO1 komfort, eko
+    1192,  # circuit 1 heating curve number / numer krzywej grzania CO1
+    1222,  # circuit 1 heating curve correction / korekta krzywej CO1
     1234,  # circuit 1 minimum supply temperature / min. temperatura zasilania CO1
     1236,  # circuit 1 maximum supply temperature / maks. temperatura zasilania CO1
     1246, 1250, 1254,  # heat storage program / program magazynu ciepła
     1258,  # heat storage water temperature / temperatura wody magazynu ciepła
     1262,  # maximum compressor gear for PV and heat storage / maks. bieg sprężarki dla PV
+    1370,  # hot water heater / grzałka CWU
     1372,  # guest mode / tryb gości
+    1378,  # bivalent temperature, hot water / temperatura biwalentna CWU
+    1410,  # heating heater / grzałka CO
+    1414,  # bivalent temperature, heating / temperatura biwalentna CO
 })  # fmt: skip
 # Pairs (minimum, maximum) that must stay in this order / pary, które muszą zachować kolejność
 ORDERED: tuple[tuple[int, int], ...] = ((1234, 1236),)
@@ -180,14 +189,14 @@ LIMITS: dict[int, tuple[float, float, float | None]] = {
     1372: (0, 1, 1),
     1374: (0, 1, 1),
     1376: (1, 60, 1),
-    1378: (-25, 50, 1),
+    1378: (-20, 50, 1),  # bivalent hot water, user 2026-12-26 (portal -25) / biwalentna CWU
     1402: (-25, 15, 1),
     1404: (1, 65535, 1),
     1406: (1, 65535, 1),
     1408: (2, 15, 1),
     1410: (0, 1, 1),
     1412: (1, 120, 1),
-    1414: (-25, 50, 1),
+    1414: (-20, 50, 1),  # bivalent heating, user 2026-12-26 (portal -25) / biwalentna CO
     1416: (-32768, 32768, None),
     1418: (-32768, 32768, None),
     1420: (-32768, 32768, None),

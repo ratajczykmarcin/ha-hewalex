@@ -17,7 +17,7 @@ Stany enumów mają czytelne klucze angielskie, bo widać je w automatyzacjach.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final
 
 SENSOR: Final = "sensor"  # number or enum sensor / sensor liczbowy albo enum
@@ -30,11 +30,17 @@ HIDDEN: Final = "hidden"  # shown by another entity / pokazywany przez inną enc
 # Nastawy do zapisu przy włączonym zapisie (użytkownik 2026-12-24). Rejestry są te same co
 # geco.limits.WRITABLE (sprawdza to test; ten moduł niczego nie importuje). Przy włączonym
 # zapisie każda jest jedną encją: number albo przełącznikiem zamiast swojego sensora.
-NUMBER_SETTINGS: Final = (1070, 1072, 1012, 1258, 1262, 1234, 1236, 1022)
+NUMBER_SETTINGS: Final = (
+    1070, 1072, 1012, 1258, 1262, 1176, 1178, 1192, 1222, 1234, 1236, 1022, 1378, 1414,
+)  # fmt: skip
 # Register switches (on = 1, off = 0); names of the sensor unless given
 # Przełączniki rejestrów (włączony = 1, wyłączony = 0); nazwy sensora, chyba że podane
 SWITCH_SETTINGS: Final[dict[int, tuple[str, str] | None]] = {
+    1000: ("Heat pump enabled", "Włączenie pompy ciepła"),  # as in the portal / jak w portalu
     1160: None,
+    1172: None,  # circuit 1 on / obieg CO1 włączony
+    1370: None,  # hot water heater / grzałka CWU
+    1410: None,  # heating heater / grzałka CO
     1372: ("Guest mode, hot water", "Tryb gościa CWU"),  # the controller ends it / kończy sterownik
 }
 # Hourly program switched on for all hours of every day, or off (user 2026-12-24, variant B)
@@ -452,7 +458,7 @@ _SETTINGS: list[Spec] = [
     _on(1372, "Guest mode (setting)", "Tryb gości (ustawienie)"),
     _on(1374, "Hot water boiler blocked in eco mode", "Blokada kotła CWU w trybie ekonomicznym"),
     _s(1376, "Hot water boiler temperature rise timer", "Timer przyrostów temperatury KCWU"),
-    _s(1378, "Maximum outdoor temperature to start hot water boiler", "Maksymalna temperatura zewnętrzna uruchomienia KCWU"),
+    _s(1378, "Bivalent temperature, hot water (heater below it)", "Temperatura biwalentna CWU (grzałka poniżej)"),
     _reserved(1380),
     *_hidden(1390, 1394, 1398),  # schedules / programy czasowe
     _s(1402, "Outdoor temperature (T14) below which the heat pump program works", "Temperatura T14, poniżej której działa program czasowy PC"),
@@ -461,7 +467,7 @@ _SETTINGS: list[Spec] = [
     _s(1408, "Compressor stop margin Tn (heating, schemes 8 and 6)", "Nadwyżka Tn do wyłączenia sprężarki CO (schematy 8 i 6)"),
     _on(1410, "Heating heater enabled", "Grzałka CO włączona"),
     _s(1412, "Heating boiler temperature rise timer", "Timer przyrostów temperatury KCO"),
-    _s(1414, "Maximum outdoor temperature to start heating boiler", "Maksymalna temperatura zewnętrzna uruchomienia KCO"),
+    _s(1414, "Bivalent temperature, heating (heater below it)", "Temperatura biwalentna CO (grzałka poniżej)"),
     _s(1416, "Defrost condition 2 temperature Tp", "Tp dla warunku 2 rozmrażania"),
     _register(1418, "free", "wolny"),
     _register(1420, "free", "wolny"),
@@ -472,6 +478,11 @@ _SETTINGS: list[Spec] = [
 ]  # fmt: skip
 
 SPECS: Final[dict[int, Spec]] = {spec.address: spec for spec in (*_SPECS, *_SETTINGS)}
+# Writable settings are shown by default, also while writing is off: their sensors are the
+# preview (user 2026-12-26) / nastawy do zapisu są domyślnie widoczne także przy wyłączonym
+# zapisie: ich sensory służą do podglądu (użytkownik 2026-12-26)
+for _address in WRITABLE_SETTINGS & SPECS.keys():
+    SPECS[_address] = replace(SPECS[_address], enabled=True)
 
 
 @dataclass(frozen=True)
@@ -704,6 +715,36 @@ SCHEDULES: Final[tuple[ScheduleSpec, ...]] = (
     ScheduleSpec("schedule_circuit_3_comfort", "Circuit 3 program (comfort)", "Program czasowy CO3 (komfort)", (1438, 1442, 1446)),
 )  # fmt: skip
 
+
+@dataclass(frozen=True)
+class ScheduleMode:
+    """Mode of a program pair, like the ekontrol portal's "program mode": inactive when the
+    on-program is off now, comfort when the comfort program is on too, eco otherwise.
+
+    Tryb pary programów, jak „tryb programu czasowego” w portalu ekontrol: nieaktywny, gdy
+    program włączenia jest teraz wyłączony, komfort, gdy włączony jest też program komfortu,
+    w przeciwnym razie ekonomiczny.
+    """
+
+    key: str
+    en: str
+    pl: str
+    on: str  # key of the on-program / klucz programu włączenia
+    comfort: str  # key of the comfort program / klucz programu komfortu
+    enabled: bool = False
+
+
+SCHEDULE_MODES: Final[tuple[ScheduleMode, ...]] = (
+    ScheduleMode("schedule_mode_hot_water", "Hot water program mode", "Tryb programu czasowego CWU", "schedule_hot_water", "schedule_hot_water_comfort", enabled=True),
+    ScheduleMode("schedule_mode_circuit_1", "Circuit 1 program mode", "Tryb programu czasowego CO1", "schedule_circuit_1", "schedule_circuit_1_comfort", enabled=True),
+    ScheduleMode("schedule_mode_circuit_2", "Circuit 2 program mode", "Tryb programu czasowego CO2", "schedule_circuit_2", "schedule_circuit_2_comfort"),
+)  # fmt: skip
+SCHEDULE_MODE_STATES: Final[dict[str, tuple[str, str]]] = {
+    "inactive": ("Inactive", "Nieaktywny"),
+    "eco": ("Eco", "Ekonomiczny"),
+    "comfort": ("Comfort", "Komfort"),
+}
+
 # Room temperature inputs that can be thermostats: input register -> mode register
 # Wejścia temperatury pokojowej, które mogą być termostatami: rejestr wejścia -> rejestr trybu
 ROOM_INPUTS: Final[dict[int, int]] = {152: 1450, 154: 1122}
@@ -781,6 +822,11 @@ def translations(language: str) -> dict[str, dict[str, dict[str, object]]]:
     sensor["operating_state"]["state"] = {
         key: names[index] for key, names in OPERATING_STATES.items()
     }
+    for mode in SCHEDULE_MODES:
+        sensor[mode.key] = {
+            "name": mode.en if index == 0 else mode.pl,
+            "state": {key: names[index] for key, names in SCHEDULE_MODE_STATES.items()},
+        }
     for key, names in EXTRA["binary_sensor"].items():
         binary[key] = {"name": names[index]}
     return {

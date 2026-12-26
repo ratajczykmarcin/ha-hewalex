@@ -11,7 +11,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.hewalex.catalog import BINARY, BITS, SCHEDULES, SENSOR, SPECS
+from custom_components.hewalex.catalog import (
+    BINARY,
+    BITS,
+    SCHEDULE_MODES,
+    SCHEDULES,
+    SENSOR,
+    SPECS,
+)
 from custom_components.hewalex.const import (
     CONF_T15_CONTACT,
     CONF_TIMEOUT,
@@ -64,6 +71,8 @@ def _expected_entities(t15_contact: bool = DEFAULT_T15_CONTACT) -> dict[str, boo
             expected[f"p{address}_{number}"] = bit.enabled
     for schedule in SCHEDULES:
         expected[schedule.key] = schedule.enabled
+    for mode in SCHEDULE_MODES:
+        expected[mode.key] = mode.enabled
     if t15_contact:
         expected["p158_contact"] = True
     return expected
@@ -226,6 +235,25 @@ async def test_schedule_follows_controller_clock(
     listener.feed(_response(120, bytes([26, 12, 14, 0, 14, 5, 0, 0])))  # Monday 14:05
     await hass.async_block_till_done()
     assert _state(hass, "binary_sensor", "schedule_heat_storage").state == STATE_OFF
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_program_mode_like_the_portal(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # "Tryb programu czasowego CWU" of the ekontrol portal: on-program 1084/1088/1092, comfort
+    # program 1096/1100/1104 / jak w portalu: program włączenia i program komfortu
+    await _setup(hass, entry)
+    listener = entry.runtime_data.listener
+    listener.feed(_response(120, bytes([26, 12, 26, 5, 15, 27, 0, 0])))  # Saturday 15:27
+    listener.feed(_response(1084, _u32(0, 0xFFFFFF, 0)))  # on all Saturday / cała sobota
+    listener.feed(_response(1096, _u32(0, 0x3C000, 0)))  # comfort Saturday 14-18
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "schedule_mode_hot_water").state == "comfort"
+    listener.feed(_response(120, bytes([26, 12, 26, 5, 19, 0, 0, 0])))  # Saturday 19:00
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "schedule_mode_hot_water").state == "eco"
+    listener.feed(_response(120, bytes([26, 12, 27, 6, 19, 0, 0, 0])))  # Sunday: off
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "schedule_mode_hot_water").state == "inactive"
     await hass.config_entries.async_unload(entry.entry_id)
 
 

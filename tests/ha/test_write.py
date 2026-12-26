@@ -21,7 +21,6 @@ from homeassistant.const import (
     SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
-    EntityCategory,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -113,7 +112,7 @@ def _entity_id(hass: HomeAssistant, platform: str) -> str | None:
 
 
 async def test_one_entity_per_setting(hass: HomeAssistant, port: int, send_capture) -> None:
-    # Writing on: the sensor (from an earlier start) gives way to a number in Configuration
+    # Writing on: the sensor (from an earlier start) gives way to a number in Controls
     # Zapis włączony: sensor (z wcześniejszego startu) ustępuje encji number w Konfiguracji
     entry = _writing_entry(hass, port, 9)
     registry = er.async_get(hass)
@@ -125,7 +124,7 @@ async def test_one_entity_per_setting(hass: HomeAssistant, port: int, send_captu
     assert registry.async_get(sensor.entity_id) is None
     number_id = _entity_id(hass, "number")
     assert number_id is not None
-    assert registry.async_get(number_id).entity_category is EntityCategory.CONFIG  # type: ignore[union-attr]
+    assert registry.async_get(number_id).entity_category is None  # type: ignore[union-attr]
     coordinator = entry.runtime_data
     await send_capture(port, coordinator.listener)
     state = hass.states.get(number_id)
@@ -144,7 +143,7 @@ async def test_one_entity_per_setting(hass: HomeAssistant, port: int, send_captu
 
 
 async def test_every_setting_is_one_entity(hass: HomeAssistant, port: int) -> None:
-    # Numbers in Configuration and switches in Controls, instead of their sensors
+    # Numbers and switches together in Controls, instead of their sensors (user 2026-12-26)
     # Pola w Konfiguracji i przełączniki w Sterowaniu zamiast ich sensorów
     entry = _writing_entry(hass, port, 9)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -158,6 +157,7 @@ async def test_every_setting_is_one_entity(hass: HomeAssistant, port: int) -> No
     for address in NUMBER_SETTINGS:
         number = entity("number", f"p{address}")
         assert number is not None and number.disabled_by is None, address
+        assert number.entity_category is None, address  # Controls / Sterowanie
         assert entity("sensor", f"p{address}") is None, address
     for key in (*(f"p{address}" for address in SWITCH_SETTINGS), "schedule_heat_storage"):
         switch = entity("switch", key)

@@ -26,7 +26,7 @@ from homeassistant.components.number import (
     NumberEntity,
     NumberMode,
 )
-from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -68,8 +68,9 @@ class HewalexSettingNumber(HewalexEntity, NumberEntity):
 
     def __init__(self, coordinator: HewalexCoordinator, spec: Spec, register: Register) -> None:
         self.address = spec.address
+        # No entity category: next to the switches in the Controls group (user 2026-12-26)
+        # Bez kategorii: obok przełączników w grupie Sterowanie (użytkownik 2026-12-26)
         super().__init__(coordinator, spec.key, watch={spec.address})
-        self._attr_entity_category = EntityCategory.CONFIG
         minimum, maximum, step = LIMITS[spec.address]
         self._attr_native_min_value = minimum
         self._attr_native_max_value = maximum

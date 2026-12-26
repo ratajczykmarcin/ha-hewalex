@@ -40,6 +40,9 @@ from .catalog import (
     NUMBER_SETTINGS,
     OPERATING_STATE_REGISTER,
     OPERATING_STATES,
+    SCHEDULE_MODE_STATES,
+    SCHEDULE_MODES,
+    SCHEDULES,
     SENSOR,
     SPECS,
     STATE_SETS,
@@ -48,7 +51,7 @@ from .catalog import (
 )
 from .const import CONF_T15_CONTACT, CONF_WRITE_SETTINGS, DEFAULT_T15_CONTACT
 from .coordinator import HewalexCoordinator
-from .entity import HewalexEntity
+from .entity import REG_HOUR, REG_WEEKDAY, HewalexEntity, program_active
 from .geco.registers import Register, format_version
 
 # Register unit -> (device class, HA unit) / jednostka rejestru -> (klasa, jednostka HA)
@@ -91,6 +94,12 @@ async def async_setup_entry(
             entities.append(HewalexVersionSensor(coordinator, spec))
         else:
             entities.append(HewalexRegisterSensor(coordinator, spec, register))
+    programs = {schedule.key: schedule.registers for schedule in SCHEDULES}
+    entities.extend(
+        HewalexScheduleModeSensor(coordinator, mode.key, programs[mode.on], programs[mode.comfort],
+                                  enabled=mode.enabled)
+        for mode in SCHEDULE_MODES
+    )  # fmt: skip
     coordinator.add_entities(SENSOR_DOMAIN, entities)
     async_add_entities(entities)
 
@@ -280,3 +289,40 @@ class HewalexLastDataSensor(HewalexEntity, SensorEntity):
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self._written = self.native_value
+
+
+class HewalexScheduleModeSensor(HewalexEntity, SensorEntity):
+    """Program mode now, like the ekontrol portal: inactive, eco or comfort.
+
+    Tryb programu teraz, jak w portalu ekontrol: nieaktywny, ekonomiczny albo komfort.
+    """
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(
+        self,
+        coordinator: HewalexCoordinator,
+        key: str,
+        on: tuple[int, ...],
+        comfort: tuple[int, ...],
+        *,
+        enabled: bool,
+    ) -> None:
+        self._on, self._comfort = on, comfort
+        self._attr_options = list(SCHEDULE_MODE_STATES)
+        super().__init__(
+            coordinator, key, watch={*on, *comfort, REG_WEEKDAY, REG_HOUR},
+            required=(*on, *comfort), enabled=enabled,
+        )  # fmt: skip
+
+    @property
+    def native_value(self) -> str | None:
+        on = program_active(self.store, self._on)
+        comfort = program_active(self.store, self._comfort)
+        if on is None or comfort is None:
+            return None
+        return "inactive" if not on else "comfort" if comfort else "eco"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self.registers_attributes((*self._on, *self._comfort))

@@ -140,42 +140,52 @@ The UDP port must not be used by anything else on the Home Assistant host.
 
 Off by default. Turn on **Write settings** in the integration options (the gear icon). It needs the
 **Converter IP address for requests** and the **Converter port for requests**, also in the listen-only
-mode.
+mode. The values in the table are then input boxes and switches in the device's *Controls* group,
+instead of sensors (their IDs change from `sensor.…` or `binary_sensor.…` to `number.…` or
+`switch.…`). Without writing, the same values are shown as sensors by default, to watch them.
 
-- With writing on, each setting below is one entity instead of its sensor (its ID changes from
-  `sensor.…` or `binary_sensor.…` to `number.…` or `switch.…`):
+#### Values that can be changed
 
-  | Entity | Register | Range | Group |
-  |---|---|---|---|
-  | Hot water set temperature, comfort | 1070 | 10–65 °C, step 1 | Configuration |
-  | Hot water set temperature, eco | 1072 | 10–65 °C, step 1 | Configuration |
-  | Hot water switch-on hysteresis | 1012 | 4–15 °C, step 1 | Configuration |
-  | Heat storage water temperature (T2) | 1258 | 25–65 °C, step 1 | Configuration |
-  | Maximum compressor gear for PV and heat storage | 1262 | 1–10 | Configuration |
-  | Minimum supply temperature from the curve, circuit 1 | 1234 | 11–64 °C, step 1, below the maximum | Configuration |
-  | Maximum supply temperature from the curve, circuit 1 | 1236 | 25–65 °C, step 1, above the minimum | Configuration |
-  | Heating switch-on hysteresis | 1022 | 4–15 °C, step 1 | Configuration |
-  | Hot water heating enabled | 1160 | on / off | Controls |
-  | Guest mode, hot water | 1372 | on / off; the controller ends it once the water is heated | Controls |
-  | Heat storage program | 1246, 1250, 1254 | on = all hours of every day, off = none | Controls |
+| Value | Register | Range |
+|---|---|---|
+| Heat pump enabled | 1000 | on / off (off stops all heating) |
+| Hot water set temperature, comfort | 1070 | 10–65 °C, step 1 |
+| Hot water set temperature, eco | 1072 | 10–65 °C, step 1 |
+| Hot water hysteresis | 1012 | 4–15 °C, step 1 |
+| Hot water heating enabled | 1160 | on / off |
+| Guest mode, hot water | 1372 | on / off (the controller ends it once the water is heated) |
+| Circuit 1 enabled | 1172 | on / off |
+| Heating curve, circuit 1 | 1192 | 0–12 |
+| Curve correction, circuit 1 | 1222 | −5 to 7 °C, step 0.1 |
+| Minimum supply temperature from curve, circuit 1 | 1234 | 11–64 °C, step 1, below the maximum |
+| Maximum supply temperature from curve, circuit 1 | 1236 | 25–65 °C, step 1, above the minimum |
+| Room temperature, circuit 1, comfort | 1176 | 10–30 °C, step 0.1 |
+| Room temperature, circuit 1, eco | 1178 | 10–30 °C, step 0.1 |
+| Heating hysteresis | 1022 | 4–15 °C, step 1 |
+| Heat storage program | 1246, 1250, 1254 | on = all hours of every day, off = none |
+| Heat storage water temperature (T2) | 1258 | 25–65 °C, step 1 |
+| Maximum compressor gear for PV and heat storage | 1262 | 1–10 |
+| Hot water heater enabled | 1370 | on / off |
+| Bivalent temperature, hot water (heater below it) | 1378 | −20 to 50 °C, step 1 |
+| Heating heater enabled | 1410 | on / off |
+| Bivalent temperature, heating (heater below it) | 1414 | −20 to 50 °C, step 1 |
 
-- The **heat storage program** switch shows whether the program is active now (by the controller's
-  clock), so hours set in the ekontrol portal show too (its attributes list the hours of each day
-  group). Switching it on or off overwrites those hours. The *Heat storage* sensor shows whether
-  the storage is running, the *Guest mode* sensor whether the guest mode is running.
-- The integration sends the write in a quiet moment between ekontrol's requests, waits for the
-  controller's confirmation and reads the value back: the entity shows the value the controller
-  confirmed. If the write fails, Home Assistant says why.
+- The integration sends the write in a quiet moment between ekontrol's requests and checks it by
+  reading the value back: the entity shows the value the controller confirmed. If the write fails,
+  Home Assistant says why.
 - A change made on the panel or in the ekontrol portal shows up in the entity too, at ekontrol's next
   full read (about once a minute).
-- Tested on the real bus next to ekontrol.
+- The **heat storage program** switch shows whether the program is active now (by the controller's
+  clock), so hours set in the ekontrol portal show too (its attributes list the hours of each day
+  group). Switching overwrites them. The *Heat storage* sensor shows whether the storage is running,
+  the *Guest mode* sensor whether the guest mode is running.
 - Change settings only when needed (not every minute from an automation): the controller keeps them
   in its memory.
 
 ## Entities
 
 Every one of the 354 known controller registers is available, with English and Polish names. About
-60 entities are enabled by default (the values most people use); the rest are created disabled and can
+75 entities are enabled by default (the values most people use); the rest are created disabled and can
 be enabled in Home Assistant (entity settings → Enabled).
 
 - **Enabled by default:** temperatures T1–T14, outdoor unit values, compressor and condenser pump gear,
@@ -353,41 +363,51 @@ Port UDP nie może być zajęty przez nic innego na hoście Home Assistanta.
 ### Zapis nastaw
 
 Domyślnie wyłączony. Włącz **Zapis nastaw** w opcjach integracji (koło zębate). Wymaga **Adresu IP
-konwertera do zapytań** i **Portu konwertera do zapytań**, także w trybie tylko nasłuchu.
+konwertera do zapytań** i **Portu konwertera do zapytań**, także w trybie tylko nasłuchu. Wartości
+z tabeli są wtedy polami i przełącznikami w grupie *Sterowanie* urządzenia, zamiast sensorów (ich
+identyfikator zmienia się z `sensor.…` albo `binary_sensor.…` na `number.…` albo `switch.…`). Bez zapisu
+te same wartości są domyślnie widoczne jako sensory, do podglądu.
 
-- Przy włączonym zapisie każda nastawa z tabeli jest jedną encją zamiast swojego sensora (jej
-  identyfikator zmienia się z `sensor.…` albo `binary_sensor.…` na `number.…` albo `switch.…`):
+#### Wartości do zmiany
 
-  | Encja | Rejestr | Zakres | Grupa |
-  |---|---|---|---|
-  | Temperatura zadana CWU, komfort | 1070 | 10–65 °C, krok 1 | Konfiguracja |
-  | Temperatura zadana CWU, ekonomiczny | 1072 | 10–65 °C, krok 1 | Konfiguracja |
-  | Histereza załączenia CWU | 1012 | 4–15 °C, krok 1 | Konfiguracja |
-  | Żądana temperatura wody magazynu ciepła (T2) | 1258 | 25–65 °C, krok 1 | Konfiguracja |
-  | Maksymalny bieg sprężarki dla PV i magazynu ciepła | 1262 | 1–10 | Konfiguracja |
-  | Minimalna temperatura zasilania z krzywej obwodu CO1 | 1234 | 11–64 °C, krok 1, niższa od maksymalnej | Konfiguracja |
-  | Maksymalna temperatura zasilania z krzywej obwodu CO1 | 1236 | 25–65 °C, krok 1, wyższa od minimalnej | Konfiguracja |
-  | Histereza załączenia CO | 1022 | 4–15 °C, krok 1 | Konfiguracja |
-  | Grzanie CWU włączone | 1160 | włączone / wyłączone | Sterowanie |
-  | Tryb gościa CWU | 1372 | włączony / wyłączony; sterownik kończy go po nagrzaniu wody | Sterowanie |
-  | Program czasowy magazynu ciepła | 1246, 1250, 1254 | włączony = wszystkie godziny każdego dnia, wyłączony = żadna | Sterowanie |
+| Wartość | Rejestr | Zakres |
+|---|---|---|
+| Włączenie pompy ciepła | 1000 | włączona / wyłączona (wyłączona nic nie grzeje) |
+| Temperatura zadana CWU, komfort | 1070 | 10–65 °C, krok 1 |
+| Temperatura zadana CWU, ekonomiczny | 1072 | 10–65 °C, krok 1 |
+| Histereza załączenia CWU | 1012 | 4–15 °C, krok 1 |
+| Grzanie CWU włączone | 1160 | włączone / wyłączone |
+| Tryb gościa CWU | 1372 | włączony / wyłączony (sterownik kończy go po nagrzaniu wody) |
+| Obieg CO1 włączony | 1172 | włączony / wyłączony |
+| Numer krzywej grzania obwodu CO1 | 1192 | 0–12 |
+| Korekta krzywej obwodu CO1 | 1222 | −5 do 7 °C, krok 0,1 |
+| Minimalna temperatura zasilania z krzywej obwodu CO1 | 1234 | 11–64 °C, krok 1, niższa od maksymalnej |
+| Maksymalna temperatura zasilania z krzywej obwodu CO1 | 1236 | 25–65 °C, krok 1, wyższa od minimalnej |
+| Wymagana temperatura pokojowa CO1, komfort | 1176 | 10–30 °C, krok 0,1 |
+| Wymagana temperatura pokojowa CO1, ekonomiczny | 1178 | 10–30 °C, krok 0,1 |
+| Histereza załączenia CO | 1022 | 4–15 °C, krok 1 |
+| Program czasowy magazynu ciepła | 1246, 1250, 1254 | włączony = wszystkie godziny każdego dnia, wyłączony = żadna |
+| Żądana temperatura wody magazynu ciepła (T2) | 1258 | 25–65 °C, krok 1 |
+| Maksymalny bieg sprężarki dla PV i magazynu ciepła | 1262 | 1–10 |
+| Grzałka CWU włączona | 1370 | włączona / wyłączona |
+| Temperatura biwalentna CWU (grzałka poniżej) | 1378 | −20 do 50 °C, krok 1 |
+| Grzałka CO włączona | 1410 | włączona / wyłączona |
+| Temperatura biwalentna CO (grzałka poniżej) | 1414 | −20 do 50 °C, krok 1 |
 
-- Przełącznik **programu magazynu ciepła** pokazuje, czy program działa teraz (według zegara
-  sterownika), więc widać też godziny ustawione w portalu ekontrol (atrybuty podają godziny każdej
-  grupy dni). Włączenie albo wyłączenie nadpisuje te godziny. Czujnik *Magazyn ciepła* pokazuje, czy
-  magazyn pracuje, a czujnik *Tryb gości*, czy trwa tryb gościa.
-- Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol, czeka na potwierdzenie sterownika
-  i odczytuje wartość: encja pokazuje wartość potwierdzoną przez sterownik. Gdy zapis się nie uda,
-  Home Assistant pokaże dlaczego.
+- Integracja wysyła zapis w chwili ciszy między zapytaniami ekontrol i sprawdza go odczytem: encja
+  pokazuje wartość potwierdzoną przez sterownik. Gdy zapis się nie uda, Home Assistant pokaże dlaczego.
 - Zmiana na panelu albo w portalu ekontrol też pojawi się w encji, przy najbliższym pełnym odczycie
   ekontrol (mniej więcej raz na minutę).
-- Sprawdzone na prawdziwej magistrali przy ekontrol.
+- Przełącznik **programu magazynu ciepła** pokazuje, czy program działa teraz (według zegara
+  sterownika), więc widać też godziny ustawione w portalu ekontrol (atrybuty podają godziny każdej
+  grupy dni). Przełączenie nadpisuje te godziny. Czujnik *Magazyn ciepła* pokazuje, czy magazyn
+  pracuje, a czujnik *Tryb gości*, czy trwa tryb gościa.
 - Zmieniaj nastawy tylko wtedy, gdy trzeba (nie co minutę z automatyzacji): sterownik zapamiętuje je
   na stałe.
 
 ### Encje
 
-Dostępny jest każdy z 354 znanych rejestrów sterownika, z nazwami po polsku i angielsku. Około 60 encji
+Dostępny jest każdy z 354 znanych rejestrów sterownika, z nazwami po polsku i angielsku. Około 75 encji
 jest domyślnie włączonych (najczęściej używane wartości); pozostałe są utworzone jako wyłączone i można je
 włączyć w Home Assistant (ustawienia encji → Włączona).
 

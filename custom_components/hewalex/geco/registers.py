@@ -261,7 +261,8 @@ PCCO_REGISTERS: tuple[Register, ...] = (
     R(400, T.U8, 'ustawiony bieg pompy skraplacza dla CO - auto', writable=True),
     R(401, T.U8, 'ustawiony bieg pompy skraplacza dla CWU - auto', writable=True),
     R(402, T.U8, 'ustawiony zakres ochrona parownika - auto [°C]'),
-    R(403, T.U8, 'ustawiony zakres regulacji sprężarki dla CO - auto [°C]'),
+    # x0.1 °C: raw 50 while the portal showed 5 (2026-12-26) / surowo 50, portal pokazał 5
+    R(403, T.U8, 'ustawiony zakres regulacji sprężarki dla CO - auto [°C]', scale=0.1, unit='°C'),
     R(404, T.I16, 'Flaga blokady auto CO'),
     R(406, T.I16, 'Srednia auto CO'),
     R(408, T.I16, 'temp. ustawiona dla CWU', scale=0.1, unit='°C'),

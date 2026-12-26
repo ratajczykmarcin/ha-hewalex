@@ -69,7 +69,7 @@
           "timeout": "ekontrol reads all values about once a minute, so keep it above 2 minutes.",
           "t15_contact": "On by default: input T15 has a contact, for example the flow switch S15, and a contact sensor is shown. Turn off if a temperature sensor is connected to T15, to get the T15 temperature instead.",
           "polling": "Listen only: the integration only listens. Polling next to ekontrol: it also asks the controller for data, only in the quiet moments between ekontrol's requests. Without ekontrol (not tested on a real device yet): the integration is the only device asking the controller.",
-          "write_settings": "Off by default. When on, Home Assistant can change the hot water, circuit 1 and heat storage settings (input boxes in the Configuration group) and switch the hot water heating, the guest mode and the heat storage (switches in the Controls group); they replace their sensors. The integration sends the write in a quiet moment between ekontrol's requests and checks it by reading the value back. Needs the converter IP address and port for requests.",
+          "write_settings": "Off by default. When on, the settings listed in the README can be changed from Home Assistant, in the Controls group. Needs the converter IP address and port for requests.",
           "converter_host": "Only in the polling modes and when writing settings: the converter the integration sends its requests to (in the converter: Device IP).",
           "converter_port": "Only in the polling modes and when writing settings: the port on which the converter receives requests (in the converter: Device Port), 4196 by default.",
           "poll_interval": "The longest time between two full reads, at least 20 s.",
@@ -693,6 +693,18 @@
       "p1072": {
         "name": "Hot water set temperature, eco"
       },
+      "p1176": {
+        "name": "Room temperature, circuit 1, comfort"
+      },
+      "p1178": {
+        "name": "Room temperature, circuit 1, eco"
+      },
+      "p1192": {
+        "name": "Heating curve, circuit 1"
+      },
+      "p1222": {
+        "name": "Curve correction, circuit 1"
+      },
       "p1234": {
         "name": "Minimum supply temperature from curve, circuit 1"
       },
@@ -704,6 +716,12 @@
       },
       "p1262": {
         "name": "Maximum compressor gear for PV and heat storage"
+      },
+      "p1378": {
+        "name": "Bivalent temperature, hot water (heater below it)"
+      },
+      "p1414": {
+        "name": "Bivalent temperature, heating (heater below it)"
       }
     },
     "sensor": {
@@ -1706,7 +1724,7 @@
         "name": "Hot water boiler temperature rise timer"
       },
       "p1378": {
-        "name": "Maximum outdoor temperature to start hot water boiler"
+        "name": "Bivalent temperature, hot water (heater below it)"
       },
       "p1380": {
         "name": "Reserved 1380"
@@ -1727,7 +1745,7 @@
         "name": "Heating boiler temperature rise timer"
       },
       "p1414": {
-        "name": "Maximum outdoor temperature to start heating boiler"
+        "name": "Bivalent temperature, heating (heater below it)"
       },
       "p1416": {
         "name": "Defrost condition 2 temperature Tp"
@@ -1765,14 +1783,50 @@
           "hot_water": "Hot water heating",
           "off": "Heat pump off"
         }
+      },
+      "schedule_mode_circuit_1": {
+        "name": "Circuit 1 program mode",
+        "state": {
+          "inactive": "Inactive",
+          "eco": "Eco",
+          "comfort": "Comfort"
+        }
+      },
+      "schedule_mode_circuit_2": {
+        "name": "Circuit 2 program mode",
+        "state": {
+          "inactive": "Inactive",
+          "eco": "Eco",
+          "comfort": "Comfort"
+        }
+      },
+      "schedule_mode_hot_water": {
+        "name": "Hot water program mode",
+        "state": {
+          "inactive": "Inactive",
+          "eco": "Eco",
+          "comfort": "Comfort"
+        }
       }
     },
     "switch": {
+      "p1000": {
+        "name": "Heat pump enabled"
+      },
       "p1160": {
         "name": "Hot water heating enabled"
       },
+      "p1172": {
+        "name": "Circuit 1 enabled"
+      },
+      "p1370": {
+        "name": "Hot water heater enabled"
+      },
       "p1372": {
         "name": "Guest mode, hot water"
+      },
+      "p1410": {
+        "name": "Heating heater enabled"
       },
       "schedule_heat_storage": {
         "name": "Heat storage program"

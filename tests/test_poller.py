@@ -533,6 +533,23 @@ def test_hourly_program_takes_any_hours(memory: dict, fast_writes: None) -> None
     asyncio.run(scenario())
 
 
+def test_room_temperature_step_of_a_tenth(memory: dict, fast_writes: None) -> None:
+    # 1176/1178: 10-30 °C, step 0.1 (user 2026-12-26) / krok 0,1
+    async def scenario() -> None:
+        listener, simulator, poller = await _writer(memory)
+        try:
+            assert await poller.read(1176, 2) is not None
+            assert await poller.set_value(1176, 21.5) == 21.5
+            with pytest.raises(WriteError) as caught:
+                await poller.set_value(1176, 21.55)
+        finally:
+            await _close(listener, simulator, poller)
+        assert simulator.writes == [(1176, (215).to_bytes(2, "little"), (5, 4))]
+        assert caught.value.reason == "out_of_range"
+
+    asyncio.run(scenario())
+
+
 def test_set_value_needs_current_value() -> None:
     async def scenario() -> None:
         listener = GecoListener()
